@@ -25,7 +25,6 @@ include "thrift/annotation/hack.thrift"
     "
   \JSEnum(shape('name' => 'AlgoptLpVariableType', 'flow_enum' => true))",
     "\GraphQLEnum('XFBAlgoptLpVariableType')",
-    "\GraphQLUnprefixedNamingScheme",
     "\SelfDescriptive",
     "\Oncalls('algopt')
 ",
@@ -44,7 +43,6 @@ enum VariableType {
     "
   \JSEnum(shape('name' => 'AlgoptLpConstraintType', 'flow_enum' => true))",
     "\GraphQLEnum('XFBAlgoptLpConstraintType')",
-    "\GraphQLUnprefixedNamingScheme",
     "\SelfDescriptive",
     "\Oncalls('algopt')
 ",
