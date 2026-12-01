@@ -19,7 +19,6 @@ namespace py3 rebalancer.explorer
   attributes = [
     "\JSEnum(shape('name' => 'RebalancerExplorerComparator', 'flow_enum' => false))",
     "\GraphQLEnum('XFBRebalancerExplorerComparator')",
-    "\GraphQLUnprefixedNamingScheme",
     "\SelfDescriptive",
     "\Oncalls('algopt')
 ",
@@ -100,7 +99,6 @@ struct Page {
   attributes = [
     "\JSEnum(shape('name' => 'RebalancerExplorerOrderDirection', 'flow_enum' => false))",
     "\GraphQLEnum('XFBRebalancerExplorerOrderDirection')",
-    "\GraphQLUnprefixedNamingScheme",
     "\SelfDescriptive",
     "\Oncalls('algopt')",
   ],
@@ -469,7 +467,6 @@ struct HandleResponse {
   attributes = [
     "JSEnum(shape('flow_enum' => false))",
     "GraphQLEnum('XFBRebalancerExplorerSandboxStatus')",
-    "GraphQLUnprefixedNamingScheme",
     "SelfDescriptive",
     "Oncalls('algopt')",
   ],
