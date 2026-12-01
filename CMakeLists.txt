@@ -145,6 +145,7 @@ if(REBALANCER_BUILD_EXPLORER)
 endif()
 
 find_package(glog CONFIG REQUIRED)
+find_package(SQLite3 REQUIRED)
 
 set(THRIFT_COMPILER "${FBTHRIFT_COMPILER}")
 
@@ -463,6 +464,7 @@ target_link_libraries(rebalancer
         FBThrift::rpcmetadata
         fmt::fmt
 )
+target_link_libraries(rebalancer PRIVATE SQLite::SQLite3)
 target_include_directories(rebalancer
     PUBLIC
         ${FBTHRIFT_INCLUDE_DIR}
