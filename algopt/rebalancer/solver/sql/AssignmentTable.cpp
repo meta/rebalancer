@@ -14,8 +14,8 @@
 
 #include "algopt/rebalancer/solver/sql/AssignmentTable.h"
 
-#include "algopt/rebalancer/entities/Identifiers.h"
 #include "algopt/rebalancer/entities/Partition.h"
+#include "algopt/rebalancer/entities/Scope.h"
 #include "algopt/rebalancer/entities/Universe.h"
 
 #include <fmt/format.h>
@@ -26,7 +26,11 @@
 
 namespace facebook::rebalancer {
 
-AssignmentTable::AssignmentTable(const entities::Universe& universe) {
+AssignmentTable::AssignmentTable(
+    const entities::Universe& universe,
+    const std::function<entities::ContainerId(entities::ObjectId)>&
+        getContainer)
+    : universe_(universe) {
   std::vector<entities::PartitionId> partitions;
   for (const auto id : universe.getPartitionIds()) {
     if (universe.getPartition(id).isDisjoint()) {
@@ -46,12 +50,38 @@ AssignmentTable::AssignmentTable(const entities::Universe& universe) {
   std::ranges::sort(scopes, {}, nameOf);
 
   columns_.push_back({universe.getObjectTypeName()});
+  getters_.emplace_back([&universe](entities::ObjectId object) -> SqlValue {
+    return universe.getEntityName(object);
+  });
   columns_.push_back({universe.getContainerTypeName()});
+  getters_.emplace_back(
+      [&universe, getContainer](entities::ObjectId object) -> SqlValue {
+        return universe.getEntityName(getContainer(object));
+      });
   for (const auto id : partitions) {
     columns_.push_back({nameOf(id)});
+    getters_.emplace_back(
+        [&universe,
+         groups = &universe.getPartition(id).getObjectIdToGroupIds()](
+            entities::ObjectId object) -> SqlValue {
+          const auto group = groups->find(object);
+          if (group == groups->end()) {
+            return {};
+          }
+          return universe.getEntityName(group->second.front());
+        });
   }
   for (const auto id : scopes) {
     columns_.push_back({nameOf(id)});
+    getters_.emplace_back(
+        [&universe, getContainer, scope = &universe.getScope(id)](
+            entities::ObjectId object) -> SqlValue {
+          const auto item = scope->getScopeItemId(getContainer(object));
+          if (!item.has_value()) {
+            return {};
+          }
+          return universe.getEntityName(*item);
+        });
   }
 }
 
@@ -64,15 +94,16 @@ const std::vector<SqlColumn>& AssignmentTable::getColumns() const {
 }
 
 std::size_t AssignmentTable::getRowCount() const {
-  return 0;
+  return universe_.getNumObjects();
 }
 
 SqlValue AssignmentTable::getValue(std::size_t row, std::size_t column) const {
-  throw std::out_of_range(
-      fmt::format(
-          "The assignment table has no rows, so no value at row {}, column {}",
-          row,
-          column));
+  if (row >= getRowCount()) {
+    throw std::out_of_range(
+        fmt::format("The assignment table has no row {}", row));
+  }
+  return getters_.at(column)(
+      entities::ObjectId(static_cast<entities::EntityIdType>(row)));
 }
 
 } // namespace facebook::rebalancer

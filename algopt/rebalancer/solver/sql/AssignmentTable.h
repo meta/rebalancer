@@ -14,9 +14,11 @@
 
 #pragma once
 
+#include "algopt/rebalancer/entities/Identifiers.h"
 #include "algopt/rebalancer/solver/sql/SqlTable.h"
 
 #include <cstddef>
+#include <functional>
 #include <string_view>
 #include <vector>
 
@@ -27,8 +29,8 @@ class Universe;
 } // namespace entities
 
 /**
- * The `assignment` table that SQL move types query. Its columns are named
- * after the problem's own names:
+ * The `assignment` table that SQL move types query: one row per object, with
+ * columns named after the problem's own names:
  * - the object type: the object's name;
  * - the container type: the name of the object's current container;
  * - one per partition whose groups don't overlap, sorted by name: the object's
@@ -39,8 +41,14 @@ class Universe;
  */
 class AssignmentTable : public SqlTable {
  public:
-  // The columns of `universe`, with no rows.
-  explicit AssignmentTable(const entities::Universe& universe);
+  // Row i is the object of `universe` whose id is i. Cells call `getContainer`
+  // for the object's current container when they are read, so queries see the
+  // latest assignment. `universe`, and whatever `getContainer` reads, must
+  // outlive the table.
+  AssignmentTable(
+      const entities::Universe& universe,
+      const std::function<entities::ContainerId(entities::ObjectId)>&
+          getContainer);
 
   std::string_view getName() const override;
 
@@ -48,11 +56,13 @@ class AssignmentTable : public SqlTable {
 
   std::size_t getRowCount() const override;
 
-  [[noreturn]] SqlValue getValue(std::size_t row, std::size_t column)
-      const override;
+  SqlValue getValue(std::size_t row, std::size_t column) const override;
 
  private:
+  const entities::Universe& universe_;
   std::vector<SqlColumn> columns_;
+  // By column: the column's value for an object.
+  std::vector<std::function<SqlValue(entities::ObjectId)>> getters_;
 };
 
 } // namespace facebook::rebalancer
