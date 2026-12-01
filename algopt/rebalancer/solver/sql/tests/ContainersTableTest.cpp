@@ -27,6 +27,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <variant>
 #include <vector>
 
@@ -60,7 +61,9 @@ std::vector<std::string> getColumnNames(const SqlTable& table) {
   return names;
 }
 
-// h4 is empty; h3 and h4 are in no rack, and h4 is in no zone.
+// h4 is empty; h3 and h4 are in no rack, and h4 is in no zone. Hosts have cpu
+// 8 on h1, 16 on h2 and 1 by default, and memory 64 on h3 and 32 by default.
+// Racks have power.
 std::shared_ptr<const entities::Universe> buildHosts() {
   entities::tests::UniverseBuilderTestUtils builder("task", "host");
   builder.setInitialAssignment(
@@ -69,6 +72,12 @@ std::shared_ptr<const entities::Universe> buildHosts() {
   folly::coro::blockingWait(
       builder.addScope("zone", {{"z1", {"h1", "h2", "h3"}}}));
   folly::coro::blockingWait(builder.addScope("rack", {{"r1", {"h1", "h2"}}}));
+  folly::coro::blockingWait(builder.addScopeDimension(
+      "cpu", builder.scopeId("host"), {{"h1", 8}, {"h2", 16}}, 1));
+  folly::coro::blockingWait(builder.addScopeDimension(
+      "memory", builder.scopeId("host"), {{"h3", 64}}, 32));
+  folly::coro::blockingWait(builder.addScopeDimension(
+      "power", builder.scopeId("rack"), {{"r1", 100}}, 0));
   return builder.buildUniverse();
 }
 
@@ -77,18 +86,19 @@ TEST(ContainersTableTest, IsNamedAfterTheContainerType) {
   const ContainersTable table(universe.get());
   EXPECT_EQ(table.getName(), "hosts");
   EXPECT_THAT(
-      getColumnNames(table), testing::ElementsAre("host", "rack", "zone"));
+      getColumnNames(table),
+      testing::ElementsAre("host", "rack", "zone", "cpu", "memory"));
 }
 
 TEST(ContainersTableTest, ListsEveryContainer) {
   const auto universe = buildHosts();
   SqlDatabase database;
   database.addTable(std::make_unique<ContainersTable>(universe.get()));
-  auto query = database.prepare("SELECT * FROM hosts ORDER BY host");
+  auto query =
+      database.prepare("SELECT host, rack, zone FROM hosts ORDER BY host");
   EXPECT_EQ(
       readRows(query),
       (Rows{
-          // host, rack, zone
           {"h1", "r1", "z1"},
           {"h2", "r1", "z1"},
           {"h3", "NULL", "z1"},
@@ -96,18 +106,49 @@ TEST(ContainersTableTest, ListsEveryContainer) {
       }));
 }
 
-TEST(ContainersTableTest, RejectsColumnsWithTheSameName) {
-  entities::tests::UniverseBuilderTestUtils builder("task", "host");
-  builder.setInitialAssignment(Members{{"h1", {"t1"}}});
-  folly::coro::blockingWait(builder.addScope("HOST", {{"i1", {"h1"}}}));
-  const auto universe = builder.buildUniverse();
+TEST(ContainersTableTest, ReadsContainerDimensions) {
+  const auto universe = buildHosts();
   SqlDatabase database;
-  EXPECT_THAT(
-      [&] {
-        database.addTable(std::make_unique<ContainersTable>(universe.get()));
-      },
-      testing::ThrowsMessage<std::invalid_argument>(
-          testing::HasSubstr("two columns named host")));
+  database.addTable(std::make_unique<ContainersTable>(universe.get()));
+  auto query =
+      database.prepare("SELECT host, cpu, memory FROM hosts ORDER BY host");
+  std::vector<std::tuple<std::string, double, double>> rows;
+  query.forEachRow([&](std::span<const SqlValue> row) {
+    rows.emplace_back(
+        std::get<std::string_view>(row[0]),
+        std::get<double>(row[1]),
+        std::get<double>(row[2]));
+  });
+  EXPECT_EQ(
+      rows,
+      (std::vector<std::tuple<std::string, double, double>>{
+          {"h1", 8, 32}, {"h2", 16, 32}, {"h3", 1, 64}, {"h4", 1, 32}}));
+
+  auto filtered =
+      database.prepare("SELECT host FROM hosts WHERE cpu >= 8 ORDER BY host");
+  EXPECT_EQ(readRows(filtered), (Rows{{"h1"}, {"h2"}}));
+}
+
+TEST(ContainersTableTest, RejectsColumnsWithTheSameName) {
+  const auto expectRejected = [](const std::string& scope,
+                                 const std::string& dimension,
+                                 const std::string& name) {
+    entities::tests::UniverseBuilderTestUtils builder("task", "host");
+    builder.setInitialAssignment(Members{{"h1", {"t1"}}});
+    folly::coro::blockingWait(builder.addScope(scope, {{"i1", {"h1"}}}));
+    folly::coro::blockingWait(
+        builder.addScopeDimension(dimension, builder.scopeId("host"), {}, 1));
+    const auto universe = builder.buildUniverse();
+    SqlDatabase database;
+    EXPECT_THAT(
+        [&] {
+          database.addTable(std::make_unique<ContainersTable>(universe.get()));
+        },
+        testing::ThrowsMessage<std::invalid_argument>(
+            testing::HasSubstr("two columns named " + name)));
+  };
+  expectRejected(/*scope=*/"HOST", /*dimension=*/"cpu", "host");
+  expectRejected(/*scope=*/"rack", /*dimension=*/"Rack", "rack");
 }
 
 TEST(ContainersTableTest, HasOneRowPerContainerAtItsId) {
@@ -126,7 +167,7 @@ TEST(ContainersTableTest, RejectsCellsOutsideTheTable) {
   const auto universe = buildHosts();
   const ContainersTable table(universe.get());
   EXPECT_THROW(table.getValue(/*row=*/4, /*column=*/0), std::out_of_range);
-  EXPECT_THROW(table.getValue(/*row=*/0, /*column=*/3), std::out_of_range);
+  EXPECT_THROW(table.getValue(/*row=*/0, /*column=*/5), std::out_of_range);
 }
 
 } // namespace

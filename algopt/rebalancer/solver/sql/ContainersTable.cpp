@@ -16,6 +16,7 @@
 
 #include "algopt/rebalancer/entities/Containers.h"
 #include "algopt/rebalancer/entities/Scope.h"
+#include "algopt/rebalancer/entities/ScopeDimension.h"
 #include "algopt/rebalancer/entities/Universe.h"
 
 #include <fmt/format.h>
@@ -34,10 +35,17 @@ ContainersTable::ContainersTable(const entities::Universe* universe)
       scopes.push_back(id);
     }
   }
-  const auto nameOf = [&](entities::ScopeId id) -> const std::string& {
+  const auto& containerScope = universe->getScope(
+      universe->getScopeId(universe->getContainerTypeName()));
+  std::vector<entities::DimensionId> dimensions;
+  for (const auto id : containerScope.getDimensionIds()) {
+    dimensions.push_back(id);
+  }
+  const auto nameOf = [&](auto id) -> const std::string& {
     return universe->getEntityName(id);
   };
   std::ranges::sort(scopes, {}, nameOf);
+  std::ranges::sort(dimensions, {}, nameOf);
 
   columns_.push_back({universe->getContainerTypeName()});
   getters_.emplace_back(
@@ -54,6 +62,14 @@ ContainersTable::ContainersTable(const entities::Universe* universe)
             return {};
           }
           return universe->getEntityName(*item);
+        });
+  }
+  for (const auto id : dimensions) {
+    columns_.push_back({nameOf(id)});
+    getters_.emplace_back(
+        [scope = &containerScope, dimension = &containerScope.getDimension(id)](
+            entities::ContainerId container) -> SqlValue {
+          return dimension->getValue(scope->getScopeItemId(container).value());
         });
   }
 }

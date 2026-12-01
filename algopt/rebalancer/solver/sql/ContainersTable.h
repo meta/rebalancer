@@ -36,9 +36,10 @@ class Universe;
  * - the container type, `host`: the container's name;
  * - one per scope, sorted by name, such as `rack`: the container's scope item,
  *   or NULL. The scope named after the container type, whose items are the
- *   containers themselves, is the container type column.
- *
- * TODO: Add the containers' dimensions, such as their capacities.
+ *   containers themselves, is the container type column;
+ * - one per container dimension, sorted by name, such as `cpu`: the
+ *   container's value, or the dimension's default. Container dimensions are
+ *   those of the scope named after the container type.
  */
 class ContainersTable : public SqlTable {
  public:
