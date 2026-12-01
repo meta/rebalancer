@@ -1,0 +1,58 @@
+// Copyright (c) Meta Platforms, Inc. and affiliates.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+#pragma once
+
+#include "algopt/rebalancer/solver/sql/SqlTable.h"
+
+#include <cstddef>
+#include <string_view>
+#include <vector>
+
+namespace facebook::rebalancer {
+
+namespace entities {
+class Universe;
+} // namespace entities
+
+/**
+ * The `assignment` table that SQL move types query. Its columns are named
+ * after the problem's own names:
+ * - the object type: the object's name;
+ * - the container type: the name of the object's current container;
+ * - one per partition whose groups don't overlap, sorted by name: the object's
+ *   group, or NULL;
+ * - one per scope, sorted by name: the scope item of the object's current
+ *   container, or NULL. The scope named after the container type, whose items
+ *   are the containers themselves, is the container type column.
+ */
+class AssignmentTable : public SqlTable {
+ public:
+  // The columns of `universe`, with no rows.
+  explicit AssignmentTable(const entities::Universe& universe);
+
+  std::string_view getName() const override;
+
+  const std::vector<SqlColumn>& getColumns() const override;
+
+  std::size_t getRowCount() const override;
+
+  [[noreturn]] SqlValue getValue(std::size_t row, std::size_t column)
+      const override;
+
+ private:
+  std::vector<SqlColumn> columns_;
+};
+
+} // namespace facebook::rebalancer
