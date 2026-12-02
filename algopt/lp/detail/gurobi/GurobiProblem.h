@@ -141,6 +141,10 @@ class GurobiProblem : public ProblemImpl {
     collectLpShadowPrices_ = true;
   }
   std::optional<LpShadowPricesSnapshot> takeLpShadowPrices();
+  // Whether solving the current model can yield LP shadow prices: no integer
+  // variables, quadratic or general constraints, or non-linear objectives.
+  // The solve must also end optimal or suboptimal.
+  bool lpShadowPricesPossible();
 
   // Returns a map of variable name -> solved value for all Gurobi variables.
   folly::F14FastMap<std::string, double> getSolvedVariableValues() const;
@@ -174,6 +178,7 @@ class GurobiProblem : public ProblemImpl {
 
   void multiObjectiveSolve() override;
   void captureLpShadowPrices(int pos);
+  bool isContinuousLinearModel();
   void solveModel(std::optional<double> timeLimit);
   void setObjective(std::shared_ptr<const ExpressionImpl> expression);
   void setMultiObjective();

@@ -288,6 +288,26 @@ TEST(BulkTransferTest, NormalLpShadowPricesUnavailableForInfeasibleModel) {
   EXPECT_FALSE(gurobi.takeLpShadowPrices());
 }
 
+TEST(BulkTransferTest, LpShadowPricesPossibleOnlyForContinuousLinearModel) {
+  auto continuous = ProblemFactory::makeGurobiProblem();
+  auto x = continuous.makeVar("x");
+  continuous.newConstraint(x <= 3, "cap");
+  continuous.setObjective(x);
+  auto integer = ProblemFactory::makeGurobiProblem();
+  auto y = integer.makeIntVar("y");
+  integer.newConstraint(y <= 3, "cap");
+  integer.setObjective(y);
+
+  EXPECT_TRUE(
+      static_cast<detail::GurobiProblem&>(
+          const_cast<ProblemImpl&>(continuous.get()))
+          .lpShadowPricesPossible());
+  EXPECT_FALSE(
+      static_cast<detail::GurobiProblem&>(
+          const_cast<ProblemImpl&>(integer.get()))
+          .lpShadowPricesPossible());
+}
+
 } // namespace facebook::algopt::lp::tests
 
 #endif // REBALANCER_USE_GUROBI

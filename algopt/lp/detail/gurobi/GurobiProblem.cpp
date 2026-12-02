@@ -738,8 +738,7 @@ void GurobiProblem::captureLpShadowPrices(int pos) try {
   }
   const auto status = model_.get(GRB_IntAttr_Status);
   if ((status != GRB_OPTIMAL && status != GRB_SUBOPTIMAL) ||
-      model_.get(GRB_IntAttr_IsMIP) || model_.get(GRB_IntAttr_NumQConstrs) ||
-      model_.get(GRB_IntAttr_NumGenConstrs) || !allExprsLinear(objectives_)) {
+      !isContinuousLinearModel()) {
     lpShadowPrice_.reset();
     return;
   }
@@ -780,6 +779,19 @@ void GurobiProblem::captureLpShadowPrices(int pos) try {
   }
   lpShadowPrice_.reset();
   XLOG(WARN) << "LP shadow prices unavailable: " << e.getMessage();
+}
+
+bool GurobiProblem::isContinuousLinearModel() {
+  return !model_.get(GRB_IntAttr_IsMIP) &&
+      !model_.get(GRB_IntAttr_NumQConstrs) &&
+      !model_.get(GRB_IntAttr_NumGenConstrs) && allExprsLinear(objectives_);
+}
+
+bool GurobiProblem::lpShadowPricesPossible() try {
+  model_.update();
+  return isContinuousLinearModel();
+} catch (const GRBException& e) {
+  rethrowGurobiError(e);
 }
 
 std::optional<GurobiProblem::LpShadowPricesSnapshot>
