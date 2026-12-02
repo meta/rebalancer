@@ -111,11 +111,11 @@ Universe::Universe(const thrift::Universe& universe)
   }
 }
 
-ObjectId Universe::getObjectId(const std::string& objectName) const {
+ObjectId Universe::getObjectId(std::string_view objectName) const {
   return idStore_.getObjectId(objectName);
 }
 
-ContainerId Universe::getContainerId(const std::string& containerName) const {
+ContainerId Universe::getContainerId(std::string_view containerName) const {
   return idStore_.getContainerId(containerName);
 }
 

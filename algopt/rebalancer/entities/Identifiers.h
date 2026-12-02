@@ -23,6 +23,7 @@
 
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace facebook::rebalancer::entities {
@@ -216,11 +217,11 @@ class IdStore {
     return namesFor<Id>().at(id.asIndex());
   }
 
-  inline ObjectId getObjectId(const std::string& objectName) const {
+  inline ObjectId getObjectId(std::string_view objectName) const {
     return objectIds_.at(objectName);
   }
 
-  inline ContainerId getContainerId(const std::string& containerName) const {
+  inline ContainerId getContainerId(std::string_view containerName) const {
     return containerIds_.at(containerName);
   }
 

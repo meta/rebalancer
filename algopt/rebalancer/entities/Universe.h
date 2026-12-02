@@ -29,6 +29,7 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace facebook::rebalancer::entities {
@@ -76,8 +77,8 @@ class Universe {
     return idStore_.getEntityName(entityId);
   }
 
-  ObjectId getObjectId(const std::string& objectName) const;
-  ContainerId getContainerId(const std::string& containerName) const;
+  ObjectId getObjectId(std::string_view objectName) const;
+  ContainerId getContainerId(std::string_view containerName) const;
   ScopeId getScopeId(const std::string& scopeName) const;
   ScopeItemId getScopeItemId(ScopeId scopeId, const std::string& scopeItemName)
       const;
