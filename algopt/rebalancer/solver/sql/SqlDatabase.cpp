@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <exception>
+#include <span>
 #include <stdexcept>
 #include <utility>
 
@@ -304,6 +305,8 @@ struct SqlQuery::Impl {
   std::unique_ptr<sqlite3_stmt, FinalizeStatement> statement;
   std::vector<std::string> parameters;
   std::vector<SqlValue> row;
+  // Whether the run under way has returned its last row.
+  bool finished = false;
 };
 
 SqlDatabase::SqlDatabase() : impl_(std::make_unique<Impl>()) {
@@ -457,6 +460,8 @@ std::size_t SqlQuery::getColumnCount() const {
 }
 
 void SqlQuery::setParameter(std::string_view name, SqlValue value) {
+  // SQLite can't set a parameter in the middle of a run.
+  reset();
   sqlite3_stmt* statement = impl_->statement.get();
   const int index =
       sqlite3_bind_parameter_index(statement, std::string(name).c_str());
@@ -490,32 +495,51 @@ void SqlQuery::setParameter(std::string_view name, SqlValue value) {
   }
 }
 
-void SqlQuery::forEachRow(
+bool SqlQuery::nextRow(
     folly::FunctionRef<void(std::span<const SqlValue>)> onRow) {
+  if (impl_->finished) {
+    return false;
+  }
   sqlite3_stmt* statement = impl_->statement.get();
-  sqlite3_reset(statement);
-  SCOPE_EXIT {
+  // A failed run ends, so that the next one starts over.
+  SCOPE_FAIL {
     sqlite3_reset(statement);
   };
+  const int result = sqlite3_step(statement);
+  if (result == SQLITE_DONE) {
+    sqlite3_reset(statement);
+    impl_->finished = true;
+    return false;
+  }
+  if (result != SQLITE_ROW) {
+    throw std::runtime_error(
+        fmt::format(
+            "SQL query failed: {}\n{}",
+            sqlite3_errmsg(sqlite3_db_handle(statement)),
+            sqlite3_sql(statement)));
+  }
   const int columnCount = sqlite3_column_count(statement);
   auto& row = impl_->row;
-  while (true) {
-    const int result = sqlite3_step(statement);
-    if (result == SQLITE_DONE) {
-      return;
-    }
-    if (result != SQLITE_ROW) {
-      throw std::runtime_error(
-          fmt::format(
-              "SQL query failed: {}\n{}",
-              sqlite3_errmsg(sqlite3_db_handle(statement)),
-              sqlite3_sql(statement)));
-    }
-    row.clear();
-    for (int column = 0; column < columnCount; ++column) {
-      row.push_back(getColumnValue(statement, column));
-    }
-    onRow(row);
+  row.clear();
+  for (int column = 0; column < columnCount; ++column) {
+    row.push_back(getColumnValue(statement, column));
+  }
+  onRow(row);
+  return true;
+}
+
+void SqlQuery::reset() {
+  sqlite3_reset(impl_->statement.get());
+  impl_->finished = false;
+}
+
+void SqlQuery::forEachRow(
+    folly::FunctionRef<void(std::span<const SqlValue>)> onRow) {
+  reset();
+  SCOPE_EXIT {
+    reset();
+  };
+  while (nextRow(onRow)) {
   }
 }
 

@@ -20,6 +20,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -34,7 +35,8 @@ namespace {
 
 // A query result that outlives the query: text is copied.
 using Value = std::variant<std::monostate, std::int64_t, double, std::string>;
-using Rows = std::vector<std::vector<Value>>;
+using Row = std::vector<Value>;
+using Rows = std::vector<Row>;
 
 const Value kNull;
 
@@ -120,15 +122,26 @@ Value copy(const SqlValue& value) {
       value);
 }
 
+Row copyRow(std::span<const SqlValue> row) {
+  Row values;
+  for (const auto& value : row) {
+    values.push_back(copy(value));
+  }
+  return values;
+}
+
 Rows readRows(SqlQuery& query) {
   Rows rows;
-  query.forEachRow([&](std::span<const SqlValue> row) {
-    auto& values = rows.emplace_back();
-    for (const auto& value : row) {
-      values.push_back(copy(value));
-    }
-  });
+  query.forEachRow(
+      [&](std::span<const SqlValue> row) { rows.push_back(copyRow(row)); });
   return rows;
+}
+
+std::optional<Row> readNextRow(SqlQuery& query) {
+  std::optional<Row> row;
+  query.nextRow(
+      [&](std::span<const SqlValue> values) { row = copyRow(values); });
+  return row;
 }
 
 Rows query(SqlDatabase& database, std::string_view sql) {
@@ -229,6 +242,93 @@ TEST_F(SqlDatabaseTest, StartsEachRunOver) {
       }),
       std::runtime_error);
   EXPECT_EQ(readRows(prepared), (Rows{{"t1"}, {"t2"}, {"t3"}}));
+}
+
+TEST_F(SqlDatabaseTest, ReadsRowsOneAtATime) {
+  auto prepared = database_.prepare("SELECT task FROM tasks");
+  EXPECT_EQ(readNextRow(prepared), (Row{"t1"}));
+  EXPECT_EQ(readNextRow(prepared), (Row{"t2"}));
+  EXPECT_EQ(readNextRow(prepared), (Row{"t3"}));
+  int calls = 0;
+  EXPECT_FALSE(
+      prepared.nextRow([&](std::span<const SqlValue> /*row*/) { ++calls; }));
+  EXPECT_FALSE(
+      prepared.nextRow([&](std::span<const SqlValue> /*row*/) { ++calls; }));
+  EXPECT_EQ(calls, 0);
+}
+
+TEST_F(SqlDatabaseTest, StartsOverOnReset) {
+  auto prepared = database_.prepare("SELECT task FROM tasks");
+  EXPECT_EQ(readNextRow(prepared), (Row{"t1"}));
+  prepared.reset();
+  EXPECT_EQ(readNextRow(prepared), (Row{"t1"}));
+  EXPECT_EQ(readNextRow(prepared), (Row{"t2"}));
+  EXPECT_EQ(readNextRow(prepared), (Row{"t3"}));
+  EXPECT_EQ(readNextRow(prepared), std::nullopt);
+  prepared.reset();
+  EXPECT_EQ(readNextRow(prepared), (Row{"t1"}));
+}
+
+TEST_F(SqlDatabaseTest, StartsOverWhenAParameterIsSet) {
+  auto prepared =
+      database_.prepare("SELECT task FROM tasks WHERE task != :task");
+  prepared.setParameter(":task", "t1");
+  EXPECT_EQ(readNextRow(prepared), (Row{"t2"}));
+  prepared.setParameter(":task", "t2");
+  EXPECT_EQ(readNextRow(prepared), (Row{"t1"}));
+  EXPECT_EQ(readNextRow(prepared), (Row{"t3"}));
+  EXPECT_EQ(readNextRow(prepared), std::nullopt);
+  prepared.setParameter(":task", "t3");
+  EXPECT_EQ(readNextRow(prepared), (Row{"t1"}));
+}
+
+TEST_F(SqlDatabaseTest, RunsForEachRowFromTheStart) {
+  auto prepared = database_.prepare("SELECT task FROM tasks");
+  EXPECT_EQ(readNextRow(prepared), (Row{"t1"}));
+  EXPECT_EQ(readRows(prepared), (Rows{{"t1"}, {"t2"}, {"t3"}}));
+  EXPECT_EQ(readNextRow(prepared), (Row{"t1"}));
+}
+
+TEST_F(SqlDatabaseTest, EndsTheRunOnErrors) {
+  database_.addTable(std::make_unique<BrokenTable>());
+  for (const std::string_view sql :
+       {"SELECT task FROM tasks UNION ALL SELECT cell FROM broken",
+        "SELECT task FROM tasks UNION ALL SELECT x'00'"}) {
+    auto prepared = database_.prepare(sql);
+    EXPECT_EQ(readNextRow(prepared), (Row{"t1"})) << sql;
+    EXPECT_EQ(readNextRow(prepared), (Row{"t2"})) << sql;
+    EXPECT_EQ(readNextRow(prepared), (Row{"t3"})) << sql;
+    EXPECT_THROW(
+        prepared.nextRow([](std::span<const SqlValue> /*row*/) {}),
+        std::runtime_error)
+        << sql;
+    EXPECT_EQ(readNextRow(prepared), (Row{"t1"})) << sql;
+  }
+}
+
+TEST_F(SqlDatabaseTest, EndsTheRunWhenTheCallbackThrows) {
+  auto prepared = database_.prepare("SELECT task FROM tasks");
+  EXPECT_EQ(readNextRow(prepared), (Row{"t1"}));
+  EXPECT_THROW(
+      prepared.nextRow([](std::span<const SqlValue> row) {
+        if (!row.empty()) {
+          throw std::runtime_error("stop at the second row");
+        }
+      }),
+      std::runtime_error);
+  EXPECT_EQ(readNextRow(prepared), (Row{"t1"}));
+}
+
+TEST_F(SqlDatabaseTest, RunsQueriesSideBySide) {
+  auto ascending = database_.prepare("SELECT task FROM tasks ORDER BY task");
+  auto descending =
+      database_.prepare("SELECT task FROM tasks ORDER BY task DESC");
+  EXPECT_EQ(readNextRow(ascending), (Row{"t1"}));
+  EXPECT_EQ(readNextRow(descending), (Row{"t3"}));
+  EXPECT_EQ(readNextRow(ascending), (Row{"t2"}));
+  EXPECT_EQ(readNextRow(descending), (Row{"t2"}));
+  EXPECT_EQ(readNextRow(ascending), (Row{"t3"}));
+  EXPECT_EQ(readNextRow(descending), (Row{"t1"}));
 }
 
 TEST_F(SqlDatabaseTest, RejectsInvalidSql) {

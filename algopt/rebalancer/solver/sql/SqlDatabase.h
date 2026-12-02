@@ -43,12 +43,24 @@ class SqlQuery {
   // The number of columns in each result row.
   std::size_t getColumnCount() const;
 
-  // Sets a parameter for the next runs. A parameter the query doesn't use is
-  // ignored, and one that is never set is NULL.
+  // Sets a parameter for the next runs, and ends the run under way, if any. A
+  // parameter the query doesn't use is ignored, and one that is never set is
+  // NULL.
   void setParameter(std::string_view name, SqlValue value);
 
+  // Calls `onRow` with the next result row, starting a run from the first row
+  // if none is under way. Returns false, without calling `onRow`, once the rows
+  // run out, and keeps doing so until reset() or setParameter(). Text in the
+  // row is valid only during the call. If `onRow` throws, the run ends.
+  bool nextRow(folly::FunctionRef<void(std::span<const SqlValue>)> onRow);
+
+  // Ends the run under way, if any, so that nextRow() starts from the first
+  // row.
+  void reset();
+
   // Runs the query from the start, and calls `onRow` with each result row.
-  // Text in a row is valid only during its call.
+  // Text in a row is valid only during its call. Ends the run under way, if
+  // any, and leaves none.
   void forEachRow(folly::FunctionRef<void(std::span<const SqlValue>)> onRow);
 
  private:
