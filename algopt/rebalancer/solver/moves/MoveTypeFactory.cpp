@@ -35,6 +35,7 @@
 #include "algopt/rebalancer/solver/moves/SingleRandomBatchesMoveType.h"
 #include "algopt/rebalancer/solver/moves/SingleRandomObjectStratifiedMoveType.h"
 #include "algopt/rebalancer/solver/moves/SingleRandomStratifiedMoveType.h"
+#include "algopt/rebalancer/solver/moves/SqlMoveType.h"
 #include "algopt/rebalancer/solver/moves/SwapFullContainersMoveType.h"
 #include "algopt/rebalancer/solver/moves/SwapFullWithEmptyContainersMoveType.h"
 #include "algopt/rebalancer/solver/moves/SwapMoveType.h"
@@ -183,7 +184,8 @@ std::unique_ptr<MoveType> MoveTypeFactory::createMoveType(
       return std::make_unique<SingleRandomStratifiedMoveType>(
           configs, spec.singleRandomStratifiedMoveTypeSpec().value());
     case interface::MoveTypeSpec::Type::sqlMoveTypeSpec:
-      throw std::runtime_error("SqlMoveTypeSpec is not supported yet");
+      return std::make_unique<SqlMoveType>(
+          configs, spec.sqlMoveTypeSpec().value(), problem);
     case interface::MoveTypeSpec::Type::moveTypeName:
       return createMoveType(spec.moveTypeName().value(), configs);
     case interface::MoveTypeSpec::Type::__EMPTY__:

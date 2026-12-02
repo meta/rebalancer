@@ -32,6 +32,7 @@
 #include "algopt/rebalancer/solver/moves/SingleMoveType.h"
 #include "algopt/rebalancer/solver/moves/SingleRandomBatchesMoveType.h"
 #include "algopt/rebalancer/solver/moves/SingleRandomStratifiedMoveType.h"
+#include "algopt/rebalancer/solver/moves/SqlMoveType.h"
 #include "algopt/rebalancer/solver/moves/SwapFullContainersMoveType.h"
 #include "algopt/rebalancer/solver/moves/SwapFullWithEmptyContainersMoveType.h"
 #include "algopt/rebalancer/solver/moves/SwapMoveType.h"
@@ -1190,16 +1191,16 @@ TEST_F(MoveTypeFactoryTest, createSingleRandomStratifiedMoveType) {
   }
 }
 
-TEST_F(MoveTypeFactoryTest, sqlMoveTypeIsNotSupportedYet) {
+TEST_F(MoveTypeFactoryTest, createSqlMoveType) {
   LocalSearchSolverSpec config;
   SqlMoveTypeSpec sqlSpec;
   sqlSpec.query() =
-      "SELECT object, container FROM assignment WHERE container = :hot_container";
+      "SELECT object, 'container0' FROM assignment WHERE container = :hot_container";
   config.moveTypeList()->push_back(
       ProblemSolver::makeMoveTypeSpec(std::move(sqlSpec)));
-  REBALANCER_EXPECT_RUNTIME_ERROR(
-      MoveTypeFactory::createMoveTypes(config, getProblem()),
-      "SqlMoveTypeSpec is not supported yet");
+  const auto moves = MoveTypeFactory::createMoveTypes(config, getProblem());
+  ASSERT_EQ(moves.size(), 1);
+  EXPECT_EQ(moves.at(0)->name(), kSqlMoveTypeName);
 }
 
 } // namespace facebook::rebalancer::packer::tests
