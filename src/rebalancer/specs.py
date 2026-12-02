@@ -1137,6 +1137,16 @@ class ColocateGroupsMoveTypeSpec(TypedDict, total=False):
     defaultSampleSize: int
 
 
+class SqlMoveTypeSpec(TypedDict, total=False):
+    """A SQL query over the live problem picks the moves to try.
+
+    See ``SqlMoveTypeSpec`` in ``SolverSpecs.thrift`` for the tables and the
+    output columns.
+    """
+
+    query: str
+
+
 class MoveTypeSpec(TypedDict, total=False):
     """Union: exactly one arm must be present.
 
@@ -1174,6 +1184,7 @@ class MoveTypeSpec(TypedDict, total=False):
     colocateGroupsMoveTypeSpec: NotRequired[ColocateGroupsMoveTypeSpec]
     greedyGroupToScopeItemMoveTypeSpec: NotRequired[GreedyGroupToScopeItemMoveTypeSpec]
     singleRandomStratifiedMoveTypeSpec: NotRequired[SingleRandomStratifiedMoveTypeSpec]
+    sqlMoveTypeSpec: NotRequired[SqlMoveTypeSpec]
     moveTypeName: NotRequired[str]
 
 

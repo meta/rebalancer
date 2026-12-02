@@ -1190,4 +1190,16 @@ TEST_F(MoveTypeFactoryTest, createSingleRandomStratifiedMoveType) {
   }
 }
 
+TEST_F(MoveTypeFactoryTest, sqlMoveTypeIsNotSupportedYet) {
+  LocalSearchSolverSpec config;
+  SqlMoveTypeSpec sqlSpec;
+  sqlSpec.query() =
+      "SELECT object, container FROM assignment WHERE container = :hot_container";
+  config.moveTypeList()->push_back(
+      ProblemSolver::makeMoveTypeSpec(std::move(sqlSpec)));
+  REBALANCER_EXPECT_RUNTIME_ERROR(
+      MoveTypeFactory::createMoveTypes(config, getProblem()),
+      "SqlMoveTypeSpec is not supported yet");
+}
+
 } // namespace facebook::rebalancer::packer::tests

@@ -576,6 +576,7 @@ union MoveTypeSpec {
   25: ColocateGroupsMoveTypeSpec colocateGroupsMoveTypeSpec;
   26: GreedyGroupToScopeItemMoveTypeSpec greedyGroupToScopeItemMoveTypeSpec;
   27: SingleRandomStratifiedMoveTypeSpec singleRandomStratifiedMoveTypeSpec;
+  30: SqlMoveTypeSpec sqlMoveTypeSpec;
 
   // We also support a variant of a MoveTypeSpec with just one field, a string name.
   // This variant should go away once we have migrated every move type to a specific struct definition.
@@ -840,4 +841,58 @@ struct ColocateGroupsMoveTypeSpec {
   // for each (group, scope item in colocationScopeItems), allow sampling of containers from the set of valid containers
   // If nothing is provided for a (group, colocationScopeItem), all destinations would be considered
   5: optional i32 defaultSampleSize;
+}
+
+// Picks the moves to evaluate for the hot container with a SQL query (SQLite
+// dialect) over the live state. Tables and columns are named after the
+// problem's own names, shown here for tasks in jobs on hosts in racks:
+// - `assignment` has one row per object, with these columns:
+//   - the object type (e.g. `task`): the object's name;
+//   - the container type (e.g. `host`): the name of the object's current
+//     container;
+//   - one per partition whose groups don't overlap (e.g. `job`): the object's
+//     group, or NULL;
+//   - one per scope (e.g. `rack`): the scope item of the object's current
+//     container, or NULL.
+// - The object type with an s (e.g. `tasks`) has one row per object, with
+//   these columns:
+//   - the object type (e.g. `task`): the object's name;
+//   - one per partition whose groups don't overlap (e.g. `job`): the object's
+//     group, or NULL;
+//   - one per object dimension with a single static value per object
+//     (e.g. `cpu`): the object's value.
+// - The container type with an s (e.g. `hosts`) has one row per container,
+//   empty or not, with these columns:
+//   - the container type (e.g. `host`): the container's name;
+//   - one per scope (e.g. `rack`): the container's scope item, or NULL;
+//   - one per container dimension (e.g. `cpu`): the container's value.
+// - Each scope with an s (e.g. `racks`) has one row per scope item, with these
+//   columns:
+//   - the scope (e.g. `rack`): the scope item's name;
+//   - one per dimension of the scope (e.g. `power`): the scope item's value.
+// A dimension column holds the dimension's default where no value is set. The
+// parameter `:hot_<container type>` (e.g. `:hot_host`) holds the hot
+// container's name.
+//
+// The output columns are read by position: the object to move, its destination
+// container and, optionally, a move set and a batch. Each move leaves the
+// object's current container. Contiguous rows with the same move set form one
+// move set; without the third column, or where it is NULL, each row is a move
+// set of one move. Contiguous rows with the same batch, NULL included, form one
+// batch; without the fourth column, all rows form one batch. A move set ends
+// with its batch, so its value only needs to be unique within its batch. The
+// move type evaluates one batch at a time, and stops after the first batch that
+// holds an improving move set.
+//
+// For example, this tries each task of the hot host on every other host:
+//   SELECT t.task, h.host
+//   FROM assignment t JOIN hosts h ON h.host != t.host
+//   WHERE t.host = :hot_host
+// and this tries the other hosts of the hot host's rack first:
+//   SELECT t.task, h.host, NULL, h.rack IS NOT t.rack AS other_rack
+//   FROM assignment t JOIN hosts h ON h.host != t.host
+//   WHERE t.host = :hot_host
+//   ORDER BY other_rack
+struct SqlMoveTypeSpec {
+  1: string query;
 }

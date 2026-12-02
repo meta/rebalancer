@@ -182,6 +182,8 @@ std::unique_ptr<MoveType> MoveTypeFactory::createMoveType(
     case interface::MoveTypeSpec::Type::singleRandomStratifiedMoveTypeSpec:
       return std::make_unique<SingleRandomStratifiedMoveType>(
           configs, spec.singleRandomStratifiedMoveTypeSpec().value());
+    case interface::MoveTypeSpec::Type::sqlMoveTypeSpec:
+      throw std::runtime_error("SqlMoveTypeSpec is not supported yet");
     case interface::MoveTypeSpec::Type::moveTypeName:
       return createMoveType(spec.moveTypeName().value(), configs);
     case interface::MoveTypeSpec::Type::__EMPTY__:
