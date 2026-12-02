@@ -48,6 +48,11 @@ class GurobiProblem : public ProblemImpl {
     return "GUROBI";
   }
 
+  void solve(bool useSolverSpecificMultiObjectiveSolveIfAvailable) override;
+  std::optional<double> getWorkUnits() const override {
+    return cumulativeWorkUnits_;
+  }
+
   std::shared_ptr<VariableImpl> makeVar(const std::string& name) override;
   std::shared_ptr<VariableImpl> makeIntVar(const std::string& name) override;
   std::shared_ptr<VariableImpl> makeSemiContVar(
@@ -205,6 +210,7 @@ class GurobiProblem : public ProblemImpl {
   // getQCRow() are non-const. We mark model_ mutable so that toThrift() can be
   // a const method.
   mutable GRBModel model_;
+  double cumulativeWorkUnits_ = 0.0;
   GurobiWarmStartType warmStartType_;
   // Stores only the parameters that are explicitly set during a run.
   std::map<std::string, double> setParamNameToValue_;

@@ -33,6 +33,39 @@
 using namespace facebook::algopt::lp;
 using namespace facebook::algopt::lp::detail;
 
+TEST(GurobiTest, WorkUnitsResetPerSolve) {
+  auto problem = ProblemFactory::makeGurobiProblem();
+  auto variable = problem.makeVar("work_x");
+  variable.setBounds(0.0, 10.0);
+  problem.newConstraint(variable >= 1.0);
+  problem.setObjective(variable);
+  problem.solve();
+  const auto firstWork = problem.getWorkUnits();
+  ASSERT_TRUE(firstWork.has_value());
+  ASSERT_GT(*firstWork, 0.0);
+
+  problem.setParameter("GRB_TimeLimit", 0.0);
+  problem.solve();
+  ASSERT_TRUE(problem.getWorkUnits().has_value());
+  EXPECT_LT(*problem.getWorkUnits(), *firstWork);
+}
+
+TEST(GurobiTest, WorkUnitsMultiObjective) {
+  for (const bool nativeMultiObjective : {false, true}) {
+    auto problem = ProblemFactory::makeGurobiProblem();
+    auto x = problem.makeVar("work_x");
+    auto y = problem.makeVar("work_y");
+    x.setBounds(0.0, 10.0);
+    y.setBounds(0.0, 10.0);
+    problem.newConstraint(x + y >= 1.0);
+    problem.setObjective({x, y});
+    problem.solve(nativeMultiObjective);
+    ASSERT_EQ(problem.getStatus(), thrift::ProblemStatus::OPTIMAL_FOUND);
+    ASSERT_TRUE(problem.getWorkUnits().has_value());
+    EXPECT_GT(*problem.getWorkUnits(), 0.0);
+  }
+}
+
 TEST(GurobiTest, LongVariableName) {
   auto problem = ProblemFactory::makeGurobiProblem();
   REBALANCER_EXPECT_RUNTIME_ERROR(

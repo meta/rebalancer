@@ -157,6 +157,9 @@ class ProblemImpl {
   virtual void solve(bool useSolverSpecificMultiObjectiveSolveIfAvailable);
 
   virtual thrift::ProblemStatus getStatus();
+  // Work spent in the most recent solve, including all objective stages.
+  // Unset for backends without deterministic work accounting.
+  virtual std::optional<double> getWorkUnits() const;
   virtual std::vector<thrift::ProblemResult> getResultPerObjective();
   virtual thrift::ProblemResult getOnlyResult();
 
@@ -376,6 +379,7 @@ class Problem {
   void solve(bool useSolverSpecificMultiObjectiveSolveIfAvailable = true);
 
   thrift::ProblemStatus getStatus();
+  std::optional<double> getWorkUnits() const;
   std::vector<thrift::ProblemResult> getResultPerObjective();
   thrift::ProblemResult getOnlyResult();
   thrift::ProblemAttributes getProblemAttributes();

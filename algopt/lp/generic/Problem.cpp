@@ -203,6 +203,11 @@ thrift::ProblemStatus ProblemImpl::getStatus() {
   return status_.value();
 }
 
+std::optional<double> ProblemImpl::getWorkUnits() const {
+  // Not all solver backends support deterministic work units.
+  return std::nullopt;
+}
+
 std::vector<thrift::ProblemResult> ProblemImpl::getResultPerObjective() {
   return problemResultPerObjective_;
 }
@@ -528,6 +533,10 @@ void Problem::solve(bool useSolverSpecificMultiObjectiveSolveIfAvailable) {
 
 thrift::ProblemStatus Problem::getStatus() {
   return problem_->getStatus();
+}
+
+std::optional<double> Problem::getWorkUnits() const {
+  return problem_->getWorkUnits();
 }
 
 std::vector<thrift::ProblemResult> Problem::getResultPerObjective() {

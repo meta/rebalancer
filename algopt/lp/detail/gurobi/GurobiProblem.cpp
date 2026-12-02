@@ -791,6 +791,14 @@ GurobiProblem::takeLpShadowPrices() {
   return std::exchange(lpShadowPrice_, std::nullopt);
 }
 
+void GurobiProblem::solve(
+    bool useSolverSpecificMultiObjectiveSolveIfAvailable) {
+  // Reset once per solve; solveModel() accumulates work across objective
+  // stages.
+  cumulativeWorkUnits_ = 0.0;
+  ProblemImpl::solve(useSolverSpecificMultiObjectiveSolveIfAvailable);
+}
+
 void GurobiProblem::solveModel(std::optional<double> timeLimit) {
   // set timeLimit if given
   if (timeLimit.has_value()) {
@@ -816,6 +824,7 @@ void GurobiProblem::solveModel(std::optional<double> timeLimit) {
     folly::annotate_ignore_thread_sanitizer_guard g(__FILE__, __LINE__);
     model_.optimize();
   }
+  cumulativeWorkUnits_ += model_.get(GRB_DoubleAttr_Work);
   saveDebugData(DebugPhase::Post);
 
   // Extract presolve stats before destroying the wrapper.

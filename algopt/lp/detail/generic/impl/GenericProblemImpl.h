@@ -100,6 +100,10 @@ class GenericProblemImpl : public ProblemImpl {
   virtual void solve(
       bool useSolverSpecificMultiObjectiveSolveIfAvailable) override;
 
+  std::optional<double> getWorkUnits() const override {
+    return problem_.getWorkUnits();
+  }
+
   // expensive: iterates over all the constraints
   folly::F14FastSet<ConstGenericVarPtr> getVars() const;
 
