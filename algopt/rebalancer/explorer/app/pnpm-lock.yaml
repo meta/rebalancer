@@ -33,40 +33,40 @@ importers:
         version: 7.29.10(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@mui/material@6.5.0(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@mui/system@6.5.0(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@nest/bugs':
         specifier: file:../../libs/bugs
-        version: file:../../libs/bugs(36e5ed388466d0f0ef1fdf03fad9b2d2)
+        version: file:../../libs/bugs(16ccbb0da34da3bb1ba86591156b80f8)
       '@nest/eps':
         specifier: file:../../libs/eps
-        version: file:../../libs/eps(338bcd217a2dd944cef7e488aa4db6e6)
+        version: file:../../libs/eps(56530e43377f5f5288b72e5c9f27256a)
       '@nest/falco-logger':
         specifier: file:../../libs/falco-logger
-        version: file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
+        version: file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1)
       '@nest/intern-auth':
         specifier: file:../../libs/intern-auth
-        version: file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6)
+        version: file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       '@nest/interngraph':
         specifier: file:../../libs/interngraph
-        version: file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+        version: file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/meta-brand-icons':
         specifier: file:../../libs/meta-brand-icons
         version: file:../../libs/meta-brand-icons(react@19.2.6)
       '@nest/nds':
         specifier: file:../../libs/nds
-        version: file:../../libs/nds(d96dc30060ec27514cd5ef95ff64a829)
+        version: file:../../libs/nds(571c033cfce5af91227fa8d06ea59405)
       '@nest/next-core':
         specifier: file:../../libs/next-core
         version: file:../../libs/next-core(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(lightningcss@1.31.1)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@nest/otel':
         specifier: file:../../libs/otel
-        version: file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+        version: file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@1.13.1)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/pre':
         specifier: ^0.1.5
-        version: 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/intern-auth@file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+        version: 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       '@nest/relay':
         specifier: file:../../libs/relay
-        version: file:../../libs/relay(8c136fc41d95f504897f017090e8688a)
+        version: file:../../libs/relay(6df5eb37ef9781940f157cea5ededb2a)
       '@nest/thrift-proxy':
         specifier: file:../../libs/thrift-proxy
-        version: file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+        version: file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@react-querybuilder/material':
         specifier: ^8.14.1
         version: 8.14.1(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@mui/icons-material@6.5.0(@mui/material@6.5.0(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@mui/material@6.5.0(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-querybuilder@8.14.1(@types/react@19.2.7)(react@19.2.6)(redux@5.0.1))(react@19.2.6)
@@ -93,13 +93,13 @@ importers:
         version: 8.14.1(@types/react@19.2.7)(react@19.2.6)(redux@5.0.1)
       react-relay:
         specifier: main
-        version: 0.0.0-main-4a6b10a6(react@19.2.6)
+        version: 0.0.0-main-36e20dbf(react@19.2.6)
       recharts:
         specifier: ^2.15.3
         version: 2.15.4(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       relay-runtime:
         specifier: main
-        version: 0.0.0-main-4a6b10a6
+        version: 0.0.0-main-36e20dbf
       zod:
         specifier: ^4.3.6
         version: 4.5.4
@@ -151,7 +151,7 @@ importers:
         version: 0.6.14(prettier@3.8.1)
       relay-compiler:
         specifier: main
-        version: 0.0.0-main-4a6b10a6
+        version: 0.0.0-main-36e20dbf
       tailwindcss:
         specifier: ^4
         version: 4.2.1
@@ -293,6 +293,9 @@ packages:
   '@babel/types@7.29.7':
     resolution: {integrity: sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA==}
     engines: {node: '>=6.9.0'}
+
+  '@bufbuild/protobuf@2.17.0':
+    resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
 
   '@compiled/react@0.20.0':
     resolution: {integrity: sha512-mEJuYGFxIDST1H7CpksyE6a3HRVRQmeDal26O+bCHTEZlPp7iKvs5KD1FOmd2palng+S60dPFFG+UuoZDRILwA==}
@@ -859,6 +862,148 @@ packages:
     peerDependencies:
       yjs: '>=13.5.22'
 
+  '@meta/glue-agent-executor@0.1.0':
+    resolution: {integrity: sha512-EfSNCfuB7hdM8GUnC7XwK8doG6mlCKuA7cvXJLCWJWwTeQ87PZHlfsZrQYA0i2iMTtBUkBnyOV5/rtehD0/ydQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-cache-staging@0.1.0':
+    resolution: {integrity: sha512-RR6lzcc/kf5jbodTU45sJS3PSLKNLQVWgcsH8x8wvu3VHXZUOfxBbDjCM85tPHjc8k485CMMqDCmaHauaNaB2w==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-cat@0.1.0':
+    resolution: {integrity: sha512-dfuqk53qMQrKQQ2Fc/LhN3pzTHgp+4riqj6KN6ZS4ZYOw8OqxFSpDtFU1NgdvzXqzzrlYD/m0wXslyB5jdHauw==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-configerator@0.3.0':
+    resolution: {integrity: sha512-hr8ofpg8DCduaEd3kSZmtv4dgIcnXwiWsqc7B+43AhdC0syVgV2F1Z7dV2VqqqXhAAcHfgfv7hkcB39I0iwUBA==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '>=0.3.1'
+      '@nest/glue': '>=0.3.4'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '*'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-cws@0.1.0':
+    resolution: {integrity: sha512-vBEoHPJjfphNf7Heupzq4AgXlj/VahuDOlfKRIxtH7z0JY2I0742mGv7iG7vPUGYUqNAG3dVL31vNytCG9uy4Q==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-dispatch@0.3.1':
+    resolution: {integrity: sha512-NH4o0VaODKcuKXkQQplCjHp+d/HqzrX7h577pyfXPCG98fyibKTqBBcfi6c+OR3CA8I+wovi0E/F66SxJKiFtQ==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@grpc/grpc-js': ^1.14.4
+      '@nest/glue': '>=0.3.6'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+      vitest: '>=3.0.0'
+    peerDependenciesMeta:
+      '@grpc/grpc-js':
+        optional: true
+      vitest:
+        optional: true
+
+  '@meta/glue-falco@0.1.0':
+    resolution: {integrity: sha512-JsqTENW+gdtinjDdZTQI4ST1EDHC6UFR5Pj/E+J5k099NMW8MRmEkXTW/PLywURZ6BH8mSwhRTDfi/6WtTCmVA==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-genai-privacy-metadata@0.1.0':
+    resolution: {integrity: sha512-JLFTxDr8ek5qvs2DBsn8nwl1xRfBnn2luVMSEfMftu/bd6HZmWxQJdex5gOM8XKJJoaAcOR4YLXCX+GKSEYBTA==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-integration-loop@0.1.1':
+    resolution: {integrity: sha512-6HZPYT87eILV0O6h4kxi6ceQHECwYXCxJrUsu01c0267Rt3fx/9CWm+3g3/QbEOSKNSaf+MWiyt9i0GcJJ2gpg==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-obc@0.1.0':
+    resolution: {integrity: sha512-kW/rpXwpnglgMe93L4hlsT/q9IA7lk5pQIyHRYhPVkJ87XY6Dxt6/MHElFN0ppVPkVUuPgwp0TVsW1Mq59vsqA==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-rim@0.1.0':
+    resolution: {integrity: sha512-R22WpjqUaOsXLP+jRBAacb8qYhGriQw+jdtUrUZX5mip0p9IGO4rGFcgLv4QMK1yLyyvnmVGtNHqfaiEdF09fA==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-scuba@0.1.0':
+    resolution: {integrity: sha512-iN5PR5Nn1/tsAh/h2e2qhK8LWLKFgCLGTehSf10lHj3N8qWLn5nGBvgSCd80rv6PjsP+OYUZrE29ZVW+GHef8g==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
+  '@meta/glue-serverless@0.1.0':
+    resolution: {integrity: sha512-B/WwZ9XpbB1rHk991iCtQtWXWGjVHH+RB3RghN+pxNmGKtOc3AwKjdMfRYOSHgXeDJrMWv3yhosPYzNpS66ADg==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@meta/glue-dispatch': '*'
+      '@nest/glue': '*'
+      '@nest/request-context': '*'
+      '@nest/thrift-proxy': '>=1.4.1'
+      '@opentelemetry/api': ^1.9.0
+
   '@meta/headers@0.1.6':
     resolution: {integrity: sha512-5zDdm6UZ47Ed0Vs+WILn4EHMcai3YL3GFuUuIiqsDR0QIo+BnQyNeHkYHWOTwmv3zWpWteyrmjlAo08GzjJLjg==}
     peerDependencies:
@@ -1006,7 +1151,6 @@ packages:
 
   '@nest/bladerunner@0.0.4':
     resolution: {integrity: sha512-t3UBaMY+69safGbI28CiKYeFDqLNBhlShp2fqmGemziZYYQPdKwsHBXpZA97hEPEf7OPu4CL3+aOT1j85R5nrw==}
-    version: 0.0.4
 
   '@nest/bugs@file:../../libs/bugs':
     resolution: {directory: ../../libs/bugs, type: directory}
@@ -1052,9 +1196,6 @@ packages:
       remark-math:
         optional: true
 
-  '@nest/cpu-profiler@0.1.2':
-    resolution: {integrity: sha512-Hmgjxcd80OEi2b3WUWQ+KasT6myNrfl7WPL/PZBjTc52B2zYdIjraW6k/GdHDxNwRCaC9+gnh+4O0GviiW5c3A==}
-
   '@nest/cpu-profiler@0.2.1':
     resolution: {integrity: sha512-1JGo4TzQXA4waV4G8jpiQqQNVFgoOPKonbHFvk54APmtd7HZw8TPpAK5PurwmXJhR10ADCi9zevmMStWHq5PuQ==}
 
@@ -1063,7 +1204,6 @@ packages:
 
   '@nest/distribgw@0.0.7':
     resolution: {integrity: sha512-YsyXlYV9d+lKIv/VSZXPQE2QnEKcvs5mr032fm5KGbuSRiHSFzkPMzczfq6BRs+NxiGIjdXn1IIYvLv6zR/nfQ==}
-    version: 0.0.7
 
   '@nest/draftjs-converter@1.2.0-dev.2':
     resolution: {integrity: sha512-QexI5ePoFwnN5inQX9pZ6tiSbXtHUyo4TWwOigV5AJt3JHQWXROVLhbsyKGp/cidwerYNJTT1V2OlJs4NAwMnw==}
@@ -1116,9 +1256,8 @@ packages:
       zod:
         optional: true
 
-  '@nest/falco-logger@0.1.19-dev.1':
-    resolution: {integrity: sha512-DJmUUxwCBu2OaKq8D/IuUWlCr3a6VTuLq8btdJf/C+N0RyAPpKKhCDa+jBx2uDroUO6JjGbn9xHPreZ9rmJ67Q==}
-    version: 0.1.19-dev.1
+  '@nest/falco-logger@0.1.20-dev.1':
+    resolution: {integrity: sha512-B6buZkfacDtN9Fl+GEX+ew+W4Ua0ihxi1Pk4hBp2nYdRuXFZcVIvL8UVsFyELu6xxSugaDKVJM/focdmLWiJow==}
     peerDependencies:
       '@nest/thrift-proxy': '*'
     peerDependenciesMeta:
@@ -1132,6 +1271,12 @@ packages:
     peerDependenciesMeta:
       '@nest/thrift-proxy':
         optional: true
+
+  '@nest/glue@0.3.7':
+    resolution: {integrity: sha512-77v9uYsUM0FH0gU0I1rMNJx6Un2uUdmW+p+UTu6JV/H2Yqoy19UkWuE9TWQREP9M6g1PXupD50WKez2UFIpE/g==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.16.0
+      '@opentelemetry/api': ^1.9.0
 
   '@nest/intern-auth@file:../../libs/intern-auth':
     resolution: {directory: ../../libs/intern-auth, type: directory}
@@ -1180,8 +1325,8 @@ packages:
   '@nest/justknobs@0.3.2':
     resolution: {integrity: sha512-lRwehK3BhGeyB15VizmH2pFnRzHt7vTc+BCCjW9oDaaPe8McSjkD/iGZ0WunXRDIROflPrpvtT9vh2ZUPyF8hA==}
 
-  '@nest/justknobs@0.3.2-dev.1':
-    resolution: {integrity: sha512-Uh2LhSbQ0AxdlmeXcR0UzbeuuwqLY8DJGYu5Y9T466jDmLP4tFdnvJSqUxiJkBk2OYbUMUSz+xI7v99jNG7QOA==}
+  '@nest/justknobs@0.3.2-dev.2':
+    resolution: {integrity: sha512-hy3+pPyLZ8xpEVtWAiVUGepet8KUkNcJA5nwsfku9IpN10rkbajsZS7Fx/oqmZVKCP0MTs1bnPz4NBg42jwTGQ==}
 
   '@nest/logger@0.1.2':
     resolution: {integrity: sha512-UySlQKRypSXCnwh+tNNSBYoPd2uIrWT+KmdKHer3zYAxE0lwPHywUQIQwO3qWxVMUXskH+/HVYC/C/IYYUjx9Q==}
@@ -1189,7 +1334,6 @@ packages:
 
   '@nest/memory-profiler@0.3.0':
     resolution: {integrity: sha512-yd8Z3cRfn9vv1pJHIeZHSkCk7YqHSjJSslnRyrHZR/KGMZoZ/3m3NtZY3K7zkTSyad1Pi/mM+GWte1m0NKMGmw==}
-    version: 0.3.0
     peerDependencies:
       '@nest/thrift-proxy': '*'
 
@@ -1260,9 +1404,9 @@ packages:
       next:
         optional: true
 
-  '@nest/nest-comments@0.7.4-dev.2':
-    resolution: {integrity: sha512-18vDQ98Xedl+6CjuaWCTOOcMekrSwWQtBOwk9HNbAb8t5LXhgASIgyo8/f94AF4BhZ2+tZU/3w6jhrrKpbR8zw==}
-    version: 0.7.4-dev.2
+  '@nest/nest-comments@0.8.0-dev.1':
+    resolution: {integrity: sha512-AdgzVpVNZ73LMhBBip4u9ikw82K6/WTvKYl/eLLtpreked7Ti6aClhO4hWi96W33/5BsGis4nFfZ5PcEPrN4FA==}
+    version: 0.8.0-dev.1
     peerDependencies:
       '@nest/intern-auth': '*'
       lucide-react: '>=0.400.0'
@@ -1284,12 +1428,6 @@ packages:
   '@nest/obc@0.2.4':
     resolution: {integrity: sha512-NS675XSN9aCdm4nvz30FiUDmg+WMPamDT6yMxU4o6bV1Em+gM4LLbIwWrJtqq3SbWL/D4EcsRWJ/Wd1nCHiZtg==}
 
-  '@nest/otel@0.6.2':
-    resolution: {integrity: sha512-jTUayqZeugDIaQiMneNVyPBlK1ndjJ2OZ7xITPer+c5ACbOiglrIkEpd2S1Cl8k+66cdxA92F3warrbwzbYl/w==}
-    version: 0.6.2
-    peerDependencies:
-      '@meta/headers': '>=0.1.6'
-
   '@nest/otel@file:../../libs/otel':
     resolution: {directory: ../../libs/otel, type: directory}
     peerDependencies:
@@ -1309,6 +1447,12 @@ packages:
       next:
         optional: true
 
+  '@nest/proto@0.1.0':
+    resolution: {integrity: sha512-RF5YdN0Qj0cVvXpRLdxvkTMgoRFRrAWvkRwlIDdDW+2PENwsbPHr3sKINKPmdljx//cEpAmaqhT0EltuwgOfvw==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.14.0
+
   '@nest/relay@file:../../libs/relay':
     resolution: {directory: ../../libs/relay, type: directory}
     peerDependencies:
@@ -1326,13 +1470,13 @@ packages:
       next:
         optional: true
 
-  '@nest/request-context@0.2.1':
-    resolution: {integrity: sha512-vCZFDSBlbU4iQpAMlIcvik6wrZZCzoYEu0wQCsfpaVbPRnRQLPNrYfNFsZhVJTq/P7cyNrTMoPS13D3lYCb89g==}
+  '@nest/request-context@0.2.3':
+    resolution: {integrity: sha512-Ope7YtdB1gdFtCTYnfPXyQVnKR1bbticZ9rgvnJhGEB3AYLiRE/Uyi0jEVA7e2l11Be6EC8/UvfSgnpowOK69w==}
     peerDependencies:
       '@opentelemetry/api': ^1.9.0
 
-  '@nest/request-context@0.2.3-dev.1':
-    resolution: {integrity: sha512-VOO1QMpj+h6rmEfE4zS26GTI/+FCEie32aC/SMUrQT9sXRsxlYimrJBHqVYug1k5DkW9J97ww9T0mtvM7Y8wmg==}
+  '@nest/request-context@0.2.3-dev.2':
+    resolution: {integrity: sha512-g19n2Oq9QfrPswcC1PHmKx9eNRLOBCHNc//uKzxZQEGCOk4zQE7So4T5quNdeB65ubVwJvGikQywIED9tjLwdg==}
     peerDependencies:
       '@opentelemetry/api': ^1.9.0
 
@@ -1343,6 +1487,12 @@ packages:
       '@nest/interngraph': '>=0.2.0 <0.9.0'
       next: ^16
       react: '>=19.0.0'
+
+  '@nest/thrift-proxy@1.13.1':
+    resolution: {integrity: sha512-jhApiFqcVTAxoJs3bQ4WUXG80ETAEj27K/WPF/dn9k/v+kZMuD5zNtfRF0Kt5sItAAD6VIXn1Pvl/ctw+6Hqvw==}
+    peerDependencies:
+      '@opentelemetry/api': ^1.9.0
+      '@opentelemetry/api-logs': '>=0.208.0 <0.219.0'
 
   '@nest/thrift-proxy@1.4.1':
     resolution: {integrity: sha512-BG4VOVupkDIJdZU7/J0RHFSkCRnckVWM97AKxZw6d3HwTbbgtmhEe/AzZ0dZVlA/0YpmwPBGyz0nuBrLUoamSA==}
@@ -1356,15 +1506,23 @@ packages:
       '@opentelemetry/api': ^1.9.0
       '@opentelemetry/api-logs': '>=0.208.0 <0.219.0'
 
-  '@nest/thrift-proxy@1.9.0':
-    resolution: {integrity: sha512-eamEXmgaT9nk2p4Z3vSVKnMTS8TxelPaVSAhfmDAEgsrbqRxa2b5hEepRkvOoNVzm3OhWdxFU5Od5TteI+S0Nw==}
-    peerDependencies:
-      '@opentelemetry/api': ^1.9.0
-      '@opentelemetry/api-logs': '>=0.208.0 <0.219.0'
-
   '@nest/thrift-proxy@file:../../libs/thrift-proxy':
     resolution: {directory: ../../libs/thrift-proxy, type: directory}
     peerDependencies:
+      '@meta/glue-agent-executor': '*'
+      '@meta/glue-cache-staging': '*'
+      '@meta/glue-cat': '*'
+      '@meta/glue-configerator': '>=0.3.0'
+      '@meta/glue-cws': '*'
+      '@meta/glue-dispatch': '>=0.3.1'
+      '@meta/glue-falco': '*'
+      '@meta/glue-genai-privacy-metadata': '*'
+      '@meta/glue-integration-loop': '*'
+      '@meta/glue-obc': '*'
+      '@meta/glue-rim': '*'
+      '@meta/glue-scuba': '*'
+      '@meta/glue-serverless': '*'
+      '@nest/glue': '>=0.3.6'
       '@opentelemetry/api': ^1.9.0
       '@opentelemetry/api-logs': '>=0.208.0 <0.219.0'
 
@@ -1494,12 +1652,6 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.9.0
 
-  '@opentelemetry/context-async-hooks@2.12.0':
-    resolution: {integrity: sha512-iK/1nD7mmZVkuYjVjkdFBiCvzntJdFny1S3CYbUYyOq7V5enL6XX+gJ7eh965L1LnS11VA8mQ7Ej/ck04SB0MQ==}
-    engines: {node: ^18.19.0 || >=20.6.0}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.10.0'
-
   '@opentelemetry/context-async-hooks@2.6.0':
     resolution: {integrity: sha512-L8UyDwqpTcbkIK5cgwDRDYDoEhQoj8wp8BwsO19w3LB1Z41yEQm2VJyNfAi9DrLP/YTqXqWpKHyZfR9/tFYo1Q==}
     engines: {node: ^18.19.0 || >=20.6.0}
@@ -1512,23 +1664,12 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
-  '@opentelemetry/context-zone-peer-dep@2.12.0':
-    resolution: {integrity: sha512-hu+N5/4WCkIARuzQgAfbn/A89UeUF555/RivBylrwgX01Xz5kL30NypBHEe2Ffi7cgnVxAz9+KklzUs60YT7PQ==}
-    engines: {node: ^18.19.0 || >=20.6.0}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.10.0'
-      zone.js: ^0.10.2 || ^0.11.0 || ^0.12.0 || ^0.13.0 || ^0.14.0 || ^0.15.0 || ^0.16.0
-
   '@opentelemetry/context-zone-peer-dep@2.9.0':
     resolution: {integrity: sha512-xECINyl1UHLNbaF1my3K5AqJGyox1ysLidplInAb/XTfBxc2CLDRuS4rUxiJs8irW/PkEDujdc/IPUqkJFnrzg==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
       zone.js: ^0.10.2 || ^0.11.0 || ^0.12.0 || ^0.13.0 || ^0.14.0 || ^0.15.0 || ^0.16.0
-
-  '@opentelemetry/context-zone@2.12.0':
-    resolution: {integrity: sha512-0sl/9ApZBusUcEg9iYo1svqy+1qnRO1N5SUd5VSvKCKlTMSjjA+yWDcEGVu/j5mqjyBtV7cgj5XI5MYoW92X7g==}
-    engines: {node: ^18.19.0 || >=20.6.0}
 
   '@opentelemetry/context-zone@2.9.0':
     resolution: {integrity: sha512-dUH2j6/jh5hgsAFvEqx+9MIjdi8OzBK1u8K6qsb2HE2R1AiR+u00GWCxbDts30JggTX4rwA8YNLO2xF5LC6EFg==}
@@ -2123,12 +2264,6 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.4.0 <1.10.0'
 
-  '@opentelemetry/sdk-metrics@2.12.0':
-    resolution: {integrity: sha512-mVMaEHwCUJuY3S4Esn+nT0yQA3qCEGh+SOPJsXygU0Gl453WcsDNjtEa8EfdewMwoLyr1tlofB4fXytVpiXuow==}
-    engines: {node: ^18.19.0 || >=20.6.0}
-    peerDependencies:
-      '@opentelemetry/api': '>=1.9.0 <1.10.0'
-
   '@opentelemetry/sdk-metrics@2.2.0':
     resolution: {integrity: sha512-G5KYP6+VJMZzpGipQw7Giif48h6SGQ2PFKEYCybeXJsOCB4fp8azqMAAzE5lnnHK3ZVwYQrgmFbsUJO/zOnwGw==}
     engines: {node: ^18.19.0 || >=20.6.0}
@@ -2186,13 +2321,6 @@ packages:
     deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
-
-  '@opentelemetry/sdk-trace-node@2.12.0':
-    resolution: {integrity: sha512-9DufH1IlmQMoKAfot5y/FhTP1RnmhLb5K6eKmJO/bvzPjYwPAazoiAUbTZFdPbqxOXN0FEbhZx/e6SB1Og4jmg==}
-    engines: {node: ^18.19.0 || >=20.6.0}
-    deprecated: Use @opentelemetry/sdk-trace package
-    peerDependencies:
-      '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
   '@opentelemetry/sdk-trace-node@2.6.0':
     resolution: {integrity: sha512-YhswtasmsbIGEFvLGvR9p/y3PVRTfFf+mgY8van4Ygpnv4sA3vooAjvh+qAn9PNWxs4/IwGGqiQS0PPsaRJ0vQ==}
@@ -5922,8 +6050,8 @@ packages:
       redux:
         optional: true
 
-  react-relay@0.0.0-main-4a6b10a6:
-    resolution: {integrity: sha512-y27PA+rtuJ6Pa3I44Wdm4EDKXyAWb/6xKqgo8qHnGT+bVu3uVnltAhzXsLI6HB0QTDnb23eaofYas7lTexSqjQ==}
+  react-relay@0.0.0-main-36e20dbf:
+    resolution: {integrity: sha512-JCYr9Uhf2mnnMDBQnliBFrGVV5NXzBWyFXeXKqvo3e2NtY0WZklecGhEHJVSDVQZD95hycvFZrpms8lgcC0pWw==}
     peerDependencies:
       react: ^16.9.0 || ^17 || ^18 || ^19
 
@@ -6014,12 +6142,12 @@ packages:
     resolution: {integrity: sha512-dYqgNSZbDwkaJ2ceRd9ojCGjBq+mOm9LmtXnAnEGyHhN/5R7iDW2TRw3h+o/jCFxus3P2LfWIIiwowAjANm7IA==}
     engines: {node: '>= 0.4'}
 
-  relay-compiler@0.0.0-main-4a6b10a6:
-    resolution: {integrity: sha512-g7887VAIUsZ7Hzfse9WojS3tNVXUgAGFtq+p5Z19SpGU4KXuoO9Hnnt46P9mYdUlsBKiNpCX8F7SP/bCpfcHGg==}
+  relay-compiler@0.0.0-main-36e20dbf:
+    resolution: {integrity: sha512-KwoJAwljPe7VjzWWkVLi504AsqIM6b2iVFO1giA/bY+yCBKe5p9xJpsdjdTzECT7//aTVKcFQfiM5SY4aiMJaQ==}
     hasBin: true
 
-  relay-runtime@0.0.0-main-4a6b10a6:
-    resolution: {integrity: sha512-+afjJT4Jt+0I9EqgN7GRpC9SY6AhvB4G/KNDhMeat0T5dPg8jQLEZ8OQt05X27VAZTV/ruQnoAvzU7IjjAjz8w==}
+  relay-runtime@0.0.0-main-36e20dbf:
+    resolution: {integrity: sha512-bbryf3NCnBdaxYrOcS7ekg7cfSxc5AV130hykE72t1AV1ukhSqai7Ee08eqrjKpQxvQTJqm89afFGvZJih2bjw==}
 
   remark-gfm@4.0.1:
     resolution: {integrity: sha512-1quofZ2RQ9EWdeN34S79+KExV1764+wCUGop5CPL1WGdD0ocPpu91lzPGbwWMECpEpd42kJGQwzRfyov9j4yNg==}
@@ -6952,6 +7080,8 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
+  '@bufbuild/protobuf@2.17.0': {}
+
   '@compiled/react@0.20.0(react@19.2.6)':
     dependencies:
       csstype: 3.2.3
@@ -7507,6 +7637,125 @@ snapshots:
       lexical: 0.22.0
       yjs: 13.6.33
 
+  '@meta/glue-agent-executor@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-cache-staging@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-cat@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-configerator@0.3.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-cws@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-dispatch@0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+    optionalDependencies:
+      '@grpc/grpc-js': 1.14.4
+      vitest: 3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3)
+
+  '@meta/glue-falco@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-genai-privacy-metadata@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-integration-loop@0.1.1(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-obc@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-rim@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-scuba@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
+  '@meta/glue-serverless@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api': 1.9.1
+
   '@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))':
     optionalDependencies:
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -7648,24 +7897,24 @@ snapshots:
       '@tybys/wasm-util': 0.10.1
     optional: true
 
-  '@nest/bladerunner@0.0.4(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))':
+  '@nest/bladerunner@0.0.4(@nest/thrift-proxy@1.13.1)':
     dependencies:
-      '@nest/distribgw': 0.0.7(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
+      '@nest/distribgw': 0.0.7(@nest/thrift-proxy@1.13.1)
     transitivePeerDependencies:
       - '@nest/thrift-proxy'
 
-  '@nest/bugs@file:../../libs/bugs(36e5ed388466d0f0ef1fdf03fad9b2d2)':
+  '@nest/bugs@file:../../libs/bugs(16ccbb0da34da3bb1ba86591156b80f8)':
     dependencies:
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/meta-brand-icons': 0.0.6-dev.1(react@19.2.6)
-      '@nest/nest-comments': 0.7.4-dev.2(@nest/intern-auth@file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)(lucide-react@0.525.0(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-relay@0.0.0-main-4a6b10a6(react@19.2.6))(react@19.2.6)(relay-runtime@0.0.0-main-4a6b10a6)
+      '@nest/nest-comments': 0.8.0-dev.1(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)(lucide-react@0.525.0(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-relay@0.0.0-main-36e20dbf(react@19.2.6))(react@19.2.6)(relay-runtime@0.0.0-main-36e20dbf)
       '@nest/web-session': 0.1.2-dev.3
       react: 19.2.6
       react-dom: 19.2.6(react@19.2.6)
     optionalDependencies:
-      '@nest/intern-auth': file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6)
-      '@nest/otel': file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
-      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/otel': file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@1.13.1)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       lucide-react: 0.525.0(react@19.2.6)
       zod: 4.5.4
     transitivePeerDependencies:
@@ -7688,16 +7937,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@nest/cpu-profiler@0.1.2':
-    dependencies:
-      '@opentelemetry/api': 1.9.0
-      '@opentelemetry/api-logs': 0.208.0
-      '@opentelemetry/exporter-logs-otlp-http': 0.208.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/sdk-logs': 0.208.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.40.0
-
   '@nest/cpu-profiler@0.2.1':
     dependencies:
       '@opentelemetry/api': 1.9.1
@@ -7710,9 +7949,9 @@ snapshots:
 
   '@nest/dgw-client@0.1.4': {}
 
-  '@nest/distribgw@0.0.7(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))':
+  '@nest/distribgw@0.0.7(@nest/thrift-proxy@1.13.1)':
     dependencies:
-      '@nest/falco-logger': 0.1.19-dev.1(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
+      '@nest/falco-logger': 0.1.20-dev.1(@nest/thrift-proxy@1.13.1)
       flow-enums-runtime: 0.0.6
     transitivePeerDependencies:
       - '@nest/thrift-proxy'
@@ -7733,7 +7972,7 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  '@nest/eps@file:../../libs/eps(338bcd217a2dd944cef7e488aa4db6e6)':
+  '@nest/eps@file:../../libs/eps(56530e43377f5f5288b72e5c9f27256a)':
     dependencies:
       '@atlaskit/pragmatic-drag-and-drop': 1.8.1
       '@atlaskit/pragmatic-drag-and-drop-flourish': 2.0.15(react@19.2.6)
@@ -7742,19 +7981,19 @@ snapshots:
       '@lexical/link': 0.22.0
       '@lexical/markdown': 0.22.0
       '@lexical/react': 0.22.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(yjs@13.6.33)
-      '@nest/bugs': file:../../libs/bugs(36e5ed388466d0f0ef1fdf03fad9b2d2)
+      '@nest/bugs': file:../../libs/bugs(16ccbb0da34da3bb1ba86591156b80f8)
       '@nest/cfm': 0.2.4-dev.4(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@nest/draftjs-converter': 1.2.0-dev.2(@lexical/code@0.22.0)(@lexical/link@0.22.0)(@lexical/list@0.22.0)(@lexical/rich-text@0.22.0)(@lexical/table@0.22.0)(@lexical/utils@0.22.0)(lexical@0.22.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
-      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
-      '@nest/intern-auth': file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6)
-      '@nest/intern-preferences': 0.1.6-dev.1(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1)
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/intern-preferences': 0.1.6-dev.1(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/logger': 0.1.2
       '@nest/meta-brand-icons': file:../../libs/meta-brand-icons(react@19.2.6)
-      '@nest/nds': file:../../libs/nds(d96dc30060ec27514cd5ef95ff64a829)
-      '@nest/pre': 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/intern-auth@file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
-      '@nest/relay': file:../../libs/relay(8c136fc41d95f504897f017090e8688a)
-      '@nest/shaman': 0.4.13(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/nds': file:../../libs/nds(571c033cfce5af91227fa8d06ea59405)
+      '@nest/pre': 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/relay': file:../../libs/relay(6df5eb37ef9781940f157cea5ededb2a)
+      '@nest/shaman': 0.4.13(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       '@radix-ui/react-accordion': 1.2.12(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@radix-ui/react-avatar': 1.1.11(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@radix-ui/react-checkbox': 1.3.3(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -7794,9 +8033,9 @@ snapshots:
       react-day-picker: 9.14.0(react@19.2.6)
       react-dom: 19.2.6(react@19.2.6)
       react-markdown: 10.1.0(@types/react@19.2.7)(react@19.2.6)
-      react-relay: 0.0.0-main-4a6b10a6(react@19.2.6)
+      react-relay: 0.0.0-main-36e20dbf(react@19.2.6)
       react-resizable-panels: 4.7.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
-      relay-runtime: 0.0.0-main-4a6b10a6
+      relay-runtime: 0.0.0-main-36e20dbf
       remark-gfm: 4.0.1
       rrweb: 2.0.0-alpha.20
       sonner: 2.0.7(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -7819,49 +8058,52 @@ snapshots:
       - supports-color
       - tailwindcss
 
-  '@nest/falco-logger@0.1.19-dev.1(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))':
+  '@nest/falco-logger@0.1.20-dev.1(@nest/thrift-proxy@1.13.1)':
     dependencies:
       '@nest/web-session': 0.1.2-dev.3
     optionalDependencies:
-      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
 
-  '@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))':
+  '@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1)':
     dependencies:
       '@nest/web-session': 0.1.2-dev.3
     optionalDependencies:
-      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
 
-  '@nest/intern-auth@file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6)':
+  '@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)':
     dependencies:
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@bufbuild/protobuf': 2.17.0
+      '@grpc/grpc-js': 1.14.4
+      '@nest/proto': 0.1.0(@bufbuild/protobuf@2.17.0)
+      '@opentelemetry/api': 1.9.1
+
+  '@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/middleware-chain': 0.1.1(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
-      '@nest/otel': 0.6.2(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       lucide-react: 1.56.0(@types/react@19.2.7)(react@19.2.6)
       react: 19.2.6
     optionalDependencies:
       '@stylexjs/stylex': 0.17.5
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
     transitivePeerDependencies:
-      - '@meta/headers'
-      - '@nest/thrift-proxy'
       - '@types/react'
-      - supports-color
 
-  '@nest/intern-preferences@0.1.6-dev.1(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+  '@nest/intern-preferences@0.1.6-dev.1(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
     dependencies:
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       react: 19.2.6
       react-dom: 19.2.6(react@19.2.6)
       server-only: 0.0.1
 
-  '@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))':
+  '@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))':
     dependencies:
-      '@nest/bladerunner': 0.0.4(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
+      '@nest/bladerunner': 0.0.4(@nest/thrift-proxy@1.13.1)
       '@nest/dgw-client': 0.1.4
-      '@nest/distribgw': 0.0.7(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
-      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
+      '@nest/distribgw': 0.0.7(@nest/thrift-proxy@1.13.1)
+      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1)
       '@nest/justknobs': 0.3.2(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.0)
-      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.0
       server-only: 0.0.1
       undici: 7.30.2
@@ -7886,14 +8128,6 @@ snapshots:
       - '@opentelemetry/api'
       - '@opentelemetry/api-logs'
 
-  '@nest/justknobs@0.2.3(@opentelemetry/api-logs@0.213.0)(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@nest/thrift-proxy': 1.4.1(@opentelemetry/api-logs@0.213.0)(@opentelemetry/api@1.9.1)
-      server-only: 0.0.1
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@opentelemetry/api-logs'
-
   '@nest/justknobs@0.3.2(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.0)':
     dependencies:
       '@nest/thrift-proxy': 1.8.0(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.0)
@@ -7902,9 +8136,9 @@ snapshots:
       - '@opentelemetry/api'
       - '@opentelemetry/api-logs'
 
-  '@nest/justknobs@0.3.2-dev.1(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
+  '@nest/justknobs@0.3.2-dev.2(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
     dependencies:
-      '@nest/thrift-proxy': 1.9.0(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': 1.13.1(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       server-only: 0.0.1
     transitivePeerDependencies:
       - '@opentelemetry/api'
@@ -7915,10 +8149,10 @@ snapshots:
       '@types/ua-parser-js': 0.7.39
       ua-parser-js: 1.0.41
 
-  '@nest/memory-profiler@0.3.0(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))':
+  '@nest/memory-profiler@0.3.0(@nest/thrift-proxy@1.13.1)':
     dependencies:
       '@nest/justknobs': 0.2.3(@opentelemetry/api-logs@0.208.0)(@opentelemetry/api@1.9.0)
-      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/api-logs': 0.208.0
       '@opentelemetry/exporter-logs-otlp-http': 0.208.0(@opentelemetry/api@1.9.0)
@@ -7938,10 +8172,10 @@ snapshots:
     dependencies:
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
 
-  '@nest/nds@file:../../libs/nds(d96dc30060ec27514cd5ef95ff64a829)':
+  '@nest/nds@file:../../libs/nds(571c033cfce5af91227fa8d06ea59405)':
     dependencies:
       '@hookform/resolvers': 5.2.2(react-hook-form@7.71.2(react@19.2.6))
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@paper-design/shaders-react': 0.0.68(@types/react@19.2.7)(react@19.2.6)
       '@radix-ui/colors': 3.0.0
       '@radix-ui/react-accordion': 1.2.12(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -8025,23 +8259,23 @@ snapshots:
       '@lexical/rich-text': 0.22.0
       '@lexical/selection': 0.22.0
       '@lexical/utils': 0.22.0
-      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
+      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1)
       lexical: 0.22.0
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
     transitivePeerDependencies:
       - '@emotion/is-prop-valid'
       - redux
 
-  '@nest/nest-comments@0.7.4-dev.2(@nest/intern-auth@file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)(lucide-react@0.525.0(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-relay@0.0.0-main-4a6b10a6(react@19.2.6))(react@19.2.6)(relay-runtime@0.0.0-main-4a6b10a6)':
-    dependencies:
-      '@nest/intern-auth': file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6)
+  ? '@nest/nest-comments@0.8.0-dev.1(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)(lucide-react@0.525.0(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react-relay@0.0.0-main-36e20dbf(react@19.2.6))(react@19.2.6)(relay-runtime@0.0.0-main-36e20dbf)'
+  : dependencies:
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       '@nest/obc': 0.2.4(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       lucide-react: 0.525.0(react@19.2.6)
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       react: 19.2.6
       react-dom: 19.2.6(react@19.2.6)
-      react-relay: 0.0.0-main-4a6b10a6(react@19.2.6)
-      relay-runtime: 0.0.0-main-4a6b10a6
+      react-relay: 0.0.0-main-36e20dbf(react@19.2.6)
+      relay-runtime: 0.0.0-main-36e20dbf
       server-only: 0.0.1
       zod: 3.25.76
     transitivePeerDependencies:
@@ -8050,7 +8284,7 @@ snapshots:
 
   '@nest/next-core@file:../../libs/next-core(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(lightningcss@1.31.1)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
     dependencies:
-      '@nest/justknobs': 0.3.2-dev.1(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@nest/justknobs': 0.3.2-dev.2(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@next/env': 16.3.3
       babel-plugin-react-compiler: 1.0.0
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -8077,56 +8311,20 @@ snapshots:
 
   '@nest/obc@0.2.4(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
     dependencies:
-      '@nest/thrift-proxy': 1.9.0(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': 1.13.1(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - '@opentelemetry/api-logs'
 
-  '@nest/otel@0.6.2(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))':
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@meta/headers': 0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
-      '@nest/cpu-profiler': 0.1.2
-      '@nest/justknobs': 0.2.3(@opentelemetry/api-logs@0.213.0)(@opentelemetry/api@1.9.1)
-      '@nest/memory-profiler': 0.3.0(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
-      '@nest/middleware-chain': 0.1.1(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
-      '@nest/request-context': 0.2.1(@opentelemetry/api@1.9.1)
-      '@nest/web-session': 0.1.2-dev.3
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.213.0
-      '@opentelemetry/auto-instrumentations-node': 0.76.0(@opentelemetry/api@1.9.1)(@opentelemetry/core@2.12.0(@opentelemetry/api@1.9.1))
-      '@opentelemetry/auto-instrumentations-web': 0.58.0(@opentelemetry/api@1.9.1)(zone.js@0.15.1)
-      '@opentelemetry/context-zone': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-logs-otlp-http': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-http': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-trace-otlp-http': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-node': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-node': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-web': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-      import-in-the-middle: 3.0.0
-      require-in-the-middle: 8.0.1
-      zone.js: 0.15.1
-    transitivePeerDependencies:
-      - '@nest/thrift-proxy'
-      - next
-      - supports-color
-
-  '@nest/otel@file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))':
+  '@nest/otel@file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@1.13.1)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@meta/headers': 0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/cpu-profiler': 0.2.1
       '@nest/justknobs': 0.2.3(@opentelemetry/api-logs@0.213.0)(@opentelemetry/api@1.9.0)
-      '@nest/memory-profiler': 0.3.0(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
+      '@nest/memory-profiler': 0.3.0(@nest/thrift-proxy@1.13.1)
       '@nest/middleware-chain': 0.1.1(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
-      '@nest/request-context': 0.2.1(@opentelemetry/api@1.9.0)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.0)
       '@nest/web-session': 0.1.2-dev.3
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/api-logs': 0.213.0
@@ -8154,50 +8352,54 @@ snapshots:
       - next
       - supports-color
 
-  '@nest/pre@0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/intern-auth@file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+  '@nest/pre@0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
-      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))
+      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1)
       '@nest/web-session': 0.1.2-dev.3
       react: 19.2.6
       web-vitals: 5.3.0
     optionalDependencies:
-      '@nest/intern-auth': file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6)
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
 
-  '@nest/relay@file:../../libs/relay(8c136fc41d95f504897f017090e8688a)':
+  '@nest/proto@0.1.0(@bufbuild/protobuf@2.17.0)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+
+  '@nest/relay@file:../../libs/relay(6df5eb37ef9781940f157cea5ededb2a)':
     dependencies:
       '@meta/headers': 0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
-      '@nest/intern-auth': file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6)
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
-      '@nest/pre': 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/intern-auth@file:../../libs/intern-auth(981255cc5f51e243f2653d7589535de6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/pre': 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       react: 19.2.6
-      react-relay: 0.0.0-main-4a6b10a6(react@19.2.6)
-      relay-runtime: 0.0.0-main-4a6b10a6
+      react-relay: 0.0.0-main-36e20dbf(react@19.2.6)
+      relay-runtime: 0.0.0-main-36e20dbf
     optionalDependencies:
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
     transitivePeerDependencies:
       - '@meta/cometjs'
 
-  '@nest/request-context@0.2.1(@opentelemetry/api@1.9.0)':
+  '@nest/request-context@0.2.3(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
 
-  '@nest/request-context@0.2.1(@opentelemetry/api@1.9.1)':
+  '@nest/request-context@0.2.3(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
 
-  '@nest/request-context@0.2.3-dev.1(@opentelemetry/api@1.9.0)':
+  '@nest/request-context@0.2.3-dev.2(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
 
-  '@nest/request-context@0.2.3-dev.1(@opentelemetry/api@1.9.1)':
+  '@nest/request-context@0.2.3-dev.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
 
-  '@nest/shaman@0.4.13(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+  '@nest/shaman@0.4.13(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
     dependencies:
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)))(@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.13.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       lucide-react: 1.56.0(@types/react@19.2.7)(react@19.2.6)
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       react: 19.2.6
@@ -8206,9 +8408,17 @@ snapshots:
       - '@types/react'
       - supports-color
 
+  '@nest/thrift-proxy@1.13.1(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@nest/request-context': 0.2.3-dev.2(@opentelemetry/api@1.9.1)
+      '@nest/thrift': 0.1.3-dev.3
+      '@opentelemetry/api': 1.9.1
+      '@opentelemetry/api-logs': 0.218.0
+      server-only: 0.0.1
+
   '@nest/thrift-proxy@1.4.1(@opentelemetry/api-logs@0.208.0)(@opentelemetry/api@1.9.0)':
     dependencies:
-      '@nest/request-context': 0.2.3-dev.1(@opentelemetry/api@1.9.0)
+      '@nest/request-context': 0.2.3-dev.2(@opentelemetry/api@1.9.0)
       '@nest/thrift': 0.1.3-dev.3
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/api-logs': 0.208.0
@@ -8216,39 +8426,37 @@ snapshots:
 
   '@nest/thrift-proxy@1.4.1(@opentelemetry/api-logs@0.213.0)(@opentelemetry/api@1.9.0)':
     dependencies:
-      '@nest/request-context': 0.2.3-dev.1(@opentelemetry/api@1.9.0)
+      '@nest/request-context': 0.2.3-dev.2(@opentelemetry/api@1.9.0)
       '@nest/thrift': 0.1.3-dev.3
       '@opentelemetry/api': 1.9.0
-      '@opentelemetry/api-logs': 0.213.0
-      server-only: 0.0.1
-
-  '@nest/thrift-proxy@1.4.1(@opentelemetry/api-logs@0.213.0)(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@nest/request-context': 0.2.3-dev.1(@opentelemetry/api@1.9.1)
-      '@nest/thrift': 0.1.3-dev.3
-      '@opentelemetry/api': 1.9.1
       '@opentelemetry/api-logs': 0.213.0
       server-only: 0.0.1
 
   '@nest/thrift-proxy@1.8.0(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.0)':
     dependencies:
-      '@nest/request-context': 0.2.3-dev.1(@opentelemetry/api@1.9.0)
+      '@nest/request-context': 0.2.3-dev.2(@opentelemetry/api@1.9.0)
       '@nest/thrift': 0.1.3-dev.3
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/api-logs': 0.218.0
       server-only: 0.0.1
 
-  '@nest/thrift-proxy@1.9.0(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
+  '@nest/thrift-proxy@file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
     dependencies:
-      '@nest/request-context': 0.2.3-dev.1(@opentelemetry/api@1.9.1)
-      '@nest/thrift': 0.1.3-dev.3
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      server-only: 0.0.1
-
-  '@nest/thrift-proxy@file:../../libs/thrift-proxy(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@nest/request-context': 0.2.3-dev.1(@opentelemetry/api@1.9.1)
+      '@meta/glue-agent-executor': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cache-staging': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cat': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-configerator': 0.3.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cws': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-falco': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-genai-privacy-metadata': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-integration-loop': 0.1.1(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-obc': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-rim': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-scuba': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@meta/glue-serverless': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.2.3(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.13.1)(@opentelemetry/api@1.9.1)
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3-dev.2(@opentelemetry/api@1.9.1)
       '@nest/thrift': 0.1.3-dev.3
       '@opentelemetry/api': 1.9.1
       '@opentelemetry/api-logs': 0.218.0
@@ -8373,61 +8581,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/auto-instrumentations-node@0.76.0(@opentelemetry/api@1.9.1)(@opentelemetry/core@2.12.0(@opentelemetry/api@1.9.1))':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-amqplib': 0.65.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-aws-lambda': 0.70.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-aws-sdk': 0.73.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-bunyan': 0.63.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-cassandra-driver': 0.63.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-connect': 0.61.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-cucumber': 0.34.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-dataloader': 0.35.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-dns': 0.61.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-express': 0.66.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-fs': 0.37.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-generic-pool': 0.61.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-graphql': 0.66.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-grpc': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-hapi': 0.64.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-http': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-ioredis': 0.66.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-kafkajs': 0.27.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-knex': 0.62.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-koa': 0.66.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-lru-memoizer': 0.62.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-memcached': 0.61.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-mongodb': 0.71.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-mongoose': 0.64.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-mysql': 0.64.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-mysql2': 0.64.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-nestjs-core': 0.64.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-net': 0.62.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-openai': 0.16.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-oracledb': 0.43.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-pg': 0.70.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-pino': 0.64.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-redis': 0.66.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-restify': 0.63.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-router': 0.62.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-runtime-node': 0.31.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-socket.io': 0.65.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-tedious': 0.37.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-undici': 0.28.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-winston': 0.62.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resource-detector-alibaba-cloud': 0.33.8(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resource-detector-aws': 2.21.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resource-detector-azure': 0.26.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resource-detector-container': 0.8.12(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resource-detector-gcp': 0.53.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-node': 0.218.0(@opentelemetry/api@1.9.1)
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/auto-instrumentations-web@0.58.0(@opentelemetry/api@1.9.0)(zone.js@0.15.1)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8440,28 +8593,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/auto-instrumentations-web@0.58.0(@opentelemetry/api@1.9.1)(zone.js@0.15.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-document-load': 0.58.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-fetch': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-user-interaction': 0.57.0(@opentelemetry/api@1.9.1)(zone.js@0.15.1)
-      '@opentelemetry/instrumentation-xml-http-request': 0.213.0(@opentelemetry/api@1.9.1)
-      zone.js: 0.15.1
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/configuration@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.0)
-      yaml: 2.8.3
-
-  '@opentelemetry/configuration@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
       yaml: 2.8.3
 
   '@opentelemetry/configuration@0.218.0(@opentelemetry/api@1.9.0)':
@@ -8470,48 +8605,18 @@ snapshots:
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       yaml: 2.8.3
 
-  '@opentelemetry/configuration@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      yaml: 2.8.3
-
-  '@opentelemetry/context-async-hooks@2.12.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-
   '@opentelemetry/context-async-hooks@2.6.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
-
-  '@opentelemetry/context-async-hooks@2.6.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
 
   '@opentelemetry/context-async-hooks@2.7.1(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
 
-  '@opentelemetry/context-async-hooks@2.7.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-
-  '@opentelemetry/context-zone-peer-dep@2.12.0(@opentelemetry/api@1.9.1)(zone.js@0.15.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      zone.js: 0.15.1
-
   '@opentelemetry/context-zone-peer-dep@2.9.0(@opentelemetry/api@1.9.0)(zone.js@0.16.2)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       zone.js: 0.16.2
-
-  '@opentelemetry/context-zone@2.12.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/context-zone-peer-dep': 2.12.0(@opentelemetry/api@1.9.1)(zone.js@0.15.1)
-      zone.js: 0.15.1
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
 
   '@opentelemetry/context-zone@2.9.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -8545,11 +8650,6 @@ snapshots:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/semantic-conventions': 1.43.0
 
-  '@opentelemetry/core@2.6.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/semantic-conventions': 1.43.0
-
   '@opentelemetry/core@2.7.1(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8570,16 +8670,6 @@ snapshots:
       '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-logs': 0.213.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-logs-otlp-grpc@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-grpc-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.213.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-logs-otlp-grpc@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@grpc/grpc-js': 1.14.4
@@ -8589,16 +8679,6 @@ snapshots:
       '@opentelemetry/otlp-grpc-exporter-base': 0.218.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-logs': 0.218.0(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/exporter-logs-otlp-grpc@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-grpc-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.218.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/exporter-logs-otlp-http@0.208.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -8627,15 +8707,6 @@ snapshots:
       '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-logs': 0.213.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-logs-otlp-http@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.213.0
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.213.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-logs-otlp-http@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8644,15 +8715,6 @@ snapshots:
       '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-logs': 0.218.0(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/exporter-logs-otlp-http@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.218.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/exporter-logs-otlp-proto@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -8665,17 +8727,6 @@ snapshots:
       '@opentelemetry/sdk-logs': 0.213.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-logs-otlp-proto@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.213.0
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-logs-otlp-proto@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8686,17 +8737,6 @@ snapshots:
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-logs': 0.218.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/exporter-logs-otlp-proto@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/exporter-metrics-otlp-grpc@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -8710,18 +8750,6 @@ snapshots:
       '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-metrics-otlp-grpc@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-http': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-grpc-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-metrics-otlp-grpc@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@grpc/grpc-js': 1.14.4
@@ -8734,18 +8762,6 @@ snapshots:
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-metrics-otlp-grpc@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-http': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-grpc-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-metrics-otlp-http@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8755,15 +8771,6 @@ snapshots:
       '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-metrics-otlp-http@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-metrics-otlp-http@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8772,15 +8779,6 @@ snapshots:
       '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/exporter-metrics-otlp-http@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/exporter-metrics-otlp-proto@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -8792,16 +8790,6 @@ snapshots:
       '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-metrics-otlp-proto@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-http': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-metrics-otlp-proto@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8812,16 +8800,6 @@ snapshots:
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-metrics-otlp-proto@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-http': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-prometheus@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8830,28 +8808,12 @@ snapshots:
       '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.43.0
 
-  '@opentelemetry/exporter-prometheus@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-
   '@opentelemetry/exporter-prometheus@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-
-  '@opentelemetry/exporter-prometheus@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
 
   '@opentelemetry/exporter-trace-otlp-grpc@0.213.0(@opentelemetry/api@1.9.0)':
@@ -8865,17 +8827,6 @@ snapshots:
       '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-trace-otlp-grpc@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-grpc-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-trace-otlp-grpc@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@grpc/grpc-js': 1.14.4
@@ -8887,17 +8838,6 @@ snapshots:
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-trace-otlp-grpc@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-grpc-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-trace-otlp-http@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8906,15 +8846,6 @@ snapshots:
       '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/exporter-trace-otlp-http@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/exporter-trace-otlp-http@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -8925,15 +8856,6 @@ snapshots:
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-trace-otlp-http@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-trace-otlp-proto@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8942,15 +8864,6 @@ snapshots:
       '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/exporter-trace-otlp-proto@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/exporter-trace-otlp-proto@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -8961,15 +8874,6 @@ snapshots:
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/exporter-trace-otlp-proto@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/exporter-zipkin@2.6.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -8978,28 +8882,12 @@ snapshots:
       '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.43.0
 
-  '@opentelemetry/exporter-zipkin@2.6.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-
   '@opentelemetry/exporter-zipkin@2.7.1(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-
-  '@opentelemetry/exporter-zipkin@2.7.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
 
   '@opentelemetry/instrumentation-amqplib@0.65.0(@opentelemetry/api@1.9.0)':
@@ -9011,28 +8899,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-amqplib@0.65.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-aws-lambda@0.70.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-      '@types/aws-lambda': 8.10.161
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-aws-lambda@0.70.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
       '@types/aws-lambda': 8.10.161
     transitivePeerDependencies:
@@ -9047,15 +8917,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-aws-sdk@0.73.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-bunyan@0.63.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -9065,27 +8926,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-bunyan@0.63.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@types/bunyan': 1.8.11
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-cassandra-driver@0.63.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-cassandra-driver@0.63.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
     transitivePeerDependencies:
       - supports-color
@@ -9100,28 +8944,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-connect@0.61.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-      '@types/connect': 3.4.38
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-cucumber@0.34.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-cucumber@0.34.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
     transitivePeerDependencies:
       - supports-color
@@ -9133,24 +8959,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-dataloader@0.35.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-dns@0.61.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-dns@0.61.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -9164,30 +8976,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-document-load@0.58.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-web': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-express@0.66.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-express@0.66.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
     transitivePeerDependencies:
       - supports-color
@@ -9202,29 +8995,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-fetch@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-web': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-fs@0.37.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-fs@0.37.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -9235,24 +9010,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-generic-pool@0.61.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-graphql@0.66.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-graphql@0.66.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -9264,28 +9025,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-grpc@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-hapi@0.64.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-hapi@0.64.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
     transitivePeerDependencies:
       - supports-color
@@ -9300,29 +9044,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-http@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-      forwarded-parse: 2.1.2
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-ioredis@0.66.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/redis-common': 0.38.3
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-ioredis@0.66.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/redis-common': 0.38.3
       '@opentelemetry/semantic-conventions': 1.43.0
     transitivePeerDependencies:
@@ -9336,26 +9061,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-kafkajs@0.27.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-knex@0.62.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-knex@0.62.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
     transitivePeerDependencies:
       - supports-color
@@ -9369,15 +9078,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-koa@0.66.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-lru-memoizer@0.62.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -9385,26 +9085,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-lru-memoizer@0.62.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-memcached@0.61.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-      '@types/memcached': 2.2.10
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-memcached@0.61.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
       '@types/memcached': 2.2.10
     transitivePeerDependencies:
@@ -9418,28 +9102,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-mongodb@0.71.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-mongoose@0.64.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-mongoose@0.64.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
     transitivePeerDependencies:
       - supports-color
@@ -9453,28 +9120,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-mysql2@0.64.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-      '@opentelemetry/sql-common': 0.41.2(@opentelemetry/api@1.9.1)
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-mysql@0.64.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-      '@types/mysql': 2.15.27
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-mysql@0.64.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
       '@types/mysql': 2.15.27
     transitivePeerDependencies:
@@ -9488,26 +9137,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-nestjs-core@0.64.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-net@0.62.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-net@0.62.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
     transitivePeerDependencies:
       - supports-color
@@ -9521,28 +9154,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-openai@0.16.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-oracledb@0.43.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-      '@types/oracledb': 6.5.2
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-oracledb@0.43.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
       '@types/oracledb': 6.5.2
     transitivePeerDependencies:
@@ -9560,18 +9175,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-pg@0.70.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-      '@opentelemetry/sql-common': 0.41.2(@opentelemetry/api@1.9.1)
-      '@types/pg': 8.15.6
-      '@types/pg-pool': 2.0.7
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-pino@0.64.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -9581,28 +9184,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-pino@0.64.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-redis@0.66.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/redis-common': 0.38.3
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-redis@0.66.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/redis-common': 0.38.3
       '@opentelemetry/semantic-conventions': 1.43.0
     transitivePeerDependencies:
@@ -9617,27 +9202,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-restify@0.63.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-router@0.62.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-router@0.62.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
     transitivePeerDependencies:
       - supports-color
@@ -9651,15 +9219,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-runtime-node@0.31.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-socket.io@0.65.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -9667,26 +9226,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-socket.io@0.65.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-tedious@0.37.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-      '@types/tedious': 4.0.14
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-tedious@0.37.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
       '@types/tedious': 4.0.14
     transitivePeerDependencies:
@@ -9701,15 +9244,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-undici@0.28.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-user-interaction@0.57.0(@opentelemetry/api@1.9.0)(zone.js@0.15.1)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -9720,29 +9254,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-user-interaction@0.57.0(@opentelemetry/api@1.9.1)(zone.js@0.15.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-web': 2.6.0(@opentelemetry/api@1.9.1)
-      zone.js: 0.15.1
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation-winston@0.62.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/api-logs': 0.218.0
       '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.0)
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation-winston@0.62.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -9756,16 +9272,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation-xml-http-request@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-web': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -9775,27 +9281,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.213.0
-      import-in-the-middle: 3.0.0
-      require-in-the-middle: 8.0.1
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/instrumentation@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
-      '@opentelemetry/api-logs': 0.218.0
-      import-in-the-middle: 3.0.0
-      require-in-the-middle: 8.0.1
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/instrumentation@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
       '@opentelemetry/api-logs': 0.218.0
       import-in-the-middle: 3.0.0
       require-in-the-middle: 8.0.1
@@ -9820,23 +9308,11 @@ snapshots:
       '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/otlp-exporter-base@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/otlp-exporter-base@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/otlp-exporter-base@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/otlp-grpc-exporter-base@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -9846,14 +9322,6 @@ snapshots:
       '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/otlp-grpc-exporter-base@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.213.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/otlp-grpc-exporter-base@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@grpc/grpc-js': 1.14.4
@@ -9861,14 +9329,6 @@ snapshots:
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/otlp-grpc-exporter-base@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.218.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/otlp-transformer@0.208.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -9903,17 +9363,6 @@ snapshots:
       '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.0)
       protobufjs: 7.6.5
 
-  '@opentelemetry/otlp-transformer@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.213.0
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.1)
-      protobufjs: 7.6.5
-
   '@opentelemetry/otlp-transformer@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -9924,55 +9373,25 @@ snapshots:
       '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/otlp-transformer@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/propagator-b3@2.6.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/propagator-b3@2.6.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/propagator-b3@2.7.1(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/propagator-b3@2.7.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/propagator-jaeger@2.6.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/propagator-jaeger@2.6.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/propagator-jaeger@2.7.1(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/propagator-jaeger@2.7.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/redis-common@0.38.3': {}
 
@@ -9982,24 +9401,11 @@ snapshots:
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/resource-detector-alibaba-cloud@0.33.8(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/resource-detector-aws@2.21.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.43.0
-
-  '@opentelemetry/resource-detector-aws@2.21.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.43.0
 
   '@opentelemetry/resource-detector-azure@0.26.0(@opentelemetry/api@1.9.0)':
@@ -10009,39 +9415,17 @@ snapshots:
       '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.43.0
 
-  '@opentelemetry/resource-detector-azure@0.26.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-
   '@opentelemetry/resource-detector-container@0.8.12(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/resource-detector-container@0.8.12(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/resource-detector-gcp@0.53.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.0)
-      gcp-metadata: 8.1.2
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/resource-detector-gcp@0.53.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.1)
       gcp-metadata: 8.1.2
     transitivePeerDependencies:
       - supports-color
@@ -10076,22 +9460,10 @@ snapshots:
       '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.43.0
 
-  '@opentelemetry/resources@2.6.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-
   '@opentelemetry/resources@2.7.1(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.40.0
-
-  '@opentelemetry/resources@2.7.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.40.0
 
   '@opentelemetry/sdk-logs@0.208.0(@opentelemetry/api@1.9.0)':
@@ -10116,14 +9488,6 @@ snapshots:
       '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.40.0
 
-  '@opentelemetry/sdk-logs@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.213.0
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.40.0
-
   '@opentelemetry/sdk-logs@0.218.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -10131,20 +9495,6 @@ snapshots:
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.43.0
-
-  '@opentelemetry/sdk-logs@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-
-  '@opentelemetry/sdk-metrics@2.12.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/sdk-metrics@2.2.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -10164,23 +9514,11 @@ snapshots:
       '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/sdk-metrics@2.6.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/sdk-metrics@2.7.1(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/sdk-metrics@2.7.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/sdk-node@0.213.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -10208,36 +9546,6 @@ snapshots:
       '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-node': 2.6.0(@opentelemetry/api@1.9.0)
-      '@opentelemetry/semantic-conventions': 1.40.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@opentelemetry/sdk-node@0.213.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.213.0
-      '@opentelemetry/configuration': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/context-async-hooks': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-logs-otlp-grpc': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-logs-otlp-http': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-logs-otlp-proto': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-grpc': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-http': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-proto': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-prometheus': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-trace-otlp-grpc': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-trace-otlp-http': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-trace-otlp-proto': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-zipkin': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/propagator-b3': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/propagator-jaeger': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.213.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-node': 2.6.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.40.0
     transitivePeerDependencies:
       - supports-color
@@ -10273,37 +9581,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/sdk-node@0.218.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.218.0
-      '@opentelemetry/configuration': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/context-async-hooks': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-logs-otlp-grpc': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-logs-otlp-http': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-logs-otlp-proto': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-grpc': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-http': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-metrics-otlp-proto': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-prometheus': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-trace-otlp-grpc': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-trace-otlp-http': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-trace-otlp-proto': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/exporter-zipkin': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-exporter-base': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/propagator-b3': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/propagator-jaeger': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.218.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-node': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
@@ -10333,33 +9610,12 @@ snapshots:
       '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.43.0
 
-  '@opentelemetry/sdk-trace-base@2.6.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.43.0
-
   '@opentelemetry/sdk-trace-base@2.7.1(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.40.0
-
-  '@opentelemetry/sdk-trace-base@2.7.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/semantic-conventions': 1.40.0
-
-  '@opentelemetry/sdk-trace-node@2.12.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/context-async-hooks': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.12.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/sdk-trace-node@2.6.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -10368,13 +9624,6 @@ snapshots:
       '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/sdk-trace-node@2.6.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/context-async-hooks': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/sdk-trace-node@2.7.1(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
@@ -10382,24 +9631,11 @@ snapshots:
       '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.0)
 
-  '@opentelemetry/sdk-trace-node@2.7.1(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/context-async-hooks': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/core': 2.7.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.1)
-
   '@opentelemetry/sdk-trace-web@2.6.0(@opentelemetry/api@1.9.0)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/sdk-trace-web@2.6.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.6.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.6.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/sdk-trace@2.12.0(@opentelemetry/api@1.9.1)':
     dependencies:
@@ -10416,11 +9652,6 @@ snapshots:
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.0)
-
-  '@opentelemetry/sql-common@0.41.2(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.1)
 
   '@paper-design/shaders-react@0.0.68(@types/react@19.2.7)(react@19.2.6)':
     dependencies:
@@ -14354,14 +13585,14 @@ snapshots:
       '@types/react': 19.2.7
       redux: 5.0.1
 
-  react-relay@0.0.0-main-4a6b10a6(react@19.2.6):
+  react-relay@0.0.0-main-36e20dbf(react@19.2.6):
     dependencies:
       '@babel/runtime': 7.29.7
       fbjs: 3.0.5
       invariant: 2.2.4
       nullthrows: 1.1.1
       react: 19.2.6
-      relay-runtime: 0.0.0-main-4a6b10a6
+      relay-runtime: 0.0.0-main-36e20dbf
     transitivePeerDependencies:
       - encoding
 
@@ -14479,9 +13710,9 @@ snapshots:
       gopd: 1.2.0
       set-function-name: 2.0.2
 
-  relay-compiler@0.0.0-main-4a6b10a6: {}
+  relay-compiler@0.0.0-main-36e20dbf: {}
 
-  relay-runtime@0.0.0-main-4a6b10a6:
+  relay-runtime@0.0.0-main-36e20dbf:
     dependencies:
       '@babel/runtime': 7.29.7
       fbjs: 3.0.5
