@@ -53,12 +53,12 @@ export function endReasonWords(endReason: string): string | null {
   }
 }
 
-function kpiTone(tone: ToneName | null | undefined): KpiTone | null {
+export function kpiTone(tone: ToneName | null | undefined): KpiTone | null {
   return tone === 'good' || tone === 'warn' || tone === 'bad' ? tone : null;
 }
 
 /** A word KPI: 20px / 650. */
-function WordValue({children}: {children: React.ReactNode}) {
+export function WordValue({children}: {children: React.ReactNode}) {
   return (
     <Box
       component="span"
@@ -75,7 +75,8 @@ function WordValue({children}: {children: React.ReactNode}) {
   );
 }
 
-function Unit({children}: {children: React.ReactNode}) {
+/** The unit or words after a KPI number. */
+export function Unit({children}: {children: React.ReactNode}) {
   return (
     <Box
       component="span"

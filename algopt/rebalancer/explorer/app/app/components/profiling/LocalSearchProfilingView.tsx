@@ -1,34 +1,433 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import {Fragment, useEffect, useState} from 'react';
 
-import {
-  Box,
-  ButtonBase,
-  Collapse,
-  Paper,
-  Skeleton,
-  Typography,
-} from '@mui/material';
+import {Box, Paper, Skeleton, Tooltip} from '@mui/material';
 import {Activity, ChevronRight} from 'lucide-react';
 
+import {
+  kpiTone,
+  Unit,
+  WordValue,
+  endReasonWords,
+} from '@/app/components/overview/OverviewTiles';
+import Sparkline from '@/app/components/overview/Sparkline';
+import {useEvaluationSummary} from '@/app/components/overview/useRunOverviewData';
 import PageHead, {PageContainer} from '@/app/components/shell/PageHead';
+import {
+  endReasonMeaning,
+  endReasonTone,
+} from '@/app/components/shell/RunStatus';
+import {TABLE_SX} from '@/app/components/table/tableSx';
+import Delta, {changeTone} from '@/app/components/ui/Delta';
+import HintIcon from '@/app/components/ui/HintIcon';
+import KpiCard, {KpiValue} from '@/app/components/ui/KpiCard';
 import {Count} from '@/app/components/ui/Pill';
 import SectionHeader from '@/app/components/ui/SectionHeader';
-import Tag from '@/app/components/ui/Tag';
-import {formatCount} from '@/lib/format';
-import {ACCENT} from '@/lib/ui-tokens';
-
-import {useRebalancerHandle} from '@/lib/contexts/RebalancerHandleContext';
-import {fetchLocalSearchProfiles} from '@/lib/rebalancer-explorer-api';
-import type {LocalSearchProfile} from '@/lib/rebalancer-explorer-types';
-
-import LocalSearchProfileCard, {
-  buildDecreaseByMoveType,
-  buildTimeByMoveType,
-  formatNumber,
-} from './LocalSearchProfileCard';
 import {EmptyState, ErrorState} from '@/app/components/ui/StateViews';
+import Tag from '@/app/components/ui/Tag';
+import TupleBadge from '@/app/components/ui/TupleBadge';
+import {useProblemMetadata} from '@/lib/contexts/ProblemMetadataContext';
+import {useRebalancerHandle} from '@/lib/contexts/RebalancerHandleContext';
+import {
+  formatCompact,
+  formatCount,
+  formatPercentChange,
+  formatRuntime,
+  formatSignedCompact,
+  precise,
+} from '@/lib/format';
+import {
+  moveTypeName,
+  profileObjectiveNames,
+  profileRows,
+  type ProfileRow,
+} from '@/lib/local-search';
+import {thinSeries} from '@/lib/overview';
+import {tupleColor} from '@/lib/priority-colors';
+import {fetchLocalSearchProfiles} from '@/lib/rebalancer-explorer-api';
+import type {
+  LocalSearchProfile,
+  ProblemMetadata,
+} from '@/lib/rebalancer-explorer-types';
+import {
+  COLOR,
+  focusRing,
+  MONO_TEXT,
+  radius,
+  TEXT,
+  TEXT_DISABLED,
+  WEIGHT,
+} from '@/lib/ui-tokens';
+
+import LocalSearchProfileCard, {formatNumber} from './LocalSearchProfileCard';
+
+const PAGE_SUB =
+  'How the search progressed: one profile per objective tuple index. Useful when a run is slow, stops early or plateaus.';
+
+// Objective names in a row before "+N".
+const NAMES_SHOWN = 2;
+
+const EVENTS_HINT =
+  'Runs of a move type the local search profiler recorded (getLocalSearchProfilesV2). Runs of one move type on a plateau are merged into one event, so an event is not one move.';
+const TIME_HINT =
+  "The events' durations added up. Every profile of one solve shares the same events, so they show the same time.";
+const CHANGE_HINT =
+  "The tuple index's value before the first event and after the last, and the change. Lower is better.";
+const SEARCH_HINT =
+  'The value after each event. Flat when no event changed it.';
+
+/** Solver, end reason, runtime and steps, from the run metadata. */
+function SolverKpis({
+  metadata,
+  profileCount,
+}: {
+  metadata: ProblemMetadata;
+  profileCount: number | null;
+}) {
+  const reason = metadata.solverEndReason;
+  const meaning = endReasonMeaning(reason);
+  return (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+        gap: 2,
+        '@media (max-width: 1180px)': {
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+        },
+        '@media (max-width: 760px)': {gridTemplateColumns: '1fr'},
+      }}>
+      <KpiCard label="Solver" hint="The solver type, from the run metadata.">
+        <WordValue>{metadata.solverType}</WordValue>
+      </KpiCard>
+      <KpiCard
+        label="End reason"
+        hint={`${meaning != null ? `${meaning} ` : ''}Why the solver stopped (EndReason).`}
+        tone={kpiTone(endReasonTone(reason))}
+        sub={
+          <Box
+            component="span"
+            sx={{
+              ...MONO_TEXT,
+              fontSize: TEXT['2xs'],
+              display: 'block',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}>
+            {reason}
+          </Box>
+        }>
+        <WordValue>{endReasonWords(reason) ?? reason}</WordValue>
+      </KpiCard>
+      <KpiCard label="Runtime" hint="Total solver runtime.">
+        <Tooltip title={`${metadata.totalRuntime} s`}>
+          <span>
+            <KpiValue>{formatRuntime(metadata.totalRuntime)}</KpiValue>
+          </span>
+        </Tooltip>
+      </KpiCard>
+      <KpiCard
+        label="Steps"
+        hint="Solver steps (move sets) between the initial and final assignments."
+        sub={
+          profileCount == null
+            ? undefined
+            : profileCount === 1
+              ? '1 local search profile'
+              : `${formatCount(profileCount)} local search profiles`
+        }>
+        {metadata.numSteps != null ? (
+          <KpiValue>{formatCount(metadata.numSteps)}</KpiValue>
+        ) : (
+          <Unit>Not recorded</Unit>
+        )}
+      </KpiCard>
+    </Box>
+  );
+}
+
+function HeadCell({
+  label,
+  hint,
+  num = false,
+  width,
+}: {
+  label: string;
+  hint?: string;
+  num?: boolean;
+  width?: number;
+}) {
+  return (
+    <th className={num ? 'num' : undefined} style={{width}}>
+      <Box
+        component="span"
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 0.5,
+          justifyContent: num ? 'flex-end' : 'flex-start',
+        }}>
+        {label}
+        {hint != null && <HintIcon title={hint} label={`Help: ${label}`} />}
+      </Box>
+    </th>
+  );
+}
+
+/** Start → end in short form, and the change with its percentage. */
+function StartEnd({row}: {row: ProfileRow}) {
+  if (row.start == null || row.end == null) {
+    return <Box sx={{color: TEXT_DISABLED}}>—</Box>;
+  }
+  const tone = changeTone(row.change);
+  const pct = formatPercentChange(row.change, row.start);
+  return (
+    <Tooltip
+      title={`${precise(row.start)} → ${precise(row.end)}, change ${precise(row.change)}`}>
+      <Box sx={{fontSize: TEXT.xs, whiteSpace: 'nowrap'}}>
+        <Box component="span" sx={{color: COLOR.textTertiary}}>
+          {formatCompact(row.start)}
+        </Box>{' '}
+        <Box component="span" aria-label="to" sx={{color: TEXT_DISABLED}}>
+          →
+        </Box>{' '}
+        <Box component="b" sx={{fontWeight: WEIGHT.bold}}>
+          {formatCompact(row.end)}
+        </Box>
+        <Box>
+          <Delta tone={tone}>
+            {tone === 'zero' ? 'no change' : formatSignedCompact(row.change)}
+            {pct !== '' && (
+              <Box
+                component="span"
+                sx={{fontWeight: WEIGHT.medium, opacity: 0.85}}>
+                {` (${pct})`}
+              </Box>
+            )}
+          </Delta>
+        </Box>
+      </Box>
+    </Tooltip>
+  );
+}
+
+/** The charts of an open row, or what there is instead. */
+function ProfileDetail({profile}: {profile: LocalSearchProfile}) {
+  const events = profile.moveTypeEvents;
+  if (events.length > 1) {
+    return <LocalSearchProfileCard profile={profile} />;
+  }
+  if (events.length === 1) {
+    const e = events[0];
+    return (
+      <Box sx={{py: 1.5, color: COLOR.textSecondary}}>
+        {`One event: ${moveTypeName(profile, e.moveTypeIndex)} ran for ${formatNumber(
+          e.duration,
+        )} s, value ${formatNumber(e.initialValue)} → ${formatNumber(e.finalValue)}.`}
+      </Box>
+    );
+  }
+  return <EmptyState compact title="No events recorded for this profile." />;
+}
+
+function ProfileTableRow({
+  row,
+  profile,
+  names,
+  maxTupleIndex,
+  colSpan,
+  defaultExpanded,
+}: {
+  row: ProfileRow;
+  profile: LocalSearchProfile;
+  // The tuple index's objective names, when profiles map to tuple indexes.
+  names: string[] | null;
+  maxTupleIndex: number;
+  colSpan: number;
+  defaultExpanded: boolean;
+}) {
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const color =
+    names != null ? tupleColor(row.goalIndex, maxTupleIndex) : COLOR.alt;
+  const more = names != null ? names.length - NAMES_SHOWN : 0;
+  return (
+    <>
+      <Box
+        component="tr"
+        onClick={() => setExpanded(v => !v)}
+        sx={{
+          cursor: 'pointer',
+          ...(expanded && {
+            '& > td': {
+              bgcolor: COLOR.bgSurface2,
+              borderBottomColor: 'transparent',
+            },
+          }),
+        }}>
+        <td style={{width: 36, paddingRight: 0}}>
+          <Box
+            component="button"
+            type="button"
+            aria-expanded={expanded}
+            aria-label={`${expanded ? 'Hide' : 'Show'} the charts of goal index ${row.goalIndex}`}
+            sx={{
+              display: 'grid',
+              placeItems: 'center',
+              width: 24,
+              height: 24,
+              p: 0,
+              border: 0,
+              borderRadius: radius('sm'),
+              bgcolor: 'transparent',
+              color: COLOR.textDecorative,
+              cursor: 'pointer',
+              '&:focus-visible': focusRing(0),
+            }}>
+            <ChevronRight
+              size={16}
+              style={{
+                transform: expanded ? 'rotate(90deg)' : undefined,
+                transition: 'transform 150ms',
+              }}
+            />
+          </Box>
+        </td>
+        <td>
+          {names != null ? (
+            <TupleBadge
+              tupleIndex={row.goalIndex}
+              maxTupleIndex={maxTupleIndex}
+            />
+          ) : (
+            <Box component="span" sx={{fontWeight: WEIGHT.semibold}}>
+              {row.goalIndex}
+            </Box>
+          )}
+        </td>
+        {names != null && (
+          <td style={{maxWidth: 260}}>
+            {names.length > 0 ? (
+              <Box
+                title={names.join(', ')}
+                sx={{
+                  fontWeight: WEIGHT.semibold,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}>
+                {names.slice(0, NAMES_SHOWN).join(', ')}
+                {more > 0 && ` +${more}`}
+              </Box>
+            ) : (
+              <Tooltip title="No objective has this tuple index in the evaluation.">
+                <Box component="span" sx={{color: TEXT_DISABLED}}>
+                  —
+                </Box>
+              </Tooltip>
+            )}
+          </td>
+        )}
+        <td className="num">{formatCount(row.events)}</td>
+        <td className="num">
+          <Tooltip title={`${row.seconds} s`}>
+            <span>{formatRuntime(row.seconds)}</span>
+          </Tooltip>
+        </td>
+        <td className="num">
+          <StartEnd row={row} />
+        </td>
+        <td>
+          {row.varies ? (
+            <Sparkline
+              values={thinSeries(row.values)}
+              color={color}
+              width={140}
+              label={`Goal index ${row.goalIndex}: value after each of ${row.events} events`}
+            />
+          ) : (
+            <Box
+              component="span"
+              sx={{color: TEXT_DISABLED, fontSize: TEXT.xs}}>
+              flat
+            </Box>
+          )}
+        </td>
+        <td>
+          <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
+            {row.moveTypes.map(t => (
+              <Tag
+                key={t.name}
+                mono
+                sx={{whiteSpace: 'nowrap', overflowWrap: 'normal'}}>
+                {t.name}
+                <Box component="b" sx={{color: COLOR.textPrimary}}>
+                  {formatCount(t.count)}
+                </Box>
+              </Tag>
+            ))}
+          </Box>
+        </td>
+      </Box>
+      {expanded && (
+        <Box component="tr" sx={{'&&:hover': {bgcolor: COLOR.bgSurface}}}>
+          <td colSpan={colSpan} style={{paddingTop: 0}}>
+            <Box sx={{px: 1, pb: 1}}>
+              <ProfileDetail profile={profile} />
+            </Box>
+          </td>
+        </Box>
+      )}
+    </>
+  );
+}
+
+/** The profiles as a table; a row opens its charts below it. */
+function ProfilesTable({
+  profiles,
+  objectiveNames,
+}: {
+  profiles: LocalSearchProfile[];
+  objectiveNames: string[][] | null;
+}) {
+  const rows = profileRows(profiles);
+  const firstExpandable = rows.findIndex(r => r.events > 1);
+  const withNames = objectiveNames != null;
+  const colSpan = withNames ? 8 : 7;
+  return (
+    <Box sx={{overflowX: 'auto'}}>
+      <Box component="table" sx={{...TABLE_SX, minWidth: 1040}}>
+        <thead>
+          <tr>
+            <th aria-label="Open" style={{width: 36}} />
+            <HeadCell label="Goal index" width={92} />
+            {withNames && <HeadCell label="Objectives" />}
+            <HeadCell label="Events" hint={EVENTS_HINT} num width={84} />
+            <HeadCell label="Time" hint={TIME_HINT} num width={92} />
+            <HeadCell label="Start → end" hint={CHANGE_HINT} num width={150} />
+            <HeadCell label="While searching" hint={SEARCH_HINT} width={164} />
+            <HeadCell label="Move types" />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <Fragment key={row.goalIndex}>
+              <ProfileTableRow
+                row={row}
+                profile={profiles[i]}
+                names={objectiveNames?.[i] ?? null}
+                maxTupleIndex={Math.max(0, rows.length - 1)}
+                colSpan={colSpan}
+                defaultExpanded={i === firstExpandable}
+              />
+            </Fragment>
+          ))}
+        </tbody>
+      </Box>
+    </Box>
+  );
+}
 
 export default function LocalSearchProfilingView() {
   const {
@@ -36,9 +435,10 @@ export default function LocalSearchProfilingView() {
     loading: handleLoading,
     error: handleError,
   } = useRebalancerHandle();
+  const {metadata} = useProblemMetadata();
+  const summary = useEvaluationSummary(handle, metadata);
 
   const [profiles, setProfiles] = useState<LocalSearchProfile[] | null>(null);
-  const [loading, setLoading] = useState(handle != null);
   const [error, setError] = useState<string | null>(null);
 
   // A new handle starts a new load; reset during render, not in the effect.
@@ -47,20 +447,17 @@ export default function LocalSearchProfilingView() {
     setPrevHandle(handle);
     setProfiles(null);
     setError(null);
-    setLoading(handle != null);
   }
 
   useEffect(() => {
     if (handle == null) {
       return;
     }
-
     let cancelled = false;
     fetchLocalSearchProfiles(handle)
       .then(response => {
         if (!cancelled) {
           setProfiles(response.profiles);
-          setLoading(false);
         }
       })
       .catch((err: unknown) => {
@@ -70,27 +467,12 @@ export default function LocalSearchProfilingView() {
               ? err.message
               : 'Failed to fetch local search profiles',
           );
-          setLoading(false);
         }
       });
-
     return () => {
       cancelled = true;
     };
   }, [handle]);
-
-  if (handleLoading) {
-    return (
-      <PageContainer>
-        <PageHead
-          title="Local Search"
-          sub="Per-objective local search solver telemetry."
-        />
-        <Skeleton variant="rectangular" height={48} />
-        <Skeleton variant="rectangular" height={400} />
-      </PageContainer>
-    );
-  }
 
   if (handleError != null) {
     return (
@@ -99,8 +481,7 @@ export default function LocalSearchProfilingView() {
       </div>
     );
   }
-
-  if (handle == null) {
+  if (!handleLoading && handle == null) {
     return (
       <div className="p-4">
         <EmptyState title="No handle available" />
@@ -108,168 +489,69 @@ export default function LocalSearchProfilingView() {
     );
   }
 
-  if (loading && profiles == null) {
-    return (
-      <PageContainer>
-        <PageHead
-          title="Local Search"
-          sub="Per-objective local search solver telemetry."
-        />
-        <Skeleton variant="rectangular" height={48} />
-        <Skeleton variant="rectangular" height={400} />
-      </PageContainer>
-    );
-  }
+  const objectiveNames =
+    profiles != null && summary.data != null
+      ? profileObjectiveNames(profiles.length, summary.data.tuples)
+      : null;
 
+  let body;
   if (error != null) {
-    return (
-      <PageContainer>
-        <PageHead
-          title="Local Search"
-          sub="Per-objective local search solver telemetry."
-        />
-        <ErrorState>{error}</ErrorState>
-      </PageContainer>
+    body = (
+      <ErrorState sx={{m: 2, mt: 0}} title="Could not load the profiles">
+        {error}
+      </ErrorState>
+    );
+  } else if (profiles == null) {
+    body = (
+      <Box sx={{px: 2, pb: 1.5}}>
+        {[0, 1, 2, 3].map(i => (
+          <Skeleton key={i} variant="text" height={44} />
+        ))}
+      </Box>
+    );
+  } else if (profiles.length === 0) {
+    body = (
+      <EmptyState
+        icon={Activity}
+        title="No local search profiling data is available for this run.">
+        This typically means one of the following:
+        <ul className="mt-1 inline-block list-disc pl-5 text-left">
+          <li>The run did not use the local-search solver.</li>
+          <li>
+            The solver encountered an exception before producing a solution.
+          </li>
+        </ul>
+      </EmptyState>
+    );
+  } else {
+    body = (
+      <ProfilesTable profiles={profiles} objectiveNames={objectiveNames} />
     );
   }
-
-  const firstExpandable =
-    profiles?.findIndex(p => p.moveTypeEvents.length > 1) ?? -1;
 
   return (
     <PageContainer>
-      <PageHead
-        title="Local Search"
-        sub="Per-objective local search solver telemetry."
-      />
-      {profiles != null && profiles.length === 0 ? (
-        <Paper variant="outlined">
-          <EmptyState
-            icon={Activity}
-            title="No local search profiling data is available for this run.">
-            This typically means one of the following:
-            <ul className="mt-1 inline-block list-disc pl-5 text-left">
-              <li>The run did not use the local-search solver.</li>
-              <li>
-                The solver encountered an exception before producing a solution.
-              </li>
-            </ul>
-          </EmptyState>
-        </Paper>
-      ) : (
-        <Paper variant="outlined">
-          <SectionHeader
-            title="Profiles"
-            meta={profiles != null && <Count>{profiles.length}</Count>}
-          />
-          {profiles?.map((profile, i) => (
-            <ProfileRow
-              key={i}
-              goalIndex={i}
-              profile={profile}
-              defaultExpanded={i === firstExpandable}
-            />
-          ))}
-        </Paper>
-      )}
-    </PageContainer>
-  );
-}
-
-function ProfileRow({
-  goalIndex,
-  profile,
-  defaultExpanded,
-}: {
-  goalIndex: number;
-  profile: LocalSearchProfile;
-  defaultExpanded: boolean;
-}) {
-  const [expanded, setExpanded] = useState(defaultExpanded);
-  const events = profile.moveTypeEvents;
-  const totalSeconds = buildTimeByMoveType(profile).reduce(
-    (sum, d) => sum + d.value,
-    0,
-  );
-  const totalDecrease = buildDecreaseByMoveType(profile).reduce(
-    (sum, d) => sum + d.value,
-    0,
-  );
-  const usedMoveTypes = Array.from(
-    new Set(events.map(e => profile.moveTypeNames[e.moveTypeIndex])),
-  ).filter((name): name is string => name != null);
-
-  return (
-    <Box sx={{borderTop: 1, borderColor: 'divider'}}>
-      <ButtonBase
-        onClick={() => setExpanded(v => !v)}
-        aria-expanded={expanded}
-        sx={{
-          width: '100%',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'flex-start',
-          columnGap: 2,
-          rowGap: 0.5,
-          px: 2,
-          py: 1.25,
-          textAlign: 'left',
-          '&:hover': {bgcolor: 'action.hover'},
-          '&.Mui-focusVisible': {
-            outline: `2px solid ${ACCENT}`,
-            outlineOffset: -2,
-          },
-        }}>
-        <ChevronRight
-          size={16}
-          style={{
-            transform: expanded ? 'rotate(90deg)' : undefined,
-            transition: 'transform 150ms',
-            flexShrink: 0,
-          }}
+      <PageHead title="Local Search" sub={PAGE_SUB} />
+      {metadata != null && (
+        <SolverKpis
+          metadata={metadata}
+          profileCount={profiles != null ? profiles.length : null}
         />
-        <Typography variant="subtitle2" component="span" sx={{minWidth: 110}}>
-          {`Goal index ${goalIndex}`}
-        </Typography>
-        <Typography variant="body2" component="span" color="text.secondary">
-          {`${formatCount(events.length)} ${events.length === 1 ? 'event' : 'events'}`}
-        </Typography>
-        <Typography variant="body2" component="span" color="text.secondary">
-          {`${formatNumber(totalSeconds)} s`}
-        </Typography>
-        <Typography variant="body2" component="span" color="text.secondary">
-          {`objective decrease ${formatNumber(totalDecrease)}`}
-        </Typography>
-        <Box sx={{display: 'flex', gap: 0.5, flexWrap: 'wrap'}}>
-          {usedMoveTypes.map(name => (
-            <Tag key={name} mono>
-              {name}
-            </Tag>
-          ))}
-        </Box>
-      </ButtonBase>
-      <Collapse in={expanded} unmountOnExit>
-        <Box sx={{px: 2, pb: 2}}>
-          {events.length > 1 ? (
-            <LocalSearchProfileCard profile={profile} />
-          ) : events.length === 1 ? (
-            <Typography variant="body2" color="text.secondary" sx={{pl: 4}}>
-              {`One event: ${
-                profile.moveTypeNames[events[0].moveTypeIndex] ??
-                `unknown_${events[0].moveTypeIndex}`
-              } ran for ${formatNumber(events[0].duration)} s, objective ${formatNumber(
-                events[0].initialValue,
-              )} → ${formatNumber(events[0].finalValue)}.`}
-            </Typography>
-          ) : (
-            <EmptyState
-              compact
-              title="No events recorded for this objective."
-            />
-          )}
-        </Box>
-      </Collapse>
-    </Box>
+      )}
+      <Paper variant="outlined" sx={{overflow: 'hidden', minWidth: 0}}>
+        <SectionHeader
+          title="Profiles"
+          meta={
+            <>
+              {profiles != null && <Count>{profiles.length}</Count>}
+              {profiles != null && profiles.length > 0 && (
+                <span>Open a row for its charts</span>
+              )}
+            </>
+          }
+        />
+        {body}
+      </Paper>
+    </PageContainer>
   );
 }

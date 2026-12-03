@@ -133,6 +133,22 @@ async function loadMoveSetDeltas(
 }
 
 /**
+ * The Initial vs Final evaluation summary, or nothing for runs without a
+ * final assignment.
+ */
+export function useEvaluationSummary(
+  handle: Handle | null,
+  metadata: ProblemMetadata | null,
+): Loadable<OverviewSummary> {
+  return useLoad(
+    handle,
+    metadata?.hasFinalAssignment ?? false,
+    loadSummary,
+    'Failed to evaluate the initial and final assignments',
+  );
+}
+
+/**
  * Data for the Summary overview: the Initial vs Final evaluation summary, the
  * number of move sets between them and each move set's objective changes.
  * Each part loads and fails on its own, so one slow or failing call never
@@ -149,12 +165,7 @@ export function useRunOverviewData(
 } {
   const hasFinalAssignment = metadata?.hasFinalAssignment ?? false;
   const objectiveNames = metadata?.objectiveNames ?? [];
-  const summary = useLoad(
-    handle,
-    hasFinalAssignment,
-    loadSummary,
-    'Failed to evaluate the initial and final assignments',
-  );
+  const summary = useEvaluationSummary(handle, metadata);
   const moveSetCount = useLoad(
     handle,
     hasFinalAssignment,
