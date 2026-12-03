@@ -30,6 +30,7 @@ test target doesn't carry the oss_root __init__.py dep.
 
 import unittest
 from collections import Counter
+from typing import cast
 
 from algopt.rebalancer.python._rebalancer import ProblemSolver
 from rebalancer.specs import (
@@ -38,6 +39,8 @@ from rebalancer.specs import (
     KLSearchMoveTypeSpec,
     LocalSearchSolverSpec,
     MoveTypeSpec,
+    OptimalSolverPackage,
+    OptimalSolverSpec,
     SingleMoveTypeSpec,
     SolverSpec,
     SwapMoveTypeSpec,
@@ -113,6 +116,26 @@ class SmokeTest(unittest.TestCase):
 
         self.assertEqual(2, tasks_in_host["host0"])
         self.assertEqual(2, tasks_in_host["host1"])
+
+    def test_enums_are_accepted_by_name(self) -> None:
+        # rebalancer.specs declares enums as their names; numbers still work.
+        for package in ("HIGHS", 2):
+            solver = ProblemSolver(service_name="rebalancer", service_scope="tests")
+            (
+                solver.set_object_name("task")
+                .set_container_name("host")
+                .set_assignment({"host0": ["task0"], "host1": ["task1"]})
+                .set_constraint_policy("HARD")
+                .add_solver(
+                    SolverSpec(
+                        optimalSolverSpec=OptimalSolverSpec(
+                            solverPackage=cast(OptimalSolverPackage, package),
+                            skipMipSolveForTesting=True,
+                        )
+                    )
+                )
+            )
+            self.assertIn("assignment", solver.solve())
 
 
 if __name__ == "__main__":

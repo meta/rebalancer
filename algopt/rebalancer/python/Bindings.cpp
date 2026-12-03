@@ -33,11 +33,13 @@
 #include "algopt/rebalancer/interface/ProblemSolverFactory.h"
 #include "algopt/rebalancer/interface/thrift/gen-cpp2/ProblemSolver_types.h"
 
+#include <thrift/lib/cpp2/folly_dynamic/folly_dynamic.h>
 #include <thrift/lib/cpp2/op/Get.h>
 #include <thrift/lib/cpp2/protocol/Serializer.h>
 
 #include <fmt/core.h>
 #include <folly/container/F14Map.h>
+#include <folly/json/json.h>
 
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/optional.h>
@@ -78,10 +80,29 @@ nb::object fromJson(const std::string& json) {
   return nb::module_::import_("json").attr("loads")(nb::cast(json));
 }
 
+// Converts a Python value shaped like the Thrift JSON wire format to T. Enums
+// may be given by name, as rebalancer.specs declares them, or by number. A
+// string is parsed as JSON if it is JSON and taken as a plain string (e.g. an
+// enum name) otherwise.
 template <typename T>
 T deserialize(nb::handle value) {
+  folly::dynamic dynamic = nullptr;
+  if (nb::isinstance<nb::str>(value)) {
+    const auto text = nb::cast<std::string>(value);
+    try {
+      dynamic = folly::parseJson(text);
+    } catch (const std::exception&) {
+      dynamic = text;
+    }
+  } else {
+    dynamic = folly::parseJson(toJson(value));
+  }
   T out;
-  Serializer::deserialize(toJson(value), out);
+  facebook::thrift::from_dynamic(
+      out,
+      dynamic,
+      facebook::thrift::dynamic_format::PORTABLE,
+      facebook::thrift::format_adherence::LENIENT);
   return out;
 }
 
