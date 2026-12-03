@@ -35,7 +35,9 @@ import {
   rebalancerWorkplaceUrl,
   thriftExplorerUrl,
 } from '@platform/internal-links';
-import {COLOR, OVERLAY, SHELL, Z} from '@/lib/ui-tokens';
+import {formatCompact, formatCount} from '@/lib/format';
+import type {ProblemMetadata} from '@/lib/rebalancer-explorer-types';
+import {COLOR, OVERLAY, SHELL, TABULAR, TEXT, WEIGHT, Z} from '@/lib/ui-tokens';
 
 export {SidebarProvider, SidebarTrigger};
 
@@ -60,6 +62,52 @@ const COMPARE_KEYS = [
 const navigationItems: NavItem[] = [
   {title: 'Summary', segment: '', icon: FileText},
 ];
+
+const ELLIPSIS = {
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+} as const;
+
+function plural(n: number, one: string): string {
+  return `${formatCompact(n)} ${n === 1 ? one : `${one}s`}`;
+}
+
+/**
+ * The foot of the side nav: what the run assigns to what, and how many of
+ * each (exact counts on hover).
+ */
+function RunSizeFoot({metadata}: {metadata: ProblemMetadata}) {
+  const exact = `${formatCount(metadata.numObjects)} ${metadata.objectName} objects, ${formatCount(metadata.numContainers)} ${metadata.containerName} containers`;
+  return (
+    <Box
+      title={exact}
+      sx={{
+        flexShrink: 0,
+        mx: 1.25,
+        px: 1.25,
+        py: 1.5,
+        borderTop: `1px solid ${COLOR.borderDefault}`,
+        color: COLOR.textTertiary,
+        fontSize: TEXT.xs,
+        lineHeight: 1.5,
+        ...TABULAR,
+      }}>
+      <Box
+        sx={{
+          color: COLOR.textSecondary,
+          fontWeight: WEIGHT.semibold,
+          ...ELLIPSIS,
+        }}>
+        {metadata.objectName} → {metadata.containerName}
+      </Box>
+      <Box sx={ELLIPSIS}>
+        {plural(metadata.numObjects, 'object')} ·{' '}
+        {plural(metadata.numContainers, 'container')}
+      </Box>
+    </Box>
+  );
+}
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -250,6 +298,9 @@ export function Sidebar() {
           )}
         </div>
       </nav>
+      {metadata != null && (!isCollapsed || isMobileOpen) && (
+        <RunSizeFoot metadata={metadata} />
+      )}
     </>
   );
 
