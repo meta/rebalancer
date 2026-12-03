@@ -12,7 +12,10 @@ import {
   endReasonWords,
 } from '@/app/components/overview/OverviewTiles';
 import Sparkline from '@/app/components/overview/Sparkline';
-import {useEvaluationSummary} from '@/app/components/overview/useRunOverviewData';
+import {
+  useEvaluationSummary,
+  useMoveSetDeltas,
+} from '@/app/components/overview/useRunOverviewData';
 import PageHead, {PageContainer} from '@/app/components/shell/PageHead';
 import {
   endReasonMeaning,
@@ -61,6 +64,7 @@ import {
 } from '@/lib/ui-tokens';
 
 import LocalSearchProfileCard, {formatNumber} from './LocalSearchProfileCard';
+import StepByStepCharts from './StepByStepCharts';
 
 const PAGE_SUB =
   'How the search progressed: one profile per objective tuple index. Useful when a run is slow, stops early or plateaus.';
@@ -437,6 +441,7 @@ export default function LocalSearchProfilingView() {
   } = useRebalancerHandle();
   const {metadata} = useProblemMetadata();
   const summary = useEvaluationSummary(handle, metadata);
+  const moveSetDeltas = useMoveSetDeltas(handle, metadata);
 
   const [profiles, setProfiles] = useState<LocalSearchProfile[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -536,6 +541,13 @@ export default function LocalSearchProfilingView() {
         <SolverKpis
           metadata={metadata}
           profileCount={profiles != null ? profiles.length : null}
+        />
+      )}
+      {metadata != null && (
+        <StepByStepCharts
+          metadata={metadata}
+          summary={summary}
+          moveSetDeltas={moveSetDeltas}
         />
       )}
       <Paper variant="outlined" sx={{overflow: 'hidden', minWidth: 0}}>

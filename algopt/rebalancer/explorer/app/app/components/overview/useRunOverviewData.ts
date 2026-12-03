@@ -28,7 +28,7 @@ const FINAL = {base: AssignmentBase.FINAL, variableToContainerOverride: {}};
 // getMoveSets pages by rows, one per move.
 const MOVE_ROWS_PER_PAGE = 500;
 // Above this many moves the Summary skips the per-step totals.
-const MAX_MOVE_ROWS = 5000;
+export const MAX_MOVE_ROWS = 5000;
 
 function errorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
@@ -149,6 +149,26 @@ export function useEvaluationSummary(
 }
 
 /**
+ * Each move set's objective changes from Initial to Final: null above
+ * MAX_MOVE_ROWS moves, and nothing for runs without a final assignment or
+ * saved without per-move-set changes.
+ */
+export function useMoveSetDeltas(
+  handle: Handle | null,
+  metadata: ProblemMetadata | null,
+): Loadable<MoveSetDeltas | null> {
+  const objectiveNames = metadata?.objectiveNames ?? [];
+  return useLoad(
+    handle,
+    (metadata?.hasFinalAssignment ?? false) &&
+      (metadata?.canDisplayObjChangesInMoveSetsTable ?? false) &&
+      objectiveNames.length > 0,
+    h => loadMoveSetDeltas(h, objectiveNames),
+    'Failed to load the objective changes per move set',
+  );
+}
+
+/**
  * Data for the Summary overview: the Initial vs Final evaluation summary, the
  * number of move sets between them and each move set's objective changes.
  * Each part loads and fails on its own, so one slow or failing call never
@@ -164,7 +184,6 @@ export function useRunOverviewData(
   moveSetDeltas: Loadable<MoveSetDeltas | null>;
 } {
   const hasFinalAssignment = metadata?.hasFinalAssignment ?? false;
-  const objectiveNames = metadata?.objectiveNames ?? [];
   const summary = useEvaluationSummary(handle, metadata);
   const moveSetCount = useLoad(
     handle,
@@ -172,13 +191,6 @@ export function useRunOverviewData(
     loadMoveSetCount,
     'Failed to count move sets',
   );
-  const moveSetDeltas = useLoad(
-    handle,
-    hasFinalAssignment &&
-      (metadata?.canDisplayObjChangesInMoveSetsTable ?? false) &&
-      objectiveNames.length > 0,
-    h => loadMoveSetDeltas(h, objectiveNames),
-    'Failed to load the objective changes per move set',
-  );
+  const moveSetDeltas = useMoveSetDeltas(handle, metadata);
   return {summary, moveSetCount, moveSetDeltas};
 }
