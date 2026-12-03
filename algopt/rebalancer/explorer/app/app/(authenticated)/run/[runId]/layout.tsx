@@ -2,7 +2,7 @@
 
 import {Box, Drawer, IconButton, Tooltip, useMediaQuery} from '@mui/material';
 import {ExternalLink, History, X} from 'lucide-react';
-import {use} from 'react';
+import {use, useEffect} from 'react';
 
 import {
   AssistantProvider,
@@ -26,6 +26,7 @@ import {
   useProblemMetadata,
 } from '@/lib/contexts/ProblemMetadataContext';
 import {RebalancerHandleProvider} from '@/lib/contexts/RebalancerHandleContext';
+import {rememberRun} from '@/lib/recent-runs';
 import {WaitForSandbox} from '@/lib/contexts/WaitForSandbox';
 import {decodeRunId} from '@/lib/run-id';
 import {COLOR, SHELL, TEXT, WEIGHT} from '@/lib/ui-tokens';
@@ -139,7 +140,10 @@ function AssistantPanel() {
   );
 }
 
-/** The shell: top bar over the side navigation, the run bar and the page. */
+/**
+ * The shell: top bar over the side navigation, the run bar and the page. A
+ * run whose metadata loads joins the recent runs.
+ */
 function RunShell({
   runId,
   internalUrl,
@@ -150,6 +154,17 @@ function RunShell({
   children: React.ReactNode;
 }) {
   const {metadata} = useProblemMetadata();
+  useEffect(() => {
+    if (metadata != null) {
+      rememberRun({
+        runId,
+        serviceName: metadata.serviceName,
+        solverType: metadata.solverType,
+        numObjects: metadata.numObjects,
+        numSteps: metadata.numSteps ?? null,
+      });
+    }
+  }, [runId, metadata]);
   return (
     <Box
       sx={{

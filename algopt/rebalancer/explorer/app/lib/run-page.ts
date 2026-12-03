@@ -55,3 +55,15 @@ export function runPageTitle(
       return safeDecode(section);
   }
 }
+
+/**
+ * The page of `pathname` (`/run/<id>/...`) to open in another run. Pages every
+ * run has keep their path; pages named after this run's tables, metrics or
+ * partitions open the other run's Summary ('').
+ */
+export function pageForAnotherRun(pathname: string): string {
+  const page = pathname.split('/')[3] ?? '';
+  return page === 'constraints-objectives' || page === 'local-search-profiling'
+    ? `/${page}`
+    : '';
+}

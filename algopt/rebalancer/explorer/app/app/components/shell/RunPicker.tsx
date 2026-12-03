@@ -12,11 +12,13 @@ import {
   Typography,
 } from '@mui/material';
 import {ChevronDown} from 'lucide-react';
-import {useRouter} from 'next/navigation';
+import {usePathname, useRouter} from 'next/navigation';
 
+import RecentRunList from '@/app/components/shell/RecentRunList';
 import CopyButton from '@/app/components/ui/CopyButton';
+import {useRecentRuns} from '@/lib/recent-runs';
 import {encodeRunId} from '@/lib/run-id';
-import {middleEllipsis} from '@/lib/run-page';
+import {middleEllipsis, pageForAnotherRun} from '@/lib/run-page';
 import {
   COLOR,
   CONTROL,
@@ -30,7 +32,8 @@ import {
 
 /**
  * The object picker of the top bar: the run's service and id. It opens the
- * run's full id and a field to open another run.
+ * run's full id, the runs opened recently in this browser (on the same page
+ * when every run has it) and a field to open another run.
  */
 export default function RunPicker({
   runId,
@@ -40,6 +43,8 @@ export default function RunPicker({
   serviceName: string;
 }) {
   const router = useRouter();
+  const page = pageForAnotherRun(usePathname());
+  const otherRuns = useRecentRuns().filter(r => r.runId !== runId);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [next, setNext] = useState('');
   const close = () => {
@@ -117,7 +122,7 @@ export default function RunPicker({
         onClose={close}
         anchorOrigin={{vertical: 'bottom', horizontal: 'left'}}
         transformOrigin={{vertical: -6, horizontal: 'left'}}
-        slotProps={{paper: {sx: {width: 420, maxWidth: '94vw', p: 2}}}}>
+        slotProps={{paper: {sx: {width: 480, maxWidth: '94vw', p: 2}}}}>
         <Typography component="div" sx={EYEBROW_TEXT}>
           This run
         </Typography>
@@ -135,6 +140,25 @@ export default function RunPicker({
             sx={{color: COLOR.textTertiary, fontSize: TEXT.xs}}>
             {serviceName}
           </Typography>
+        )}
+        {otherRuns.length > 0 && (
+          <Box
+            sx={{
+              mt: 2,
+              pt: 1.5,
+              borderTop: `1px solid ${COLOR.borderDefault}`,
+            }}>
+            <Typography component="div" sx={{...EYEBROW_TEXT, mb: 0.5}}>
+              Recent runs
+            </Typography>
+            <Box sx={{mx: -1.5}}>
+              <RecentRunList
+                runs={otherRuns}
+                hrefFor={r => `/run/${encodeRunId(r.runId)}${page}`}
+                onOpen={close}
+              />
+            </Box>
+          </Box>
         )}
         <Box
           component="form"
