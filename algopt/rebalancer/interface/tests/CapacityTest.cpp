@@ -1309,7 +1309,7 @@ TEST_P(CapacityOptimalTest, ReproNumericIssue) {
   OptimalSolverSpec optimalSolverSpec;
   optimalSolverSpec.solverPackage() = OptimalSolverPackage::GUROBI;
   optimalSolverSpec.solveTime() = 10;
-  optimalSolverSpec.xpressArgs() = {
+  optimalSolverSpec.solverParameters() = {
       {"GRB_FeasibilityTol", 1e-6},
       {"GRB_IntFeasTol", 1e-5},
       {"GRB_Presolve", 0}};

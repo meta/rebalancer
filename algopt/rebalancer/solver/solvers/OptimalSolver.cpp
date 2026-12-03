@@ -84,6 +84,7 @@
 #include <stdexcept>
 #include <stdio.h>
 #include <string.h>
+#include <string>
 #include <tuple>
 #include <utility>
 
@@ -170,6 +171,19 @@ std::tuple<bool, bool> checkValidityAndprintBrokenConstraints(
   }
   return {valid, exceedsMaxViolationTol};
 }
+
+const std::map<std::string, double>& solverParameters(
+    const interface::OptimalSolverSpec& spec) {
+  const auto& parameters = *spec.solverParameters();
+  const auto& deprecatedParameters = *spec.xpressArgs();
+  if (!parameters.empty() && !deprecatedParameters.empty()) {
+    throw std::invalid_argument(
+        "OptimalSolverSpec sets both solverParameters and the deprecated "
+        "xpressArgs; move the xpressArgs entries into solverParameters");
+  }
+  return parameters.empty() ? deprecatedParameters : parameters;
+}
+
 } // namespace
 
 static void printBanner(
@@ -645,8 +659,8 @@ void OptimalSolver::initialize(Problem& p) {
     p.lp_store.disableLogs();
   }
   p.lp_store.setTolerances(tols);
-  for (auto& part : *configs.xpressArgs()) {
-    p.lp_store.updateParam(part.first, part.second);
+  for (const auto& [name, value] : solverParameters(configs)) {
+    p.lp_store.updateParam(name, value);
   }
 }
 

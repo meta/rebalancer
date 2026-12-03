@@ -31,6 +31,7 @@ The optimal solver can be configured by setting appropriate parameters in [`Opti
 - **`skipInitialAssignmentHint` (default: false):** whether to disable warm start. By default, Rebalancer uses the initial assignment as a hint to prime the solver so it can find feasible solutions faster, commonly known as warm start.
 - **`printFullLp` (default: false):** if enabled, Rebalancer will create a file named `problem.mps` in the working directory containing the full linear programming model in [MPS format](https://en.wikipedia.org/wiki/MPS_(format)).
 - **`xpressTolerance` (default: 1e-8):** shortcut for setting Xpress control parameters `XPRS_MIPTOL = xpressTolerance` and `XPRS_FEASTOL = xpressTolerance / 5`. The constant 5 is the ratio between the default values of these two parameters.
-- **`xpressArgs`:** a dictionary of [Xpress control parameters](https://www.fico.com/fico-xpress-optimization/docs/latest/solver/optimizer/HTML/chapter7.html) to override.
+- **`solverParameters`:** a dictionary of settings for the solver chosen by `solverPackage`, keyed by that solver's own parameter names, for example `GRB_MIPFocus` for Gurobi or `XPRS_MIPRELSTOP` for [Xpress](https://www.fico.com/fico-xpress-optimization/docs/latest/solver/optimizer/HTML/chapter7.html).
+- **`xpressArgs`:** deprecated old name for `solverParameters`, still read when `solverParameters` is empty. Setting both is an error.
 - **`suppressLogs` (default: false):** whether to disable the third-party library's logs. Xpress writes logs to stdout, which is problematic in certain situations. This flag lets you disable them.
 - **`skipMipSolveForTesting` (default: false):** internal flag used in benchmarks to measure the LP model build time without solving the problem.

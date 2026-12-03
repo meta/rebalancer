@@ -398,9 +398,6 @@ struct OptimalSolverSpec {
   2: bool skipInitialAssignmentHint = false;
   3: optional i32 solveTime;
   5: bool suppressLogs = false;
-  // using xpress definition for keys
-  // such as XPRS_FEASTOL, but in string format
-  6: map<string, double> xpressArgs;
   // TODO (ztjiang) deprecated xpressLogFile field after migrating to SolverOutputFile
   7: string xpressLogFile = "";
   8: double xpressTolerance = 1e-8;
@@ -411,6 +408,16 @@ struct OptimalSolverSpec {
   13: bool simplifyLpProblem = false;
   14: SolverOutputFiles solverOutputFiles;
   16: MultiObjectiveSolveSettings multiObjSolveSettings;
+  // Settings for the solver in solverPackage, keyed by that solver's own
+  // parameter names, e.g. GRB_MIPFocus for Gurobi or XPRS_MIPRELSTOP for
+  // Xpress.
+  19: map<string, double> solverParameters;
+
+  // DEPRECATED
+
+  // Use solverParameters. Read only when solverParameters is empty; setting
+  // both is an error.
+  6: map<string, double> xpressArgs;
 }
 
 struct OptimalSubsetSolverSpec {

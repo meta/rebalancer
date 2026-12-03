@@ -1287,7 +1287,7 @@ class OptimalSolverSpec(TypedDict, total=False):
     skipInitialAssignmentHint: bool  # default False
     solveTime: int
     suppressLogs: bool  # default False
-    xpressArgs: dict[str, float]
+    xpressArgs: dict[str, float]  # deprecated; use solverParameters
     xpressLogFile: str  # deprecated; use solverOutputFiles
     xpressTolerance: float  # default 1e-8
     skipMipSolveForTesting: bool  # default False
@@ -1297,6 +1297,7 @@ class OptimalSolverSpec(TypedDict, total=False):
     simplifyLpProblem: bool  # default False
     solverOutputFiles: SolverOutputFiles
     multiObjSolveSettings: MultiObjectiveSolveSettings
+    solverParameters: dict[str, float]
 
 
 class OptimalSubsetSolverSpec(TypedDict, total=False):
