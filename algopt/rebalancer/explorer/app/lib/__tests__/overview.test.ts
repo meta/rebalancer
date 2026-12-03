@@ -5,6 +5,7 @@ import {
   moveSetDeltasFromRows,
   summarizeEvaluations,
   thinSeries,
+  topChanges,
   tupleMix,
   tupleStepTotals,
 } from '@/lib/overview';
@@ -220,5 +221,42 @@ describe('thinSeries', () => {
     const thin = thinSeries(long, 50);
     expect(thin).toHaveLength(50);
     expect([thin[0], thin[49]]).toEqual([0, 499]);
+  });
+});
+
+describe('topChanges', () => {
+  const src = [
+    objective(1, 2, 10),
+    objective(2, 0, 5),
+    objective(3, 2, 1),
+    objective(4, 1, 7),
+    objective(5, 2, 4),
+    constraint(6, 0),
+  ];
+  const dst = [
+    objective(1, 2, 12),
+    objective(2, 0, 5),
+    objective(3, 2, -9),
+    objective(4, 1, 6),
+    objective(5, 2, 4),
+    constraint(6, 3),
+  ];
+
+  it('lists changed objectives by tuple index, then largest change', () => {
+    expect(
+      topChanges(summarizeEvaluations(src, dst)).map(c => [
+        c.name,
+        c.tupleIndex,
+        c.delta,
+      ]),
+    ).toEqual([
+      ['obj_4', 1, -1],
+      ['obj_3', 2, -10],
+      ['obj_1', 2, 2],
+    ]);
+  });
+
+  it('keeps at most `limit` changes', () => {
+    expect(topChanges(summarizeEvaluations(src, dst), 2)).toHaveLength(2);
   });
 });

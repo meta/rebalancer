@@ -287,3 +287,37 @@ export function thinSeries(
   }
   return out;
 }
+
+/** A changed objective and its tuple index, for "Top changes by priority". */
+export interface ObjectiveChange extends TupleObjective {
+  tupleIndex: number;
+  // dstValue − srcValue.
+  delta: number;
+}
+
+export const TOP_CHANGES = 8;
+
+/**
+ * The objectives whose value changed between A and B, lowest tuple index
+ * (highest priority) first, then largest change; at most `limit`.
+ */
+export function topChanges(
+  summary: OverviewSummary,
+  limit: number = TOP_CHANGES,
+): ObjectiveChange[] {
+  return summary.tuples
+    .flatMap(t =>
+      t.objectives
+        .filter(o => o.changed)
+        .map(o => ({
+          ...o,
+          tupleIndex: t.tupleIndex,
+          delta: o.dstValue - o.srcValue,
+        })),
+    )
+    .sort(
+      (x, y) =>
+        x.tupleIndex - y.tupleIndex || Math.abs(y.delta) - Math.abs(x.delta),
+    )
+    .slice(0, limit);
+}

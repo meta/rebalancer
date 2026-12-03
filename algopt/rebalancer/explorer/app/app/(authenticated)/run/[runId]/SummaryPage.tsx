@@ -11,6 +11,7 @@ import {constraintsObjectivesHref} from '@/app/components/overview/links';
 import OverviewTiles from '@/app/components/overview/OverviewTiles';
 import PriorityLadder from '@/app/components/overview/PriorityLadder';
 import ProblemMap from '@/app/components/overview/ProblemMap';
+import TopChanges from '@/app/components/overview/TopChanges';
 import {useRunOverviewData} from '@/app/components/overview/useRunOverviewData';
 import PageHead, {PageContainer} from '@/app/components/shell/PageHead';
 import {endReasonTone} from '@/app/components/shell/RunStatus';
@@ -191,7 +192,20 @@ export default function SummaryPage() {
           </FieldGroup>
         </Box>
       </Paper>
-      <ProblemMap basePath={basePath} metadata={metadata} />
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: 2,
+          '@media (max-width: 1180px)': {gridTemplateColumns: '1fr'},
+        }}>
+        <TopChanges
+          basePath={basePath}
+          summary={summary}
+          hasFinalAssignment={metadata.hasFinalAssignment}
+        />
+        <ProblemMap basePath={basePath} metadata={metadata} />
+      </Box>
     </PageContainer>
   );
 }
