@@ -26,7 +26,7 @@ import {
   type TupleMix,
   type TupleSummary,
 } from '@/lib/overview';
-import {tupleColor} from '@/lib/priority-colors';
+import {priorityLabel, tupleColor} from '@/lib/priority-colors';
 import {
   COLOR,
   focusRing,
@@ -177,7 +177,7 @@ function Trend({
     <Sparkline
       values={thinSeries(totals)}
       color={color}
-      label={`Tuple index ${t.tupleIndex}: total after each of ${totals.length - 1} move sets`}
+      label={`${priorityLabel(t.tupleIndex)}: total after each of ${totals.length - 1} move sets`}
     />
   );
 }

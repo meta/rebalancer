@@ -47,7 +47,7 @@ import {
   type ProfileRow,
 } from '@/lib/local-search';
 import {thinSeries} from '@/lib/overview';
-import {tupleColor} from '@/lib/priority-colors';
+import {priorityLabel, tupleColor} from '@/lib/priority-colors';
 import {fetchLocalSearchProfiles} from '@/lib/rebalancer-explorer-api';
 import type {
   LocalSearchProfile,
@@ -67,7 +67,7 @@ import LocalSearchProfileCard, {formatNumber} from './LocalSearchProfileCard';
 import StepByStepCharts from './StepByStepCharts';
 
 const PAGE_SUB =
-  'How the search progressed: one profile per objective tuple index. Useful when a run is slow, stops early or plateaus.';
+  'How the search progressed: one profile per priority. Useful when a run is slow, stops early or plateaus.';
 
 // Objective names in a row before "+N".
 const NAMES_SHOWN = 2;
@@ -77,7 +77,7 @@ const EVENTS_HINT =
 const TIME_HINT =
   "The events' durations added up. Every profile of one solve shares the same events, so they show the same time.";
 const CHANGE_HINT =
-  "The tuple index's value before the first event and after the last, and the change. Lower is better.";
+  "The priority's total before the first event and after the last, and the change. Lower is better.";
 const SEARCH_HINT =
   'The value after each event. Flat when no event changed it.';
 
@@ -253,6 +253,8 @@ function ProfileTableRow({
   defaultExpanded: boolean;
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const label =
+    names != null ? priorityLabel(row.goalIndex) : `profile ${row.goalIndex}`;
   const color =
     names != null ? tupleColor(row.goalIndex, maxTupleIndex) : COLOR.alt;
   const more = names != null ? names.length - NAMES_SHOWN : 0;
@@ -275,7 +277,7 @@ function ProfileTableRow({
             component="button"
             type="button"
             aria-expanded={expanded}
-            aria-label={`${expanded ? 'Hide' : 'Show'} the charts of goal index ${row.goalIndex}`}
+            aria-label={`${expanded ? 'Hide' : 'Show'} the charts of ${label}`}
             sx={{
               display: 'grid',
               placeItems: 'center',
@@ -325,7 +327,7 @@ function ProfileTableRow({
                 {more > 0 && ` +${more}`}
               </Box>
             ) : (
-              <Tooltip title="No objective has this tuple index in the evaluation.">
+              <Tooltip title="No objective has this priority in the evaluation.">
                 <Box component="span" sx={{color: TEXT_DISABLED}}>
                   —
                 </Box>
@@ -348,7 +350,7 @@ function ProfileTableRow({
               values={thinSeries(row.values)}
               color={color}
               width={140}
-              label={`Goal index ${row.goalIndex}: value after each of ${row.events} events`}
+              label={`${label}: value after each of ${row.events} events`}
             />
           ) : (
             <Box
@@ -405,7 +407,7 @@ function ProfilesTable({
         <thead>
           <tr>
             <th aria-label="Open" style={{width: 36}} />
-            <HeadCell label="Goal index" width={92} />
+            <HeadCell label={withNames ? 'Priority' : 'Profile'} width={92} />
             {withNames && <HeadCell label="Objectives" />}
             <HeadCell label="Events" hint={EVENTS_HINT} num width={84} />
             <HeadCell label="Time" hint={TIME_HINT} num width={92} />

@@ -89,8 +89,8 @@ export function rowsHavePenalty(rows: EvaluationRow[]): boolean {
   return rows.some(row => row.srcPenalty != null || row.dstPenalty != null);
 }
 
-/** "0, 2, 4–6" for [0, 2, 4, 5, 6]. */
-export function formatIndexRanges(indices: number[]): string {
+/** "0, 2, 4–6" for [0, 2, 4, 5, 6]; "P0, P2, P4–P6" with prefix "P". */
+export function formatIndexRanges(indices: number[], prefix = ''): string {
   const sorted = [...indices].sort((a, b) => a - b);
   const parts: string[] = [];
   let start = 0;
@@ -100,10 +100,10 @@ export function formatIndexRanges(indices: number[]): string {
       const to = sorted[i - 1];
       parts.push(
         from === to
-          ? String(from)
+          ? `${prefix}${from}`
           : to === from + 1
-            ? `${from}, ${to}`
-            : `${from}–${to}`,
+            ? `${prefix}${from}, ${prefix}${to}`
+            : `${prefix}${from}–${prefix}${to}`,
       );
       start = i;
     }

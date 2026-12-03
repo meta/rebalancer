@@ -2,31 +2,33 @@
 
 import {Box, Tooltip} from '@mui/material';
 
-import {tupleColor} from '@/lib/priority-colors';
+import {priorityLabel, tupleColor} from '@/lib/priority-colors';
 import {COLOR, CONTROL, radius, TABULAR, TEXT, WEIGHT} from '@/lib/ui-tokens';
 
-const TUPLE_HINT =
-  'Objective tuple index. Rebalancer compares the totals index by index, starting at 0: a higher index only matters when every lower index ties. The color is the same for this index on every page.';
+function priorityHint(tupleIndex: number): string {
+  return `${priorityLabel(tupleIndex)} is objective tuple index ${tupleIndex}. Lower number = more important: Rebalancer compares priorities in order from P0 and never trades a higher priority for a lower one. The color is the same for this priority on every page.`;
+}
 
 /**
- * The rank pill of a tuple index: its number in white on the rank ramp
- * (indigo for index 0 through blue and teal to amber), so ranked things show
- * their order the same way on every page.
+ * The rank pill of a priority: "P3" in white on the rank ramp (indigo for P0
+ * through blue and teal to amber), so ranked things show their order the same
+ * way on every page.
  */
 export default function TupleBadge({
   tupleIndex,
   maxTupleIndex,
-  hint = TUPLE_HINT,
+  hint,
 }: {
   tupleIndex: number;
   maxTupleIndex: number;
+  // Null for no tooltip; defaults to what the priority means.
   hint?: string | null;
 }) {
   const badge = (
     <Box
       component="span"
       role="img"
-      aria-label={`Tuple index ${tupleIndex}`}
+      aria-label={`Priority ${tupleIndex}`}
       sx={{
         display: 'inline-grid',
         placeItems: 'center',
@@ -42,11 +44,11 @@ export default function TupleBadge({
         lineHeight: 1,
         ...TABULAR,
       }}>
-      {tupleIndex}
+      {priorityLabel(tupleIndex)}
     </Box>
   );
-  if (hint == null) {
+  if (hint === null) {
     return badge;
   }
-  return <Tooltip title={hint}>{badge}</Tooltip>;
+  return <Tooltip title={hint ?? priorityHint(tupleIndex)}>{badge}</Tooltip>;
 }

@@ -56,6 +56,7 @@ import MoveSetsTable, {
 } from '@/app/components/evaluation/MoveSetsTable';
 import {useProblemMetadata} from '@/lib/contexts/ProblemMetadataContext';
 import {changedObjectiveNames} from '@/lib/overview';
+import {priorityLabel} from '@/lib/priority-colors';
 import {useRebalancerHandle} from '@/lib/contexts/RebalancerHandleContext';
 import {fetchEvaluation} from '@/lib/rebalancer-explorer-api';
 import type {EvaluationResult, Filter} from '@/lib/rebalancer-explorer-types';
@@ -421,7 +422,7 @@ export default function ConstraintsObjectivesView() {
     })),
     ...facets.tuples.map(t => ({
       key: `tuple:${t}`,
-      label: `Tuple index: ${t}`,
+      label: `Priority: ${priorityLabel(t)}`,
       onRemove: () =>
         setListState(prev => ({
           ...prev,
@@ -513,7 +514,7 @@ export default function ConstraintsObjectivesView() {
     <PageContainer>
       <PageHead
         title={'Constraints & Objectives'}
-        sub="A is the baseline and B the assignment compared with it. Objectives are minimized in tuple index order, 0 first; constraints must stay at 0."
+        sub="A is the baseline and B the assignment compared with it. Objectives are minimized in priority order, P0 first; constraints must stay at 0."
       />
       <COUrlSync
         assignments={assignments}

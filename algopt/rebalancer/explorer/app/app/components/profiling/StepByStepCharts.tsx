@@ -249,8 +249,8 @@ function renderBody({
   const changed = s.tuples.filter(t => t.delta !== 0);
   if (changed.length === 0) {
     return (
-      <EmptyState title="No tuple index changed">
-        Every tuple total is the same at Initial and Final.
+      <EmptyState title="No priority changed">
+        Every priority's total is the same at Initial and Final.
       </EmptyState>
     );
   }
@@ -317,7 +317,7 @@ function renderBody({
       {charted.length > shown.length && (
         <Box
           sx={{px: 2, pb: 1.5, color: COLOR.textTertiary, fontSize: TEXT.xs}}>
-          {`${charted.length - shown.length} more changed tuple indexes are on the Summary's priority ladder.`}
+          {`${charted.length - shown.length} more changed priorities are on the Summary's priority ladder.`}
         </Box>
       )}
     </>
@@ -342,7 +342,7 @@ function ChartSkeletons() {
 }
 
 /**
- * The old Solver page's small multiples: for each tuple index whose total
+ * The old Solver page's small multiples: for each priority whose total
  * changed from Initial to Final, its total after every move set.
  */
 export default function StepByStepCharts(props: {

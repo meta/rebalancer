@@ -72,3 +72,11 @@ export function tupleColor(tupleIndex: number, maxTupleIndex: number): string {
   }
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 }
+
+/**
+ * A priority's short name, as on the old explorer: "P" and the objective tuple
+ * index, so P0 is compared first.
+ */
+export function priorityLabel(tupleIndex: number): string {
+  return `P${tupleIndex}`;
+}

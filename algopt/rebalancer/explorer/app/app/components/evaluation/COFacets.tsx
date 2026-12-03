@@ -33,7 +33,7 @@ const KIND_LABEL: Record<RowKind, string> = {
 
 const KIND_HELP: Record<RowKind, string> = {
   objective:
-    'Minimized by the solver in tuple index order: a higher index only matters when every lower index ties.',
+    'Minimized by the solver in priority order, P0 first: a lower priority only matters when every higher one ties.',
   constraint:
     'How far a hard constraint is broken. The solver never accepts a move that breaks one further, so it should stay at 0.',
 };
@@ -229,11 +229,11 @@ export default function COFacets({
         ))}
       </Section>
       {tuples.length > 1 && (
-        <Section title="Tuple index">
+        <Section title="Priority">
           {tuples.map(t => (
             <Option
               key={t.tupleIndex}
-              name={`Tuple index ${t.tupleIndex}`}
+              name={`Priority ${t.tupleIndex}`}
               checked={facets.tuples.includes(t.tupleIndex)}
               onToggle={() =>
                 onFacetsChange({

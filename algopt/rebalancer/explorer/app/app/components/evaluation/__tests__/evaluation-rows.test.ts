@@ -103,4 +103,8 @@ describe('formatIndexRanges', () => {
   ])('%j -> %s', (indices, text) => {
     expect(formatIndexRanges(indices)).toBe(text);
   });
+
+  it('puts the prefix before every index', () => {
+    expect(formatIndexRanges([4, 0, 1, 5, 6], 'P')).toBe('P0, P1, P4–P6');
+  });
 });

@@ -206,7 +206,7 @@ export default function OverviewTiles({
 
       <KpiCard
         label="Objectives"
-        hint="Objectives whose value changed between Initial and Final. Rebalancer minimizes every objective, so lower is better. A higher value is allowed only when an objective at a lower tuple index improved first."
+        hint="Objectives whose value changed between Initial and Final. Rebalancer minimizes every objective, so lower is better. A higher value is allowed only when an objective at a higher priority (lower P number) improved first."
         href={hasFinal ? coHref : undefined}
         tone={
           hasFinal && s != null

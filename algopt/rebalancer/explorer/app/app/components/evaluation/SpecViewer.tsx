@@ -5,13 +5,13 @@ import {useCallback, useEffect, useState} from 'react';
 import {Box, Tooltip, Typography} from '@mui/material';
 
 import CopyButton from '@/app/components/ui/CopyButton';
-
 import {
   EmptyState,
   ErrorState,
   LoadingState,
 } from '@/app/components/ui/StateViews';
 
+import {priorityLabel} from '@/lib/priority-colors';
 import {
   fetchConstraintSpec,
   fetchGoalSpec,
@@ -37,7 +37,10 @@ function getSpecFields(spec: GoalSpec | ConstraintSpec): SpecField[] {
   if (isGoalSpec(spec)) {
     return [
       {label: 'Weight', value: String(spec.weight)},
-      {label: 'Tuple Index', value: String(spec.tupleIndex)},
+      {
+        label: 'Priority',
+        value: `${priorityLabel(spec.tupleIndex)} (tuple index ${spec.tupleIndex})`,
+      },
     ];
   }
   return [

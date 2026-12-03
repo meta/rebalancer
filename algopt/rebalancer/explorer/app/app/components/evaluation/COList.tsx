@@ -232,10 +232,10 @@ function groupLabel(
   if (g.kind === 'constraint') {
     return 'Constraints';
   }
-  return single ? 'Objectives' : `Tuple index ${g.tupleIndex}`;
+  return single ? 'Objectives' : `Priority ${g.tupleIndex}`;
 }
 
-/** "Constraints, tuple index 0, 2, 4–6" for a run of folded groups. */
+/** "Constraints, P0, P2, P4–P6" for a run of folded groups. */
 function describeGroups(groups: COGroup[], single: boolean): string {
   const parts: string[] = [];
   const tuples: number[] = [];
@@ -247,10 +247,9 @@ function describeGroups(groups: COGroup[], single: boolean): string {
     }
   }
   if (tuples.length > 0) {
-    parts.push(`tuple index ${formatIndexRanges(tuples)}`);
+    parts.push(formatIndexRanges(tuples, 'P'));
   }
-  const text = parts.join(', ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return parts.join(', ');
 }
 
 export interface PaneContext {
@@ -761,7 +760,7 @@ export default function COList({
                   onGroupChange(value);
                 }
               }}>
-              <ToggleButton value="tuple">Tuple index</ToggleButton>
+              <ToggleButton value="tuple">Priority</ToggleButton>
               <ToggleButton value="none">None</ToggleButton>
             </ToggleButtonGroup>
           </Box>

@@ -31,6 +31,7 @@ import Tag from '@/app/components/ui/Tag';
 import PanelValue from '@/app/components/ui/PanelValue';
 import TupleBadge from '@/app/components/ui/TupleBadge';
 import {setPref, usePref} from '@/lib/prefs';
+import {priorityLabel} from '@/lib/priority-colors';
 import {
   ACCENT_50,
   COLOR,
@@ -303,7 +304,7 @@ function ExpressionPane({
                     maxTupleIndex={payload.maxTupleIndex}
                   />
                 ) : (
-                  <Pill>{`tuple ${payload.tupleIndex}`}</Pill>
+                  <Pill>{priorityLabel(payload.tupleIndex)}</Pill>
                 ))}
               <Pill tone={isConstraint ? 'warn' : 'info'}>
                 {payload.expressionType}

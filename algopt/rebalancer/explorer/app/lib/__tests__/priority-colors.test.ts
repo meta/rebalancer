@@ -1,6 +1,10 @@
 import {describe, expect, it} from 'vitest';
 
-import {contrastWithWhite, tupleColor} from '@/lib/priority-colors';
+import {
+  contrastWithWhite,
+  priorityLabel,
+  tupleColor,
+} from '@/lib/priority-colors';
 
 function parse(rgb: string): [number, number, number] {
   const m = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(rgb);
@@ -34,5 +38,12 @@ describe('tupleColor', () => {
   it('clamps indexes outside the run range to the ends of the ramp', () => {
     expect(tupleColor(9, 6)).toBe(tupleColor(6, 6));
     expect(tupleColor(-1, 6)).toBe(tupleColor(0, 6));
+  });
+});
+
+describe('priorityLabel', () => {
+  it('names a tuple index as the old explorer did, P0 first', () => {
+    expect(priorityLabel(0)).toBe('P0');
+    expect(priorityLabel(12)).toBe('P12');
   });
 });
