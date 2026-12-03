@@ -19,6 +19,7 @@ import {describe, expect, it} from 'vitest';
 import {
   formatCompact,
   formatCount,
+  formatDaysLeft,
   formatPercentChange,
   formatRuntime,
   formatSignedCompact,
@@ -88,6 +89,19 @@ describe('formatCount', () => {
     expect(formatCount(5225)).toBe('5,225');
     expect(formatCount(12)).toBe('12');
     expect(formatCount(1234567)).toBe('1,234,567');
+  });
+});
+
+describe('formatDaysLeft', () => {
+  const day = 24 * 60 * 60 * 1000;
+  it.each([
+    [60.5 * day, '60 days left'],
+    [1.2 * day, '1 day left'],
+    [3 * 60 * 60 * 1000, 'under a day left'],
+    [0, 'expired'],
+    [-day, 'expired'],
+  ])('%d ms ahead -> %s', (ahead, text) => {
+    expect(formatDaysLeft(1_000_000 + ahead, 1_000_000)).toBe(text);
   });
 });
 

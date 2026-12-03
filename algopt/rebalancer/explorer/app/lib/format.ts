@@ -155,6 +155,24 @@ export function formatRuntime(totalSeconds: number): string {
   return parts.join(' ');
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Time left until `targetMs`, in whole days: "60 days left", "1 day left",
+ * "under a day left", or "expired".
+ */
+export function formatDaysLeft(targetMs: number, nowMs: number): string {
+  const left = targetMs - nowMs;
+  if (left <= 0) {
+    return 'expired';
+  }
+  const days = Math.floor(left / DAY_MS);
+  if (days === 0) {
+    return 'under a day left';
+  }
+  return `${formatCount(days)} ${days === 1 ? 'day' : 'days'} left`;
+}
+
 const MINUS = '−';
 
 const COMPACT_UNITS = [

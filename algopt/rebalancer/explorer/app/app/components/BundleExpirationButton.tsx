@@ -24,6 +24,7 @@ import {
 } from '@mui/material';
 
 import Pill from '@/app/components/ui/Pill';
+import {formatDaysLeft} from '@/lib/format';
 
 import type {Handle} from '@/lib/rebalancer-explorer-types';
 import {
@@ -32,11 +33,44 @@ import {
   fetchBundleExpiration,
   isValidExpirationDays,
 } from '@/lib/rebalancer-explorer-api';
+import {COLOR} from '@/lib/ui-tokens';
 
 type ExpirationOption = 'days' | 'never';
 
+// Days left below which the time left shows in the caution color.
+const SOON_DAYS = 7;
+
+/** "Feb 1, 2027 · 60 days left", with the exact time on hover. */
+function ExpirationDate({
+  expiresAt,
+  readAt,
+}: {
+  expiresAt: number;
+  readAt: number | null;
+}) {
+  const date = new Date(expiresAt * 1000);
+  const soon =
+    readAt != null && expiresAt * 1000 - readAt < SOON_DAYS * 24 * 3600 * 1000;
+  return (
+    <Tooltip title={date.toLocaleString()}>
+      <span>
+        {date.toLocaleDateString(undefined, {dateStyle: 'medium'})}
+        {readAt != null && (
+          <Box
+            component="span"
+            sx={{color: soon ? COLOR.cautionText : COLOR.textTertiary}}>
+            {` · ${formatDaysLeft(expiresAt * 1000, readAt)}`}
+          </Box>
+        )}
+      </span>
+    </Tooltip>
+  );
+}
+
 export default function BundleExpirationButton({handle}: {handle: Handle}) {
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  // When the expiration was read, for the time left.
+  const [readAt, setReadAt] = useState<number | null>(null);
   const [loadingExpiration, setLoadingExpiration] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [open, setOpen] = useState(false);
@@ -58,6 +92,7 @@ export default function BundleExpirationButton({handle}: {handle: Handle}) {
       .then(response => {
         if (!cancelled) {
           setExpiresAt(response.expiresAt);
+          setReadAt(Date.now());
           setLoadingExpiration(false);
         }
       })
@@ -112,6 +147,7 @@ export default function BundleExpirationButton({handle}: {handle: Handle}) {
         extensionDays,
       );
       setExpiresAt(nextExpiresAt);
+      setReadAt(Date.now());
       setLoadError(false);
       setOpen(false);
       setConfirmation(
@@ -148,19 +184,18 @@ export default function BundleExpirationButton({handle}: {handle: Handle}) {
               <Pill tone="bad">Unavailable</Pill>
             </span>
           </Tooltip>
+        ) : expiresAt === 0 || expiresAt == null ? (
+          <span>Never</span>
         ) : (
-          <span>
-            {expiresAt === 0
-              ? 'Never expires'
-              : new Date((expiresAt ?? 0) * 1000).toLocaleString()}
-          </span>
+          <ExpirationDate expiresAt={expiresAt} readAt={readAt} />
         )}
         <Button
           size="small"
           variant="outlined"
           onClick={openDialog}
+          aria-label="Extend expiration"
           sx={{whiteSpace: 'nowrap'}}>
-          Extend expiration
+          Extend
         </Button>
       </Box>
       <Dialog
