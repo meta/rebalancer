@@ -53,6 +53,9 @@ class ScopeTable : public SqlTable {
 
   SqlValue getValue(std::size_t row, std::size_t column) const override;
 
+  // None: moves change no scope item's values.
+  std::vector<std::size_t> getChangedRows(const MoveSet& moves) const override;
+
  private:
   std::string name_;
   std::vector<SqlColumn> columns_;

@@ -58,6 +58,9 @@ class AssignmentTable : public SqlTable {
 
   SqlValue getValue(std::size_t row, std::size_t column) const override;
 
+  // The rows of the moved objects.
+  std::vector<std::size_t> getChangedRows(const MoveSet& moves) const override;
+
  private:
   const entities::Universe& universe_;
   std::vector<SqlColumn> columns_;

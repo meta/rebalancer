@@ -17,6 +17,8 @@
 #include "algopt/rebalancer/entities/Partition.h"
 #include "algopt/rebalancer/entities/Scope.h"
 #include "algopt/rebalancer/entities/Universe.h"
+#include "algopt/rebalancer/solver/moves/Move.h"
+#include "algopt/rebalancer/solver/moves/MoveSet.h"
 
 #include <fmt/format.h>
 
@@ -104,6 +106,16 @@ SqlValue AssignmentTable::getValue(std::size_t row, std::size_t column) const {
   }
   return getters_.at(column)(
       entities::ObjectId(static_cast<entities::EntityIdType>(row)));
+}
+
+std::vector<std::size_t> AssignmentTable::getChangedRows(
+    const MoveSet& moves) const {
+  std::vector<std::size_t> rows;
+  rows.reserve(moves.size());
+  for (const auto& move : moves) {
+    rows.push_back(move.getObject().asIndex());
+  }
+  return rows;
 }
 
 } // namespace facebook::rebalancer

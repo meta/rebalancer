@@ -16,6 +16,8 @@
 #include "algopt/rebalancer/entities/Map.h"
 #include "algopt/rebalancer/entities/tests/UniverseBuilderTestUtils.h"
 #include "algopt/rebalancer/entities/Universe.h"
+#include "algopt/rebalancer/solver/moves/Move.h"
+#include "algopt/rebalancer/solver/moves/MoveSet.h"
 #include "algopt/rebalancer/solver/sql/ContainersTable.h"
 #include "algopt/rebalancer/solver/sql/ScopeTable.h"
 #include "algopt/rebalancer/solver/sql/SqlDatabase.h"
@@ -182,6 +184,19 @@ TEST(ScopeTableTest, RejectsCellsOutsideTheTable) {
   const ScopeTable table(universe.get(), universe->getScopeId("rack"));
   EXPECT_THROW(table.getValue(/*row=*/2, /*column=*/0), std::out_of_range);
   EXPECT_THROW(table.getValue(/*row=*/0, /*column=*/3), std::out_of_range);
+}
+
+TEST(ScopeTableTest, ChangesNoRows) {
+  const auto universe = buildRacks();
+  MoveSet moves;
+  moves.insert(Move(
+      universe->getObjectId("t1"),
+      universe->getContainerId("h1"),
+      universe->getContainerId("h2")));
+  EXPECT_THAT(
+      ScopeTable(universe.get(), universe->getScopeId("rack"))
+          .getChangedRows(moves),
+      testing::IsEmpty());
 }
 
 } // namespace

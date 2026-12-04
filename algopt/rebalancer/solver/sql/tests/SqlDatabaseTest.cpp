@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include "algopt/rebalancer/solver/moves/MoveSet.h"
 #include "algopt/rebalancer/solver/sql/SqlDatabase.h"
 
 #include <folly/Overload.h>
@@ -64,6 +65,11 @@ class FixedTable : public SqlTable {
 
   SqlValue getValue(std::size_t row, std::size_t column) const override {
     return rows_.at(row).at(column);
+  }
+
+  std::vector<std::size_t> getChangedRows(
+      const MoveSet& /*moves*/) const override {
+    return {};
   }
 
  private:

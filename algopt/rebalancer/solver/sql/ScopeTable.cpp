@@ -68,4 +68,9 @@ SqlValue ScopeTable::getValue(std::size_t row, std::size_t column) const {
   return getters_.at(column)(items_.at(row));
 }
 
+std::vector<std::size_t> ScopeTable::getChangedRows(
+    const MoveSet& /*moves*/) const {
+  return {};
+}
+
 } // namespace facebook::rebalancer

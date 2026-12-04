@@ -94,4 +94,9 @@ SqlValue ContainersTable::getValue(std::size_t row, std::size_t column) const {
       entities::ContainerId(static_cast<entities::EntityIdType>(row)));
 }
 
+std::vector<std::size_t> ContainersTable::getChangedRows(
+    const MoveSet& /*moves*/) const {
+  return {};
+}
+
 } // namespace facebook::rebalancer

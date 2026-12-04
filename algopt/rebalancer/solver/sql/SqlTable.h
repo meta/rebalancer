@@ -14,6 +14,8 @@
 
 #pragma once
 
+#include "algopt/rebalancer/solver/moves/MoveSet.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -52,6 +54,10 @@ class SqlTable {
   // The value of `column`, an index into getColumns(), in `row`. Text must stay
   // valid while the query that reads it runs.
   virtual SqlValue getValue(std::size_t row, std::size_t column) const = 0;
+
+  // The rows whose values change once `moves` is applied.
+  virtual std::vector<std::size_t> getChangedRows(
+      const MoveSet& moves) const = 0;
 };
 
 } // namespace facebook::rebalancer

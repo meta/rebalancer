@@ -17,6 +17,8 @@
 #include "algopt/rebalancer/entities/Map.h"
 #include "algopt/rebalancer/entities/tests/UniverseBuilderTestUtils.h"
 #include "algopt/rebalancer/entities/Universe.h"
+#include "algopt/rebalancer/solver/moves/Move.h"
+#include "algopt/rebalancer/solver/moves/MoveSet.h"
 #include "algopt/rebalancer/solver/sql/AssignmentTable.h"
 #include "algopt/rebalancer/solver/sql/SqlDatabase.h"
 #include "algopt/rebalancer/solver/utils/Assignment.h"
@@ -239,6 +241,15 @@ TEST_F(AssignmentTableRowsTest, ReadsTheAssignmentAfterItChanges) {
           {"t1", "h4", "j1", "NULL", "NULL"},
           {"t3", "h3", "j1", "NULL", "z1"},
       }));
+}
+
+TEST_F(AssignmentTableRowsTest, ChangesTheRowsOfMovedObjects) {
+  MoveSet swap;
+  swap.insert(Move(object("t1"), container("h1"), container("h2")));
+  swap.insert(Move(object("t3"), container("h2"), container("h1")));
+  EXPECT_THAT(
+      table_->getChangedRows(swap),
+      testing::ElementsAre(object("t1").asIndex(), object("t3").asIndex()));
 }
 
 TEST_F(AssignmentTableRowsTest, RejectsCellsOutsideTheTable) {

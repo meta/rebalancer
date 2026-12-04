@@ -97,4 +97,9 @@ SqlValue ObjectsTable::getValue(std::size_t row, std::size_t column) const {
       entities::ObjectId(static_cast<entities::EntityIdType>(row)));
 }
 
+std::vector<std::size_t> ObjectsTable::getChangedRows(
+    const MoveSet& /*moves*/) const {
+  return {};
+}
+
 } // namespace facebook::rebalancer

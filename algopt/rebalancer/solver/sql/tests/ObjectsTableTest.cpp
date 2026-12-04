@@ -21,6 +21,8 @@
 #include "algopt/rebalancer/entities/RoutingRing.h"
 #include "algopt/rebalancer/entities/tests/UniverseBuilderTestUtils.h"
 #include "algopt/rebalancer/entities/Universe.h"
+#include "algopt/rebalancer/solver/moves/Move.h"
+#include "algopt/rebalancer/solver/moves/MoveSet.h"
 #include "algopt/rebalancer/solver/sql/ObjectsTable.h"
 #include "algopt/rebalancer/solver/sql/SqlDatabase.h"
 
@@ -218,6 +220,17 @@ TEST(ObjectsTableTest, RejectsCellsOutsideTheTable) {
   const ObjectsTable table(universe.get());
   EXPECT_THROW(table.getValue(/*row=*/4, /*column=*/0), std::out_of_range);
   EXPECT_THROW(table.getValue(/*row=*/0, /*column=*/5), std::out_of_range);
+}
+
+TEST(ObjectsTableTest, ChangesNoRows) {
+  const auto universe = buildTasks();
+  MoveSet moves;
+  moves.insert(Move(
+      universe->getObjectId("t1"),
+      universe->getContainerId("h1"),
+      universe->getContainerId("h2")));
+  EXPECT_THAT(
+      ObjectsTable(universe.get()).getChangedRows(moves), testing::IsEmpty());
 }
 
 } // namespace
