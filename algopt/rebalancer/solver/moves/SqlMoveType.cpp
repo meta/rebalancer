@@ -22,7 +22,6 @@
 #include "algopt/rebalancer/solver/moves/MoveSet.h"
 #include "algopt/rebalancer/solver/moves/MovesEvaluator.h"
 #include "algopt/rebalancer/solver/sql/MoveSetBatchReader.h"
-#include "algopt/rebalancer/solver/sql/SqlDatabaseFactory.h"
 #include "algopt/rebalancer/solver/utils/Problem.h"
 
 #include <fmt/format.h>
@@ -74,7 +73,7 @@ SqlQuery prepareQuery(
 SqlMoveType::SqlMoveType(
     const interface::LocalSearchSolverSpec& solverConfigs,
     const interface::SqlMoveTypeSpec& spec,
-    const Problem& problem)
+    Problem& problem)
     : MoveType(solverConfigs),
       hotContainerParameter_(getHotContainerParameter(
           problem.getUniverse().getContainerTypeName())),
@@ -82,8 +81,10 @@ SqlMoveType::SqlMoveType(
           [&assignment = problem.assignment](entities::ObjectId object) {
             return assignment.getContainer(object);
           }),
-      database_(makeSqlDatabase(&problem.getUniverse(), getContainer_)),
-      query_(prepareQuery(*database_, *spec.query(), hotContainerParameter_)) {
+      query_(prepareQuery(
+          problem.getSqlDatabase(),
+          *spec.query(),
+          hotContainerParameter_)) {
   // Checks the query's columns now, rather than in the first call.
   [[maybe_unused]] const MoveSetBatchReader checkColumns(
       query_, problem.getUniverse(), getContainer_);

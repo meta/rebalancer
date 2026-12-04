@@ -21,7 +21,6 @@
 #include "algopt/rebalancer/solver/sql/SqlDatabase.h"
 
 #include <functional>
-#include <memory>
 #include <string>
 #include <string_view>
 
@@ -42,13 +41,14 @@ constexpr inline std::string_view kSqlMoveTypeName = "SQL";
  */
 class SqlMoveType : public MoveType {
  public:
-  // Throws std::invalid_argument if the spec's query is invalid, uses a
-  // parameter other than `:hot_<container type>`, or doesn't return 2 to 4
-  // columns. `problem` must outlive the move type.
+  // Prepares the spec's query on `problem.getSqlDatabase()`. Throws
+  // std::invalid_argument if the query is invalid, uses a parameter other than
+  // `:hot_<container type>`, or doesn't return 2 to 4 columns. `problem` must
+  // outlive the move type.
   SqlMoveType(
       const interface::LocalSearchSolverSpec& solverConfigs,
       const interface::SqlMoveTypeSpec& spec,
-      const Problem& problem);
+      Problem& problem);
 
   std::string name() const override;
 
@@ -62,8 +62,6 @@ class SqlMoveType : public MoveType {
  private:
   std::string hotContainerParameter_;
   std::function<entities::ContainerId(entities::ObjectId)> getContainer_;
-  std::unique_ptr<SqlDatabase> database_;
-  // After database_, which it must not outlive.
   SqlQuery query_;
 };
 

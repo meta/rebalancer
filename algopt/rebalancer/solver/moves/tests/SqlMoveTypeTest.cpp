@@ -22,6 +22,7 @@
 #include "algopt/rebalancer/solver/moves/SingleMoveType.h"
 #include "algopt/rebalancer/solver/moves/SqlMoveType.h"
 #include "algopt/rebalancer/solver/moves/tests/MoveTestBase.h"
+#include "algopt/rebalancer/solver/solvers/LocalSearchSolver.h"
 
 #include <folly/coro/GtestHelpers.h>
 #include <gmock/gmock.h>
@@ -166,6 +167,25 @@ CO_TEST_F(SqlMoveTypeTest, ReadsTheHotContainer) {
       /*hotContainer=*/2);
   REBALANCER_EXPECT_EQ_MOVESETS(
       {Move(object(3), container(2), container(3))}, result.getMoveSet());
+}
+
+CO_TEST_F(SqlMoveTypeTest, SolvesWithLocalSearch) {
+  co_await createProblem();
+  // Two SQL move types, which share the problem's database.
+  interface::LocalSearchSolverSpec spec;
+  for (const auto query :
+       {kSingleMovesQuery,
+        std::string_view(
+            "SELECT task, 'host3' FROM assignment "
+            "WHERE host = :hot_host AND host != 'host3'")}) {
+    interface::SqlMoveTypeSpec sqlSpec;
+    sqlSpec.query() = query;
+    spec.moveTypeList()->emplace_back().set_sqlMoveTypeSpec(std::move(sqlSpec));
+  }
+  EXPECT_TRUE(LocalSearchSolver(spec).solve(getProblem()));
+  for (const auto task : {1, 2, 3, 4}) {
+    EXPECT_EQ(getProblem().assignment.getContainer(object(task)), container(3));
+  }
 }
 
 CO_TEST_F(SqlMoveTypeTest, ReadsTheStateAfterAnApply) {

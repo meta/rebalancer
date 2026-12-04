@@ -103,7 +103,7 @@ std::unique_ptr<MoveType> MoveTypeFactory::createMoveType(
 std::unique_ptr<MoveType> MoveTypeFactory::createMoveType(
     const interface::MoveTypeSpec& spec,
     const interface::LocalSearchSolverSpec& configs,
-    const Problem& problem) {
+    Problem& problem) {
   switch (spec.getType()) {
     case interface::MoveTypeSpec::Type::singleMoveTypeSpec:
       return std::make_unique<SingleMoveType>(
@@ -196,7 +196,7 @@ std::unique_ptr<MoveType> MoveTypeFactory::createMoveType(
 
 std::vector<std::shared_ptr<MoveType>> MoveTypeFactory::createMoveTypes(
     const interface::LocalSearchSolverSpec& spec,
-    const Problem& problem) {
+    Problem& problem) {
   if (!spec.parallelExecutionConfig() &&
       problem.configs.useAutoParallelExecution) {
     auto autoSpec = spec;

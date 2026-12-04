@@ -35,6 +35,7 @@
 #include "algopt/rebalancer/solver/moves/MoveStatsAggregator.h"
 #include "algopt/rebalancer/solver/moves/ObjectsToExploreGenerator.h"
 #include "algopt/rebalancer/solver/solvers/LPStore.h"
+#include "algopt/rebalancer/solver/sql/SqlDatabaseFactory.h"
 #include "algopt/rebalancer/solver/summary/GlobalLabeledObjectives.h"
 #include "algopt/rebalancer/solver/summary/LabeledConstraints.h"
 #include "algopt/rebalancer/solver/summary/LabeledExpressions.h"
@@ -670,6 +671,16 @@ ObjectsToExploreGenerator& Problem::getObjectsGenerator() {
     objectsGenerator_ = std::make_shared<ObjectsToExploreGenerator>(*universe_);
   }
   return *objectsGenerator_;
+}
+
+SqlDatabase& Problem::getSqlDatabase() {
+  if (sqlDatabase_ == nullptr) {
+    sqlDatabase_ =
+        makeSqlDatabase(universe_.get(), [this](entities::ObjectId object) {
+          return assignment.getContainer(object);
+        });
+  }
+  return *sqlDatabase_;
 }
 
 void Problem::log_node_summary(size_t fixedNodeCount, size_t nodeCount) {

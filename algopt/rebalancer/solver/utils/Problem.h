@@ -26,6 +26,7 @@
 #include "algopt/rebalancer/solver/moves/InvalidMoveFilter.h"
 #include "algopt/rebalancer/solver/moves/MoveStatsAggregator.h"
 #include "algopt/rebalancer/solver/solvers/LPStore.h"
+#include "algopt/rebalancer/solver/sql/SqlDatabase.h"
 #include "algopt/rebalancer/solver/summary/GlobalLabeledObjectives.h"
 #include "algopt/rebalancer/solver/summary/LabeledConstraints.h"
 #include "algopt/rebalancer/solver/utils/Assignment.h"
@@ -258,6 +259,10 @@ class Problem {
 
   ObjectsToExploreGenerator& getObjectsGenerator();
 
+  // The database of the problem's tables (see makeSqlDatabase), which SQL
+  // move types query. Created on the first call.
+  SqlDatabase& getSqlDatabase();
+
   std::shared_ptr<algopt::treeprof::ExecutorWrapper> getExecutorForLpBuilding()
       const;
 
@@ -329,6 +334,8 @@ class Problem {
   std::shared_ptr<algopt::treeprof::ExecutorWrapper> wrappedExecutor_;
   EntityAttributesStore entityAttributesStore_;
   EquivalenceSetsStore equivalenceSetsStore_;
+  // Last, so that it is destroyed before the assignment its tables read.
+  std::unique_ptr<SqlDatabase> sqlDatabase_;
 };
 
 } // namespace facebook::rebalancer
