@@ -30,6 +30,7 @@
 #include <folly/init/Init.h>
 
 #include <cstddef>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -69,6 +70,35 @@ std::shared_ptr<const entities::Universe> buildUniverse() {
         fmt::format("h{}", j));
   }
   folly::coro::blockingWait(builder.addScope("rack", racks));
+  return builder.buildUniverse();
+}
+
+constexpr int kSledHosts = 1'000;
+constexpr int kSleds = kTasks / 2;
+
+// Moves each task of the hot host next to its sled mate, which is on another
+// host.
+constexpr std::string_view kSledMateQuery =
+    "SELECT a.task, b.host "
+    "FROM assignment a JOIN assignment b ON b.sled = a.sled AND b.task != a.task "
+    "WHERE a.host = :hot_host AND b.host != a.host";
+
+// Task t<i> is on host h<i / (kTasks / kSledHosts)>, and sled s<k> holds t<k>
+// and t<k + kSleds>, which are on different hosts.
+std::shared_ptr<const entities::Universe> buildSledUniverse() {
+  entities::tests::UniverseBuilderTestUtils builder("task", "host");
+  Members hosts;
+  for (const auto i : folly::irange(kTasks)) {
+    hosts[fmt::format("h{}", i / (kTasks / kSledHosts))].push_back(
+        fmt::format("t{}", i));
+  }
+  builder.setInitialAssignment(hosts);
+  Members sleds;
+  for (const auto k : folly::irange(kSleds)) {
+    sleds[fmt::format("s{}", k)] = {
+        fmt::format("t{}", k), fmt::format("t{}", k + kSleds)};
+  }
+  folly::coro::blockingWait(builder.addPartition("sled", sleds));
   return builder.buildUniverse();
 }
 
@@ -115,6 +145,34 @@ int main(int argc, char** argv) {
     for ([[maybe_unused]] const auto i : folly::irange(iterations)) {
       query.setParameter(":hot_host", "h0");
       MoveSetBatchReader reader(query, *universe, getContainer);
+      folly::doNotOptimizeAway(readBatches(reader));
+    }
+    return iterations;
+  });
+
+  const auto sledUniverse = buildSledUniverse();
+  const Assignment sledAssignment(
+      sledUniverse->getContainers().getInitialAssignment());
+  const auto getSledContainer = [&sledAssignment](entities::ObjectId object) {
+    return sledAssignment.getContainer(object);
+  };
+  const auto sledDatabase =
+      makeSqlDatabase(sledUniverse.get(), getSledContainer);
+  auto sledQuery = sledDatabase->prepare(kSledMateQuery);
+
+  // One batch, with one move per task of the hot host.
+  sledQuery.setParameter(":hot_host", "h0");
+  MoveSetBatchReader checkSledReader(
+      sledQuery, *sledUniverse, getSledContainer);
+  if (readBatches(checkSledReader) !=
+      std::vector<std::size_t>{kTasks / kSledHosts}) {
+    throw std::logic_error("The sled query didn't return the expected batch");
+  }
+
+  folly::addBenchmark(__FILE__, "SledMateMoves", [&](unsigned iterations) {
+    for ([[maybe_unused]] const auto i : folly::irange(iterations)) {
+      sledQuery.setParameter(":hot_host", "h0");
+      MoveSetBatchReader reader(sledQuery, *sledUniverse, getSledContainer);
       folly::doNotOptimizeAway(readBatches(reader));
     }
     return iterations;
