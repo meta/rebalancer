@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include "algopt/rebalancer/solver/moves/MoveSet.h"
 #include "algopt/rebalancer/solver/sql/SqlTable.h"
 
 #include <folly/Function.h>
@@ -103,6 +104,10 @@ class SqlDatabase {
   // `a.x = b.x`. Runs look rows up by text, and read every row to compare with
   // numbers.
   void buildIndexes();
+
+  // Call after applying `moves`, before the next query run, so that lookups
+  // find the rows that `moves` changed by their new values.
+  void update(const MoveSet& moves);
 
  private:
   struct Impl;

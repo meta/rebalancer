@@ -530,7 +530,14 @@ class ItemsTable : public SqlTable {
 
   std::vector<std::size_t> getChangedRows(
       const MoveSet& /*moves*/) const override {
-    return {};
+    return changedRows_;
+  }
+
+  // Moves `row` to `group`, and reports it as the row that every move set
+  // changes.
+  void setGroup(std::size_t row, std::string group) {
+    groups_.at(row) = std::move(group);
+    changedRows_ = {row};
   }
 
   // The cells read since the last call.
@@ -542,6 +549,7 @@ class ItemsTable : public SqlTable {
   std::vector<SqlColumn> columns_{{"item"}, {"grp"}, {"number"}};
   std::vector<std::string> items_;
   std::vector<std::optional<std::string>> groups_;
+  std::vector<std::size_t> changedRows_;
   mutable std::size_t reads_ = 0;
 };
 
@@ -646,6 +654,21 @@ TEST_F(SqlLookupTest, FindsNumbersOnlyWithNumbers) {
   database_.buildIndexes();
   EXPECT_EQ(readRows(number), items({42}));
   EXPECT_THAT(readRows(text), testing::IsEmpty());
+}
+
+TEST_F(SqlLookupTest, UpdatesTheIndexesOfChangedRows) {
+  auto query = database_.prepare(
+      "SELECT item FROM items WHERE grp = :grp AND number < 30");
+  database_.buildIndexes();
+  items_->setGroup(3, "g4");
+  database_.update(MoveSet());
+  query.setParameter(":grp", "g3");
+  EXPECT_THAT(
+      readRows(query), testing::UnorderedElementsAreArray(items({13, 23})));
+  query.setParameter(":grp", "g4");
+  EXPECT_THAT(
+      readRows(query),
+      testing::UnorderedElementsAreArray(items({3, 4, 14, 24})));
 }
 
 } // namespace

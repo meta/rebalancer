@@ -560,6 +560,20 @@ void SqlDatabase::buildIndexes() {
   }
 }
 
+void SqlDatabase::update(const MoveSet& moves) {
+  for (auto& module : impl_->modules) {
+    if (module->indexes.empty()) {
+      continue;
+    }
+    const auto rows = module->table->getChangedRows(moves);
+    for (auto& candidate : module->indexes) {
+      if (candidate.index != nullptr) {
+        candidate.index->update(rows);
+      }
+    }
+  }
+}
+
 SqlQuery::SqlQuery(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
 
 SqlQuery::SqlQuery(SqlQuery&& other) noexcept = default;
