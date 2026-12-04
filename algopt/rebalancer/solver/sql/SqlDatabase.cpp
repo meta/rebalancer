@@ -14,6 +14,8 @@
 
 #include "algopt/rebalancer/solver/sql/SqlDatabase.h"
 
+#include "algopt/rebalancer/solver/sql/SqlHashIndex.h"
+
 #include <sqlite3.h>
 
 #include <fmt/format.h>
@@ -23,9 +25,14 @@
 
 #include <algorithm>
 #include <exception>
+#include <iterator>
+#include <map>
+#include <optional>
 #include <span>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 namespace facebook::rebalancer {
 
@@ -49,25 +56,66 @@ struct CallbackState {
   bool declaringTable = false;
 };
 
+// An index that the queries prepared so far requested.
+struct IndexRequest {
+  std::vector<std::size_t> columns;
+  // Null until SqlDatabase::buildIndexes().
+  std::unique_ptr<SqlHashIndex> index;
+};
+
 // What the virtual table module of one SqlTable needs.
 struct Module {
   CallbackState* state = nullptr;
   const SqlTable* table = nullptr;
   std::string createTableSql;
+  // A lookup's `idxNum` is 1 plus the position of its index here.
+  std::vector<IndexRequest> indexes;
 };
 
 struct VirtualTable : sqlite3_vtab {
-  const SqlTable* table = nullptr;
+  Module* module = nullptr;
 };
 
 struct Cursor : sqlite3_vtab_cursor {
-  std::size_t row = 0;
+  // The rows that a lookup found, or none to read every row.
+  std::optional<std::vector<std::size_t>> rows;
+  std::size_t position = 0;
   // Read when the scan starts: xEof can't report errors.
   std::size_t rowCount = 0;
+
+  std::size_t getRow() const {
+    return rows.has_value() ? (*rows)[position] : position;
+  }
 };
 
+// The rows that SQLite expects a lookup to find, whatever the data: SQLite
+// assumes 10 for the indexes of its own tables.
+constexpr std::size_t kLookupRows = 10;
+
+Module& getModule(sqlite3_vtab* vtab) {
+  return *static_cast<VirtualTable*>(vtab)->module;
+}
+
 const SqlTable& getTable(sqlite3_vtab_cursor* cursor) {
-  return *static_cast<VirtualTable*>(cursor->pVtab)->table;
+  return *getModule(cursor->pVtab).table;
+}
+
+// `values`, unless one of them isn't text.
+std::optional<std::vector<SqlValue>> getTexts(
+    std::span<sqlite3_value* const> values) {
+  std::vector<SqlValue> texts;
+  texts.reserve(values.size());
+  for (auto* value : values) {
+    if (sqlite3_value_type(value) != SQLITE_TEXT) {
+      return std::nullopt;
+    }
+    // sqlite3_value_bytes must follow sqlite3_value_text.
+    const auto* text = sqlite3_value_text(value);
+    texts.emplace_back(
+        std::string_view(
+            reinterpret_cast<const char*>(text), sqlite3_value_bytes(value)));
+  }
+  return texts;
 }
 
 // SQLite reads text from a null pointer as NULL, so never pass one for text.
@@ -120,7 +168,7 @@ int connect(
     return result;
   }
   auto table = std::make_unique<VirtualTable>();
-  table->table = module.table;
+  table->module = &module;
   *vtab = table.release();
   return SQLITE_OK;
 }
@@ -130,12 +178,45 @@ int disconnect(sqlite3_vtab* vtab) {
   return SQLITE_OK;
 }
 
+// Looks rows up by the usable equalities on columns, one per column, if there
+// are any, and requests an index on those columns. SQLite checks every row
+// again (`omit` stays 0), so lookups may find more rows than match.
 int bestIndex(sqlite3_vtab* vtab, sqlite3_index_info* info) {
   try {
-    const auto rowCount =
-        static_cast<VirtualTable*>(vtab)->table->getRowCount();
-    info->estimatedCost = static_cast<double>(rowCount);
-    info->estimatedRows = static_cast<sqlite3_int64>(rowCount);
+    auto& module = getModule(vtab);
+    const auto rowCount = module.table->getRowCount();
+    // By column: the constraint whose value lookups find.
+    std::map<std::size_t, int> equalities;
+    for (int i = 0; i < info->nConstraint; ++i) {
+      const auto& constraint = info->aConstraint[i];
+      const char* collation = sqlite3_vtab_collation(info, i);
+      if (constraint.usable && constraint.iColumn >= 0 &&
+          constraint.op == SQLITE_INDEX_CONSTRAINT_EQ &&
+          (collation == nullptr || sqlite3_stricmp(collation, "BINARY") == 0)) {
+        equalities.emplace(static_cast<std::size_t>(constraint.iColumn), i);
+      }
+    }
+    if (equalities.empty()) {
+      info->estimatedCost = static_cast<double>(rowCount);
+      info->estimatedRows = static_cast<sqlite3_int64>(rowCount);
+      return SQLITE_OK;
+    }
+    std::vector<std::size_t> columns;
+    for (const auto& [column, constraint] : equalities) {
+      columns.push_back(column);
+      info->aConstraintUsage[constraint].argvIndex =
+          static_cast<int>(columns.size());
+    }
+    auto request =
+        std::ranges::find(module.indexes, columns, &IndexRequest::columns);
+    if (request == module.indexes.end()) {
+      module.indexes.push_back({.columns = std::move(columns)});
+      request = std::prev(module.indexes.end());
+    }
+    info->idxNum = static_cast<int>(request - module.indexes.begin()) + 1;
+    const auto rows = std::min(rowCount, kLookupRows);
+    info->estimatedCost = static_cast<double>(rows);
+    info->estimatedRows = static_cast<sqlite3_int64>(rows);
     return SQLITE_OK;
   } catch (const std::exception& e) {
     return reportError(vtab, e);
@@ -152,16 +233,40 @@ int closeCursor(sqlite3_vtab_cursor* cursor) {
   return SQLITE_OK;
 }
 
+// Looks the rows up when bestIndex() picked a lookup, its index is built and
+// every value is text. A number would miss rows: when the other side of `=` has
+// numeric affinity, as in `x = CAST(:p AS INTEGER)`, SQLite converts text such
+// as '42' to a number, which the index hashes apart. Finds no rows when a value
+// is NULL, which `=` never matches. Otherwise, reads every row.
 int filter(
     sqlite3_vtab_cursor* cursor,
-    int /*idxNum*/,
+    int idxNum,
     const char* /*idxStr*/,
-    int /*argc*/,
-    sqlite3_value** /*argv*/) {
+    int argc,
+    sqlite3_value** argv) {
   try {
     auto& scan = *static_cast<Cursor*>(cursor);
-    scan.row = 0;
-    scan.rowCount = getTable(cursor).getRowCount();
+    const auto& module = getModule(cursor->pVtab);
+    scan.position = 0;
+    scan.rows.reset();
+    if (idxNum > 0) {
+      const auto& index =
+          module.indexes.at(static_cast<std::size_t>(idxNum - 1)).index;
+      const std::span values(argv, static_cast<std::size_t>(argc));
+      if (std::ranges::any_of(values, [](sqlite3_value* value) {
+            return sqlite3_value_type(value) == SQLITE_NULL;
+          })) {
+        scan.rows.emplace();
+        return SQLITE_OK;
+      }
+      const auto texts = getTexts(values);
+      if (index != nullptr && texts.has_value()) {
+        const auto rows = index->find(*texts);
+        scan.rows.emplace(rows.begin(), rows.end());
+        return SQLITE_OK;
+      }
+    }
+    scan.rowCount = module.table->getRowCount();
     return SQLITE_OK;
   } catch (const std::exception& e) {
     return reportError(cursor->pVtab, e);
@@ -169,13 +274,14 @@ int filter(
 }
 
 int next(sqlite3_vtab_cursor* cursor) {
-  ++static_cast<Cursor*>(cursor)->row;
+  ++static_cast<Cursor*>(cursor)->position;
   return SQLITE_OK;
 }
 
 int eof(sqlite3_vtab_cursor* cursor) {
   const auto& scan = *static_cast<const Cursor*>(cursor);
-  return scan.row >= scan.rowCount ? 1 : 0;
+  const auto end = scan.rows.has_value() ? scan.rows->size() : scan.rowCount;
+  return scan.position >= end ? 1 : 0;
 }
 
 int column(sqlite3_vtab_cursor* cursor, sqlite3_context* context, int column) {
@@ -193,7 +299,7 @@ int column(sqlite3_vtab_cursor* cursor, sqlite3_context* context, int column) {
                   SQLITE_TRANSIENT);
             }),
         getTable(cursor).getValue(
-            static_cast<Cursor*>(cursor)->row,
+            static_cast<Cursor*>(cursor)->getRow(),
             static_cast<std::size_t>(column)));
     return SQLITE_OK;
   } catch (const std::exception& e) {
@@ -203,7 +309,7 @@ int column(sqlite3_vtab_cursor* cursor, sqlite3_context* context, int column) {
 }
 
 int rowid(sqlite3_vtab_cursor* cursor, sqlite3_int64* rowid) {
-  *rowid = static_cast<sqlite3_int64>(static_cast<Cursor*>(cursor)->row);
+  *rowid = static_cast<sqlite3_int64>(static_cast<Cursor*>(cursor)->getRow());
   return SQLITE_OK;
 }
 
@@ -441,6 +547,17 @@ SqlQuery SqlDatabase::prepare(std::string_view sql) {
     query->parameters.emplace_back(parameter);
   }
   return SqlQuery(std::move(query));
+}
+
+void SqlDatabase::buildIndexes() {
+  for (auto& module : impl_->modules) {
+    for (auto& request : module->indexes) {
+      if (request.index == nullptr) {
+        request.index =
+            std::make_unique<SqlHashIndex>(*module->table, request.columns);
+      }
+    }
+  }
 }
 
 SqlQuery::SqlQuery(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}

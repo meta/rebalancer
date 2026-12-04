@@ -15,6 +15,8 @@
 #include "algopt/rebalancer/solver/moves/MoveSet.h"
 #include "algopt/rebalancer/solver/sql/SqlDatabase.h"
 
+#include <fmt/format.h>
+#include <folly/container/irange.h>
 #include <folly/Overload.h>
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -482,6 +484,168 @@ TEST(SqlDatabasesTest, KeepTheirTablesApart) {
 
   SqlDatabase empty;
   expectInvalid(empty, "SELECT task FROM tasks", "no such table: tasks");
+}
+
+// Items i0 to i<size - 1>, with their number, in group g<number % 10>, except
+// for the multiples of 10, which are in no group. Counts the cells that queries
+// read.
+class ItemsTable : public SqlTable {
+ public:
+  explicit ItemsTable(std::size_t size) {
+    for (const auto i : folly::irange(size)) {
+      items_.push_back(fmt::format("i{}", i));
+      groups_.push_back(
+          i % 10 == 0 ? std::nullopt
+                      : std::make_optional(fmt::format("g{}", i % 10)));
+    }
+  }
+
+  std::string_view getName() const override {
+    return "items";
+  }
+
+  const std::vector<SqlColumn>& getColumns() const override {
+    return columns_;
+  }
+
+  std::size_t getRowCount() const override {
+    return items_.size();
+  }
+
+  SqlValue getValue(std::size_t row, std::size_t column) const override {
+    ++reads_;
+    switch (column) {
+      case 0:
+        return std::string_view(items_.at(row));
+      case 1:
+        return groups_.at(row).has_value()
+            ? SqlValue(std::string_view(*groups_.at(row)))
+            : SqlValue();
+      case 2:
+        return static_cast<std::int64_t>(row);
+      default:
+        throw std::out_of_range(fmt::format("No column {}", column));
+    }
+  }
+
+  std::vector<std::size_t> getChangedRows(
+      const MoveSet& /*moves*/) const override {
+    return {};
+  }
+
+  // The cells read since the last call.
+  std::size_t takeReads() {
+    return std::exchange(reads_, 0);
+  }
+
+ private:
+  std::vector<SqlColumn> columns_{{"item"}, {"grp"}, {"number"}};
+  std::vector<std::string> items_;
+  std::vector<std::optional<std::string>> groups_;
+  mutable std::size_t reads_ = 0;
+};
+
+// The items whose numbers are `numbers`, as rows of one column.
+Rows items(const std::vector<int>& numbers) {
+  Rows rows;
+  for (const auto number : numbers) {
+    rows.push_back({fmt::format("i{}", number)});
+  }
+  return rows;
+}
+
+class SqlLookupTest : public ::testing::Test {
+ protected:
+  SqlLookupTest() {
+    auto items = std::make_unique<ItemsTable>(100);
+    items_ = items.get();
+    database_.addTable(std::move(items));
+  }
+
+  // Owned by database_.
+  ItemsTable* items_ = nullptr;
+  SqlDatabase database_;
+};
+
+TEST_F(SqlLookupTest, LooksRowsUpOnceIndexesAreBuilt) {
+  auto query = database_.prepare("SELECT item FROM items WHERE grp = 'g3'");
+  const auto expected = items({3, 13, 23, 33, 43, 53, 63, 73, 83, 93});
+  EXPECT_EQ(readRows(query), expected);
+  EXPECT_GE(items_->takeReads(), 100);
+
+  database_.buildIndexes();
+  items_->takeReads();
+  EXPECT_THAT(readRows(query), testing::UnorderedElementsAreArray(expected));
+  // The group and the item of each row found.
+  EXPECT_LE(items_->takeReads(), 20);
+}
+
+TEST_F(SqlLookupTest, LooksRowsUpInJoins) {
+  auto query = database_.prepare(
+      "SELECT b.item FROM items a JOIN items b ON b.grp = a.grp "
+      "WHERE a.item = 'i3' AND b.item != a.item");
+  const auto expected = items({13, 23, 33, 43, 53, 63, 73, 83, 93});
+  EXPECT_EQ(readRows(query), expected);
+  EXPECT_GE(items_->takeReads(), 100);
+
+  database_.buildIndexes();
+  items_->takeReads();
+  EXPECT_THAT(readRows(query), testing::UnorderedElementsAreArray(expected));
+  // Fewer than one column of the table.
+  EXPECT_LT(items_->takeReads(), 100);
+}
+
+TEST_F(SqlLookupTest, LooksRowsUpByAllTheirEqualities) {
+  auto query = database_.prepare(
+      "SELECT item FROM items WHERE grp = 'g3' AND item = 'i13'");
+  database_.buildIndexes();
+  items_->takeReads();
+  EXPECT_EQ(readRows(query), items({13}));
+  // The group and the item of the one row found.
+  EXPECT_LE(items_->takeReads(), 5);
+}
+
+TEST_F(SqlLookupTest, ReadsNothingWhenNoRowMatches) {
+  auto unknown = database_.prepare("SELECT item FROM items WHERE grp = 'g99'");
+  auto null = database_.prepare("SELECT item FROM items WHERE grp = NULL");
+  database_.buildIndexes();
+  items_->takeReads();
+  EXPECT_THAT(readRows(unknown), testing::IsEmpty());
+  EXPECT_THAT(readRows(null), testing::IsEmpty());
+  EXPECT_EQ(items_->takeReads(), 0);
+}
+
+TEST_F(SqlLookupTest, LooksUpEachValueOfAList) {
+  auto query = database_.prepare(
+      "SELECT item FROM items WHERE grp IN ('g1', 'g2') AND number < 30 "
+      "ORDER BY number");
+  database_.buildIndexes();
+  EXPECT_EQ(readRows(query), items({1, 2, 11, 12, 21, 22}));
+}
+
+TEST_F(SqlLookupTest, FindsNullOnlyWithIs) {
+  auto equal = database_.prepare("SELECT item FROM items WHERE grp = NULL");
+  auto is = database_.prepare(
+      "SELECT item FROM items WHERE grp IS NULL AND number < 30");
+  database_.buildIndexes();
+  EXPECT_THAT(readRows(equal), testing::IsEmpty());
+  EXPECT_EQ(readRows(is), items({0, 10, 20}));
+}
+
+TEST_F(SqlLookupTest, ReadsOtherCollationsRowByRow) {
+  auto query = database_.prepare(
+      "SELECT item FROM items WHERE grp = 'G3' COLLATE NOCASE AND number < 30");
+  database_.buildIndexes();
+  EXPECT_EQ(readRows(query), items({3, 13, 23}));
+}
+
+TEST_F(SqlLookupTest, FindsNumbersOnlyWithNumbers) {
+  auto number = database_.prepare("SELECT item FROM items WHERE number = 42");
+  auto text = database_.prepare(
+      "SELECT item FROM items WHERE number = '42' OR number = CAST(42 AS TEXT)");
+  database_.buildIndexes();
+  EXPECT_EQ(readRows(number), items({42}));
+  EXPECT_THAT(readRows(text), testing::IsEmpty());
 }
 
 } // namespace

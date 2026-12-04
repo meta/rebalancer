@@ -131,6 +131,7 @@ int main(int argc, char** argv) {
   };
   const auto database = makeSqlDatabase(universe.get(), getContainer);
   auto query = database->prepare(kSameRackQuery);
+  database->buildIndexes();
 
   // Each of the hot host's tasks gets a batch of one move per other host of its
   // rack.
@@ -159,6 +160,7 @@ int main(int argc, char** argv) {
   const auto sledDatabase =
       makeSqlDatabase(sledUniverse.get(), getSledContainer);
   auto sledQuery = sledDatabase->prepare(kSledMateQuery);
+  sledDatabase->buildIndexes();
 
   // One batch, with one move per task of the hot host.
   sledQuery.setParameter(":hot_host", "h0");
