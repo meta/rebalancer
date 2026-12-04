@@ -260,7 +260,8 @@ class Problem {
   ObjectsToExploreGenerator& getObjectsGenerator();
 
   // The database of the problem's tables (see makeSqlDatabase), which SQL
-  // move types query. Created on the first call.
+  // move types query. Created on the first call, and updated after each apply
+  // that succeeds.
   SqlDatabase& getSqlDatabase();
 
   std::shared_ptr<algopt::treeprof::ExecutorWrapper> getExecutorForLpBuilding()
@@ -293,6 +294,8 @@ class Problem {
  private:
   ApplyResult applyChanges(const ChangeSet& changes);
   void maybeFixMovedObjects(const ChangeSet& changes);
+  // Once `changes` are applied for good.
+  void updateSqlDatabase(const ChangeSet& changes);
   void log_node_summary(size_t numFixedNodes, size_t nodeCount);
 
   void buildInitialAssignment();

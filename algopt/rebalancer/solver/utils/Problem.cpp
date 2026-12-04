@@ -348,6 +348,7 @@ const GlobalLabeledObjectives& Problem::getLabeledPenalties() const {
 ApplyResult Problem::apply(const ChangeSet& changes) {
   auto result = applyChanges(changes);
   maybeFixMovedObjects(changes);
+  updateSqlDatabase(changes);
   return result;
 }
 
@@ -363,6 +364,7 @@ ApplyStatus Problem::tryApply(
   }
 
   maybeFixMovedObjects(changes);
+  updateSqlDatabase(changes);
   return status;
 }
 
@@ -398,6 +400,12 @@ void Problem::maybeFixMovedObjects(const ChangeSet& changes) {
     if (change.getValue() == 1) {
       fixed_objects.insert(change.getObject());
     }
+  }
+}
+
+void Problem::updateSqlDatabase(const ChangeSet& changes) {
+  if (sqlDatabase_ != nullptr) {
+    sqlDatabase_->update(MoveSet::fromChangeSet(changes));
   }
 }
 

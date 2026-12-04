@@ -41,10 +41,10 @@ constexpr inline std::string_view kSqlMoveTypeName = "SQL";
  */
 class SqlMoveType : public MoveType {
  public:
-  // Prepares the spec's query on `problem.getSqlDatabase()`. Throws
-  // std::invalid_argument if the query is invalid, uses a parameter other than
-  // `:hot_<container type>`, or doesn't return 2 to 4 columns. `problem` must
-  // outlive the move type.
+  // Prepares the spec's query on `problem.getSqlDatabase()`, and builds the
+  // indexes it requests. Throws std::invalid_argument if the query is invalid,
+  // uses a parameter other than `:hot_<container type>`, or doesn't return 2
+  // to 4 columns. `problem` must outlive the move type.
   SqlMoveType(
       const interface::LocalSearchSolverSpec& solverConfigs,
       const interface::SqlMoveTypeSpec& spec,

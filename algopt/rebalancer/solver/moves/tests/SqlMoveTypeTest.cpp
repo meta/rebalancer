@@ -19,10 +19,13 @@
 #include "algopt/rebalancer/solver/moves/InvalidMoveFilter.h"
 #include "algopt/rebalancer/solver/moves/Move.h"
 #include "algopt/rebalancer/solver/moves/MoveResult.h"
+#include "algopt/rebalancer/solver/moves/MoveSet.h"
 #include "algopt/rebalancer/solver/moves/SingleMoveType.h"
 #include "algopt/rebalancer/solver/moves/SqlMoveType.h"
 #include "algopt/rebalancer/solver/moves/tests/MoveTestBase.h"
 #include "algopt/rebalancer/solver/solvers/LocalSearchSolver.h"
+#include "algopt/rebalancer/solver/sql/SqlDatabase.h"
+#include "algopt/rebalancer/solver/sql/SqlTable.h"
 
 #include <folly/coro/GtestHelpers.h>
 #include <gmock/gmock.h>
@@ -30,10 +33,12 @@
 
 #include <limits>
 #include <memory>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace facebook::rebalancer::packer::tests {
@@ -205,6 +210,49 @@ CO_TEST_F(SqlMoveTypeTest, ReadsTheStateAfterAnApply) {
   getMovesEvaluator().tryApply(findBest());
   REBALANCER_EXPECT_EQ_MOVESETS(
       {Move(object(1), container(1), container(3))}, findBest().getMoveSet());
+}
+
+// The tasks of the rows of `query`, which returns them first.
+std::vector<std::string> readTasks(SqlQuery& query) {
+  std::vector<std::string> tasks;
+  query.forEachRow([&](std::span<const SqlValue> row) {
+    tasks.emplace_back(std::get<std::string_view>(row[0]));
+  });
+  return tasks;
+}
+
+CO_TEST_F(SqlMoveTypeTest, KeepsTheProblemsIndexesUpToDate) {
+  co_await createProblem();
+  auto& database = getProblem().getSqlDatabase();
+  auto query =
+      database.prepare("SELECT task FROM assignment WHERE host = :host");
+  database.buildIndexes();
+  MoveSet moves;
+  moves.insert(Move(object(2), container(1), container(3)));
+  getProblem().apply(moves.getChangeSet());
+
+  query.setParameter(":host", std::string_view("host3"));
+  EXPECT_THAT(
+      readTasks(query), testing::UnorderedElementsAre("task2", "task4"));
+}
+
+CO_TEST_F(SqlMoveTypeTest, KeepsTheProblemsIndexesThroughRejectedApplies) {
+  co_await createProblem();
+  auto& database = getProblem().getSqlDatabase();
+  auto query =
+      database.prepare("SELECT task FROM assignment WHERE host = :host");
+  database.buildIndexes();
+  MoveSet moves;
+  moves.insert(Move(object(2), container(1), container(3)));
+  EXPECT_EQ(
+      getProblem().tryApply(
+          moves.getChangeSet(),
+          [] { return ApplyStatus::VIOLATES_CONSTRAINT; }),
+      ApplyStatus::VIOLATES_CONSTRAINT);
+
+  query.setParameter(":host", std::string_view("host1"));
+  EXPECT_THAT(
+      readTasks(query), testing::UnorderedElementsAre("task1", "task2"));
 }
 
 CO_TEST_F(SqlMoveTypeTest, StopsAtTheFirstBatchThatImproves) {

@@ -88,6 +88,7 @@ SqlMoveType::SqlMoveType(
   // Checks the query's columns now, rather than in the first call.
   [[maybe_unused]] const MoveSetBatchReader checkColumns(
       query_, problem.getUniverse(), getContainer_);
+  problem.getSqlDatabase().buildIndexes();
 }
 
 std::string SqlMoveType::name() const {
