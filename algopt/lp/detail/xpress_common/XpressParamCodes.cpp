@@ -16,9 +16,11 @@
 
 #ifdef REBALANCER_USE_XPRESS
 
+#include <fmt/format.h>
 #include <folly/logging/xlog.h>
 
 #include <array>
+#include <fstream>
 #include <map>
 #include <string_view>
 #include <vector>
@@ -485,6 +487,20 @@ std::string getXpressVersion() {
     return {};
   }
   return std::string(version.data());
+}
+
+void writeParameterFile(
+    const std::string& path,
+    const std::map<std::string, double>& parameters) {
+  std::ofstream out(path);
+  out << fmt::format("# Xpress {}\n", getXpressVersion());
+  for (const auto& [name, value] : parameters) {
+    out << fmt::format("{} {:.17g}\n", name, value);
+  }
+  out.close();
+  if (!out) {
+    XLOGF(WARN, "Failed to write Xpress parameter file {}", path);
+  }
 }
 
 } // namespace facebook::algopt::lp::detail::xpress_params

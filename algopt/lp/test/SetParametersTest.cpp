@@ -238,6 +238,54 @@ TEST(SetParametersTest, XpressRecordsEverySetting) {
   EXPECT_FALSE(problem.getSolverVersion().empty());
 }
 
+// Debug exports carry the controls set before the solve, so a replay can use
+// the settings production used.
+void expectDebugExportHasSetControls(const std::function<Problem()>& factory) {
+  const folly::test::TemporaryDirectory dir;
+  Problem problem = factory();
+  problem.setParameter("XPRS_HEUREMPHASIS", 0);
+  problem.setParameter("XPRS_MIPRELSTOP", 1e-4);
+  const auto x = problem.makeIntVar("x");
+  problem.newConstraint(x >= 2);
+  problem.setObjective(x);
+  problem.setDebugPath(dir.path().string());
+  problem.solve();
+
+  std::ifstream file((dir.path() / "main.xprm").string());
+  ASSERT_TRUE(file.good());
+  std::string line;
+  ASSERT_TRUE(std::getline(file, line));
+  EXPECT_TRUE(line.starts_with("# Xpress ")) << line;
+  Parameters written;
+  while (std::getline(file, line)) {
+    std::istringstream fields(line);
+    std::string name;
+    std::string value;
+    ASSERT_TRUE(fields >> name >> value) << line;
+    written.emplace(name, folly::to<double>(value));
+  }
+  EXPECT_EQ(written.at("XPRS_HEUREMPHASIS"), 0);
+  EXPECT_EQ(written.at("XPRS_MIPRELSTOP"), 1e-4);
+  const auto recorded = problem.getSetParameters();
+  for (const auto& [name, value] : written) {
+    EXPECT_EQ(recorded.at(name), value) << name;
+  }
+}
+
+TEST(SetParametersTest, UnwritableXpressParameterFileIsSkipped) {
+  EXPECT_NO_THROW(
+      detail::xpress_params::writeParameterFile(
+          "/nonexistent/dir/main.xprm", {{"XPRS_THREADS", 1}}));
+}
+
+TEST(SetParametersTest, XpressDebugExportHasSetControls) {
+  expectDebugExportHasSetControls(ProblemFactory::makeXpressProblem);
+}
+
+TEST(SetParametersTest, XpressV2DebugExportHasSetControls) {
+  expectDebugExportHasSetControls(ProblemFactory::makeXpressV2Problem);
+}
+
 TEST(SetParametersTest, XpressV2RecordsEverySetting) {
   auto problem = solveRepresentativeProblem(
       ProblemFactory::makeXpressV2Problem,

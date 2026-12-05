@@ -687,6 +687,8 @@ void XpressProblem::saveDebugData(DebugPhase phase) {
     auto filePath = fmt::format("{}/{}", *debugPath_, solveName);
     problem_.exportProb(XPRB_LP, filePath.c_str());
     problem_.exportProb(XPRB_MPS, filePath.c_str());
+    xpress_params::writeParameterFile(
+        fmt::format("{}.xprm", filePath), getSetParameters());
   }
 
   {

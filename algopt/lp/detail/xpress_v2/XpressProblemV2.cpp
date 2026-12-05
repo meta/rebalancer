@@ -652,6 +652,8 @@ void XpressProblemV2::saveDebugData(DebugPhase phase) {
     const auto stem = fmt::format("{}/{}", debugPath_, solveName);
     problem_.writeProb(stem, "l");
     problem_.writeProb(stem, "");
+    xpress_params::writeParameterFile(
+        fmt::format("{}.xprm", stem), getSetParameters());
   }
   problem_.saveAs(
       fmt::format("{}/{}-{}", debugPath_, isPre ? "pre" : "post", solveName));

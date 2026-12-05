@@ -24,10 +24,15 @@
 #include "algopt/lp/detail/xpress_v2/XpressV2Types.h"
 #include "algopt/lp/lp.h"
 
+#include <fmt/format.h>
 #include <folly/container/irange.h>
+#include <folly/FileUtil.h>
+#include <folly/String.h>
 #include <folly/testing/TestUtil.h>
 
+#include <algorithm>
 #include <filesystem>
+#include <string>
 #include <vector>
 
 namespace facebook::algopt::lp::detail {
@@ -259,9 +264,46 @@ TEST_F(XpressProblemV2Test, WritesDebugDataAroundSolve) {
   problem.solve(false);
 
   for (const auto* name :
-       {"main.lp", "main.mps", "pre-main.svf", "post-main.svf"}) {
+       {"main.lp", "main.mps", "main.xprm", "pre-main.svf", "post-main.svf"}) {
     EXPECT_TRUE(std::filesystem::exists(debugPath + "/" + name)) << name;
   }
+}
+
+TEST_F(XpressProblemV2Test, WritesSetControlsNextToTheDebugModel) {
+  const folly::test::TemporaryDirectory debugDir;
+  const std::string debugPath = debugDir.path().string();
+  auto problem = makeProblem();
+  auto x = problem.makeVar("x");
+  problem.newConstraint(x >= 4.0, "lower_bound");
+  problem.setObjective(x);
+  problem.setParameter("XPRS_HEUREMPHASIS", 0);
+  problem.setParameter("XPRS_MIPRELSTOP", 1e-4);
+  problem.setDebugPath(debugPath);
+
+  problem.solve(false);
+
+  std::string contents;
+  ASSERT_TRUE(folly::readFile((debugPath + "/main.xprm").c_str(), contents));
+  std::vector<std::string_view> lines;
+  folly::split('\n', contents, lines, /*ignoreEmpty=*/true);
+  std::vector<std::string> settings;
+  for (const auto& line : lines) {
+    if (!line.starts_with("#")) {
+      settings.emplace_back(line);
+    }
+  }
+  std::vector<std::string> expected;
+  for (const auto& [name, value] : problem.getSetParameters()) {
+    expected.push_back(fmt::format("{} {:.17g}", name, value));
+  }
+  EXPECT_EQ(settings, expected);
+  EXPECT_TRUE(lines.front().starts_with("# Xpress "));
+  EXPECT_NE(
+      std::find(settings.begin(), settings.end(), "XPRS_HEUREMPHASIS 0"),
+      settings.end());
+  EXPECT_NE(
+      std::find(settings.begin(), settings.end(), "XPRS_MIPRELSTOP 0.0001"),
+      settings.end());
 }
 
 TEST_F(XpressProblemV2Test, NativePwl) {
