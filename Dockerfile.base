@@ -37,7 +37,7 @@ RUN apt-get update \
  && apt-get install -y python3 python3-pip git wget gnupg software-properties-common libc-ares-dev \
  && wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key \
       | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg \
- && echo "deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] http://apt.llvm.org/noble/ llvm-toolchain-noble-19 main" \
+ && echo "deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] http://apt.llvm.org/noble/ llvm-toolchain-noble-21 main" \
       > /etc/apt/sources.list.d/llvm.list \
  && apt-get update \
  && python3 build/fbcode_builder/getdeps.py \

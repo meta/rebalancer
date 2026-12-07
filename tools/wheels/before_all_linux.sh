@@ -28,14 +28,13 @@ set -euo pipefail
 # subscripted generics that getdeps' envfuncs.py uses.
 export PY=/opt/python/cp310-cp310/bin/python
 
-# AlmaLinux 8's llvm-toolset:rhel8 module currently ships clang 20.
-# There's no prebuilt clang19 on this distro and LLVM upstream stopped
-# publishing rhel-8 x86_64 binaries for the 19.x series. clang 20 is
-# forward-compatible with the project's "clang19+" requirement.
+# AlmaLinux 8's llvm-toolset:rhel8 module ships clang 20 and there is no
+# clang 21 package or upstream rhel-8 x86_64 binary yet, so link its clang
+# under the clang-21 name the getdeps manifests use until it ships 21.
 dnf install -y clang lld gdb chrpath
 clang_dir=$(dirname "$(command -v clang)")
-ln -sf "$clang_dir/clang"   "$clang_dir/clang-19"
-ln -sf "$clang_dir/clang++" "$clang_dir/clang++-19"
+ln -sf "$clang_dir/clang"   "$clang_dir/clang-21"
+ln -sf "$clang_dir/clang++" "$clang_dir/clang++-21"
 clang --version | head -1
 ld.lld --version
 

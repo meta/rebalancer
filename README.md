@@ -92,7 +92,7 @@ auto solution = solver->solve();
 
 ```bash
 # Prereqs
-sudo apt install git pip python3-pex libfast-float-dev libgoogle-glog-dev libsqlite3-dev clang-19 clang-tools-19 clang-format-19
+sudo apt install git pip python3-pex libfast-float-dev libgoogle-glog-dev libsqlite3-dev clang-21 clang-tools-21 clang-format-19
 
 # Build Thrift and Folly from source
 git clone https://github.com/facebook/fbthrift.git

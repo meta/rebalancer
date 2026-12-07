@@ -83,13 +83,13 @@ jobs:
         CIBW_MANYLINUX_X86_64_IMAGE: ${{ matrix.cibw_image }}
         CIBW_CONTAINER_ENGINE: docker
 
-        # CLANG19_PREINSTALLED tells the clang19 getdeps manifest a compatible
-        # clang is already on PATH (before_all_linux.sh dnf-installs clang 20,
-        # which is forward-compatible with the project's "clang19+" need).
+        # CLANG21_PREINSTALLED tells the clang21 getdeps manifest a compatible
+        # clang is already on PATH (before_all_linux.sh dnf-installs the
+        # distro clang and links it as clang-21).
         # CC/CXX point scikit-build-core's wheel-build cmake at clang
         # (cibuildwheel default is the gcc-toolset gcc).
         CIBW_ENVIRONMENT_LINUX: >-
-          CLANG19_PREINSTALLED=1
+          CLANG21_PREINSTALLED=1
           CC=clang
           CXX=clang++
 

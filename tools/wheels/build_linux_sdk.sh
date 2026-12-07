@@ -25,13 +25,13 @@ set -euo pipefail
 # used by getdeps. Use a bundled cpython instead.
 export PY=/opt/python/cp310-cp310/bin/python
 
-# AlmaLinux 8 ships clang 20 via llvm-toolset. No prebuilt clang19 for
-# rhel8 x86_64 exists; clang 20 is forward-compatible with our "clang19+"
-# requirement.
+# AlmaLinux 8 ships clang 20 via llvm-toolset and has no clang 21 package or
+# prebuilt rhel8 x86_64 binary yet, so link it under the clang-21 name the
+# getdeps manifests use until llvm-toolset ships 21.
 dnf install -y clang lld gcc-c++
 clang_dir=$(dirname "$(command -v clang)")
-ln -sf "$clang_dir/clang"   "$clang_dir/clang-19"
-ln -sf "$clang_dir/clang++" "$clang_dir/clang++-19"
+ln -sf "$clang_dir/clang"   "$clang_dir/clang-21"
+ln -sf "$clang_dir/clang++" "$clang_dir/clang++-21"
 clang --version | head -1
 ld.lld --version
 
