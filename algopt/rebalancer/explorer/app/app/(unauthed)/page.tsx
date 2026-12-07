@@ -26,7 +26,7 @@ export default function Home() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (runId.trim()) {
-      router.push(`/run/${encodeRunId(runId.trim())}/constraints-objectives`);
+      router.push(`/run/${encodeRunId(runId.trim())}`);
     }
   };
 
