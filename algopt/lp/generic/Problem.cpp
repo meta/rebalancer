@@ -14,6 +14,7 @@
 
 #include "algopt/lp/generic/Problem.h"
 
+#include "algopt/lp/generic/CheckValues.h"
 #include "algopt/lp/generic/thrift/gen-cpp2/problem_types.h"
 #include "algopt/rebalancer/algopt_common/thrift/ThriftUtils.h"
 
@@ -408,10 +409,12 @@ Variable Problem::makeIntVar(const std::string& name) {
 }
 
 Variable Problem::makeSemiContVar(const std::string& name, double threshold) {
+  checkNotNan(threshold, "semi-continuous threshold");
   return Variable(problem_->makeSemiContVar(name, threshold));
 }
 
 Variable Problem::makeSemiIntVar(const std::string& name, double threshold) {
+  checkNotNan(threshold, "semi-integer threshold");
   return Variable(problem_->makeSemiIntVar(name, threshold));
 }
 
@@ -673,6 +676,10 @@ bool Problem::setIndicatorOnConstraint(
 std::optional<Expression> Problem::addNativePwlConstraint(
     const Expression& x,
     const std::vector<std::pair<double, double>>& points) {
+  for (const auto& [px, py] : points) {
+    checkFinite(px, "piecewise-linear breakpoint x");
+    checkFinite(py, "piecewise-linear breakpoint y");
+  }
   return problem_->addNativePwlConstraint(x, points);
 }
 

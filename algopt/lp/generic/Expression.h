@@ -94,6 +94,8 @@ class Expression {
   void print() const;
 
  private:
+  void checkResultConstant() const;
+
   // An Expression can represent either a real constant or an ExpressionImpl
   // object. When expression_ equals nullptr, the Expression represents a
   // constant, otherwise it represents an ExpressionImpl.

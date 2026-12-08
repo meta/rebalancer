@@ -14,6 +14,7 @@
 
 #include "algopt/lp/generic/Operators.h"
 
+#include "algopt/lp/generic/CheckValues.h"
 #include "algopt/rebalancer/algopt_common/Precision.h"
 
 namespace facebook::algopt::lp {
@@ -23,6 +24,7 @@ Expression operator*(double coeff, const Variable& variable) {
 }
 
 Expression operator*(const Variable& variable, double coeff) {
+  checkFinite(coeff, "variable coefficient");
   return Expression(variable.get()->makeExpression(coeff));
 }
 

@@ -14,6 +14,8 @@
 
 #include "algopt/lp/generic/Variable.h"
 
+#include "algopt/lp/generic/CheckValues.h"
+
 #include <fmt/format.h>
 #include <folly/Demangle.h>
 
@@ -53,14 +55,17 @@ Variable::Variable(std::shared_ptr<VariableImpl> variable)
     : variable_(variable) {}
 
 void Variable::setLB(double lb) {
+  checkNotNan(lb, "variable lower bound");
   variable_->setLB(lb);
 }
 
 void Variable::setUB(double ub) {
+  checkNotNan(ub, "variable upper bound");
   variable_->setUB(ub);
 }
 
 void Variable::setThreshold(double ub) {
+  checkNotNan(ub, "variable threshold");
   variable_->setThreshold(ub);
 }
 

@@ -14,6 +14,7 @@
 
 #include "algopt/lp/generic/Expression.h"
 
+#include "algopt/lp/generic/CheckValues.h"
 #include "algopt/lp/generic/Relation.h"
 #include "algopt/lp/generic/Variable.h"
 
@@ -23,7 +24,9 @@ namespace facebook::algopt::lp {
 
 Expression::Expression() : constant_(0) {}
 
-Expression::Expression(double constant) : constant_(constant) {}
+Expression::Expression(double constant) : constant_(constant) {
+  checkNotNan(constant, "expression constant");
+}
 
 Expression::Expression(const Variable& variable)
     : Expression(variable.get()->makeExpression(1.0)) {}
@@ -73,10 +76,12 @@ double Expression::getConstant() const {
 }
 
 void Expression::add(double constant) {
+  checkNotNan(constant, "added constant");
   if (expression_) {
     expression_->add(constant);
   } else {
     constant_ += constant;
+    checkResultConstant();
   }
 }
 
@@ -93,15 +98,19 @@ void Expression::add(const Expression& expression) {
       expression_->add(constant_);
     } else {
       constant_ += expression.constant_;
+      checkResultConstant();
     }
   }
 }
 
 void Expression::multiply(double constant) {
   if (expression_) {
+    checkFinite(constant, "expression multiplier");
     expression_->multiply(constant);
   } else {
+    checkNotNan(constant, "constant multiplier");
     constant_ *= constant;
+    checkResultConstant();
   }
 }
 
@@ -110,16 +119,25 @@ void Expression::multiply(const Expression& expression) {
     if (expression_) {
       expression_->multiply(expression.expression_);
     } else {
+      checkFinite(constant_, "expression multiplier");
       expression_ = expression.expression_->clone();
       expression_->multiply(constant_);
     }
   } else {
     if (expression_) {
+      checkFinite(expression.constant_, "expression multiplier");
       expression_->multiply(expression.constant_);
     } else {
       constant_ *= expression.constant_;
+      checkResultConstant();
     }
   }
+}
+
+// Catches NaN constants produced by legal operands, e.g. inf * 0 or
+// inf + -inf.
+void Expression::checkResultConstant() const {
+  checkNotNan(constant_, "expression constant");
 }
 
 Relation Expression::makeEqualZeroRelation() const {
