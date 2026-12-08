@@ -98,8 +98,6 @@ int main(int argc, char** argv) {
   auto server = std::make_shared<apache::thrift::ThriftServer>();
   server->setInterface(std::move(handler));
   server->setPort(FLAGS_port);
-  server->setSSLPolicy(apache::thrift::SSLPolicy::DISABLED);
-  server->setAllowPlaintextOnLoopback(true);
 
   // Drive an event base on a side thread purely to watch for shutdown signals;
   // serve() blocks the main thread until the handler calls server->stop().
