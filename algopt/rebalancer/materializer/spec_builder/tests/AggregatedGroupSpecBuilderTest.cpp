@@ -205,4 +205,24 @@ CO_TEST_F(AggregatedGroupSpecBuilderTest, ConstraintWithAllZeroWeights) {
   const auto goal = co_await specBuilder.goalCoro(expressionBuilder());
   EXPECT_EQ(0, evaluate(goal, deltaFromInitial({})));
 }
+
+// An empty dimension means object count. container1 holds 2 objects of group1
+// and 1 of group2, container2 holds 1 object of group1, so the sum over
+// containers of the largest group count is 2 + 1 = 3.
+CO_TEST_F(AggregatedGroupSpecBuilderTest, ConstraintWithEmptyDimension) {
+  interface::AggregatedGroupSpec spec;
+  spec.scope() = "scope";
+  spec.partitionName() = "partition";
+  spec.limit()->globalLimit() = 10;
+  spec.withinGroupAggregationType() =
+      interface::AggregatedGroupSpecAggType::SUM;
+  spec.groupAggregationType() = interface::AggregatedGroupSpecAggType::MAX;
+  spec.containerAggregationType() = interface::AggregatedGroupSpecAggType::SUM;
+
+  const AggregatedGroupSpecBuilder specBuilder(buildUniverse(), spec);
+
+  const auto conts = co_await specBuilder.constraints(expressionBuilder());
+  CO_ASSERT_EQ(1, conts.size());
+  EXPECT_EQ(3 - 10, evaluate(conts[0], deltaFromInitial({})));
+}
 } // namespace facebook::rebalancer::materializer::tests

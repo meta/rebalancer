@@ -39,7 +39,10 @@ folly::coro::Task<ExprPtr> AggregatedGroupSpecBuilder::goalCoro(
 folly::coro::Task<std::vector<ConstraintInfo>>
 AggregatedGroupSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
-  auto dimensionId = universe_->getDimensionId(*spec_.dimension());
+  auto dimensionId = !spec_.dimension()->empty()
+      ? universe_->getDimensionId(*spec_.dimension())
+      : universe_->getDimensionId(
+            fmt::format("{}_count", universe_->getObjectTypeName()));
   auto scopeId = universe_->getScopeId(*spec_.scope());
   auto& scope = universe_->getScope(scopeId);
   const ScopeItemFilterWrapper filter(*universe_, *spec_.filter(), scopeId);
