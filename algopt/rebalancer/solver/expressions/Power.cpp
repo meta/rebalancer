@@ -19,6 +19,11 @@
 #include "algopt/rebalancer/solver/expressions/PropertiesHelper.h"
 #include "algopt/rebalancer/solver/expressions/Transform.h"
 
+#include <fmt/format.h>
+
+#include <cmath>
+#include <stdexcept>
+
 namespace {
 constexpr std::string_view type = "Power";
 }
@@ -71,7 +76,27 @@ algopt::lp::Expression Power::lp(
     return tempVar * tempVar;
   }
 
-  // Otherwise, we approximate it with a piecewise linear function.
+  // Otherwise, we approximate it with a piecewise linear function over the
+  // child's bounds, which must stay where pow is finite.
+  const auto [childLb, childUb] =
+      evaluator.lowerAndUpperBounds(getOnlyChildRawPtr());
+  if (std::trunc(exponent_) != exponent_ && childLb < 0) {
+    throw std::invalid_argument(
+        fmt::format(
+            "Power with non-integer exponent {} needs a nonnegative base, but the "
+            "base's lower bound is {}",
+            exponent_,
+            childLb));
+  }
+  if (exponent_ < 0 && childLb <= 0 && childUb >= 0) {
+    throw std::invalid_argument(
+        fmt::format(
+            "Power with negative exponent {} needs a base that excludes 0, but the "
+            "base's bounds are [{}, {}]",
+            exponent_,
+            childLb,
+            childUb));
+  }
   return approximate_function(evaluator, minimizing, configs, [this](double x) {
     return pow(x, exponent_);
   });

@@ -40,8 +40,12 @@ ExprPtr buildNextAvailableUnitPenalty(
     ExprPtr unavailableUnits) {
   // With remaining capacity measured in unit sizes, r - floor(r) is the
   // fraction of another unit already available; its complement is unavailable.
-  auto unavailableFractionOfNextAvailableUnit =
-      1.0 - (std::move(scaledRemainingCapacity) - std::move(availableUnits));
+  // The complement lies in (0, 1], but bounds propagated through r - floor(r)
+  // reach below 0, where the power below is undefined, so state them.
+  auto unavailableFractionOfNextAvailableUnit = boundsOverride(
+      1.0 - (std::move(scaledRemainingCapacity) - std::move(availableUnits)),
+      0.0,
+      1.0);
   auto hasUnavailableUnits = step(std::move(unavailableUnits));
   // With an exponent below 1, the same decrease in unavailable fraction
   // reduces the penalty more for a scope item closer to making another unit

@@ -77,4 +77,39 @@ TEST_F(PowerTest, NegativePowerBoundsTests) {
   EXPECT_EQ(.04, lower_bound(power));
 }
 
+TEST_F(PowerTest, LpRejectsNegativeBaseForNonIntegerExponent) {
+  setInitialAssignment(
+      entities::Map<std::string, std::vector<std::string>>{
+          {"container0", {"object0"}}});
+  buildUniverse();
+  const auto& universe = getUniverse();
+  const Assignment assignment(universe.getContainers().getInitialAssignment());
+
+  // v in {0, 1}, so 2*v - 1 has bounds [-1, 1] and pow(-1, 0.5) is NaN.
+  auto v = variable(object(0), container(0), universe, assignment);
+  const LpAssertOptions lpAssertOptions = {
+      .exceptionForLpExpr =
+          "Power with non-integer exponent 0.5 needs a nonnegative base, but "
+          "the base's lower bound is -1"};
+  EXPECT_DOUBLE_EQ(
+      1.0, apply(power(2.0 * v - 1.0, 0.5), assignment, lpAssertOptions));
+}
+
+TEST_F(PowerTest, LpRejectsZeroBaseForNegativeExponent) {
+  setInitialAssignment(
+      entities::Map<std::string, std::vector<std::string>>{
+          {"container0", {"object0"}}});
+  buildUniverse();
+  const auto& universe = getUniverse();
+  const Assignment assignment(universe.getContainers().getInitialAssignment());
+
+  // v in {0, 1}, and pow(0, -1) is infinite.
+  auto v = variable(object(0), container(0), universe, assignment);
+  const LpAssertOptions lpAssertOptions = {
+      .exceptionForLpExpr =
+          "Power with negative exponent -1 needs a base that excludes 0, but "
+          "the base's bounds are [0, 1]"};
+  EXPECT_DOUBLE_EQ(1.0, apply(power(v, -1), assignment, lpAssertOptions));
+}
+
 } // namespace facebook::rebalancer::packer::tests
