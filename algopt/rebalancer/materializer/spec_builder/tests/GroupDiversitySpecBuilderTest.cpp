@@ -21,7 +21,9 @@ namespace facebook::rebalancer::materializer::tests {
 
 class GroupDiversitySpecBuilderTest : public SpecBuilderTestBase<> {};
 
-CO_TEST_F(GroupDiversitySpecBuilderTest, GoalAllowsNegativePenaltyLowerBound) {
+CO_TEST_F(
+    GroupDiversitySpecBuilderTest,
+    NonNegativeDimensionGoalAndPenaltyHaveZeroLowerBound) {
   setUpUniverse({{"host0", {"task0"}}, {"host1", {"task1"}}});
   co_await addObjectDimension(
       "positive", {{objectId("task0"), 1}, {objectId("task1"), 1}}, 0);
@@ -36,10 +38,13 @@ CO_TEST_F(GroupDiversitySpecBuilderTest, GoalAllowsNegativePenaltyLowerBound) {
 
   const GroupDiversitySpecBuilder specBuilder(buildUniverse(), spec, true);
   auto& exprBuilder = expressionBuilder();
-  const auto goalInfo = co_await specBuilder.goal(exprBuilder);
 
-  CO_ASSERT_NE(nullptr, goalInfo.penaltyExpr);
-  EXPECT_LT(exprBuilder.getLowerBound(*goalInfo.penaltyExpr), 0);
+  const auto goal = co_await specBuilder.goalCoro(exprBuilder);
+  const auto separatedGoalInfo = co_await specBuilder.goal(exprBuilder);
+
+  EXPECT_EQ(0, exprBuilder.getLowerBound(*goal));
+  CO_ASSERT_NE(nullptr, separatedGoalInfo.penaltyExpr);
+  EXPECT_EQ(0, exprBuilder.getLowerBound(*separatedGoalInfo.penaltyExpr));
 }
 
 CO_TEST_F(GroupDiversitySpecBuilderTest, NegativeDimensionPenaltyIsPreserved) {

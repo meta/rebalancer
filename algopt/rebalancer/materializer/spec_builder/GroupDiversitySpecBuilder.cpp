@@ -184,9 +184,16 @@ folly::coro::Task<ExprPtr> GroupDiversitySpecBuilder::getContinuousPenaltyExpr(
       return buildLookup(
           expressionBuilder, scopeItemId, transform, coefficient);
     };
-    co_return term(ObjectPartitionLookupPenaltyTransform::IDENTITY) -
-        (QUADRATIC_TERM_MULTIPLIER *
-         term(ObjectPartitionLookupPenaltyTransform::SQUARE));
+
+    // Each normalized util u is in [0, 1], so
+    // u - QUADRATIC_TERM_MULTIPLIER * u^2 >= 0. The bounds of the two terms
+    // alone would give a negative lower bound.
+    co_return boundsOverride(
+        term(ObjectPartitionLookupPenaltyTransform::IDENTITY) -
+            (QUADRATIC_TERM_MULTIPLIER *
+             term(ObjectPartitionLookupPenaltyTransform::SQUARE)),
+        /*lb=*/0.0,
+        /*ub=*/std::nullopt);
   }
 
   auto totalPenaltyExpression = const_expr(0, *universe_);
