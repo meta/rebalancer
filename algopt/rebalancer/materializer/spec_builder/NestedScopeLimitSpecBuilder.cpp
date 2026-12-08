@@ -62,7 +62,9 @@ NestedScopeLimitSpecBuilder::getInnerToOuterScopeMapping(
             universe_->getEntityName(outerScopeId));
       }
     }
-    innerToOuterScope.emplace(innerScopeItem, *outerScopeItem);
+    if (outerScopeItem) {
+      innerToOuterScope.emplace(innerScopeItem, *outerScopeItem);
+    }
   }
   return innerToOuterScope;
 }

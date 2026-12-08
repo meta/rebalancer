@@ -143,4 +143,21 @@ TEST_F(NestedScopeLimitSpecBuilderTest, SpecInfo) {
   EXPECT_EQ(expectedSpecInfo, specBuilder.getSpecInfo());
 }
 
+TEST_F(NestedScopeLimitSpecBuilderTest, InnerItemOutsideOuterScope) {
+  // host3 is in no pod
+  folly::coro::blockingWait(
+      addScope("pod", {{"pod0", {"host0", "host1"}}, {"pod1", {"host2"}}}));
+  interface::NestedScopeLimitSpec spec;
+  spec.scope() = "host";
+  spec.outerScope() = "pod";
+  spec.dimension() = "task_count";
+  spec.limit()->globalLimit() = 0.5;
+
+  const NestedScopeLimitSpecBuilder specBuilder(buildUniverse(), spec);
+
+  EXPECT_THROW(
+      folly::coro::blockingWait(specBuilder.constraints(expressionBuilder())),
+      std::runtime_error);
+}
+
 } // namespace facebook::rebalancer::materializer::tests
