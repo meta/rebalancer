@@ -541,7 +541,7 @@ std::optional<IIS> HiGHSProblem::getIIS() {
     return std::nullopt;
   }
   // NO_SOLUTION_EXISTS also covers unbounded models, which have no IIS.
-  if (highsIis.status_ < kIisModelStatusInfeasible) {
+  if (highsIis.status_ < kIisModelStatusReducible) {
     XLOG(WARNING) << fmt::format(
         "HiGHS found no IIS (IIS status {}, model status {})",
         highsIis.status_,
