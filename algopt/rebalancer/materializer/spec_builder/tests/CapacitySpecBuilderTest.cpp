@@ -855,6 +855,59 @@ CO_TEST_F(CapacitySpecBuilderTest, MinBoundZeroAllowed) {
       0.0, evaluate(goal, deltaFromInitial({{"task5", "host2"}})), 1e-8);
 }
 
+CO_TEST_F(CapacitySpecBuilderTest, MinBoundZeroAllowedAtUtilizationUpperBound) {
+  entities::Map<entities::ObjectId, double> tenths;
+  for (const auto i : folly::irange(6)) {
+    tenths.emplace(task(i), 0.1);
+  }
+  co_await addObjectDimension("tenths", tenths, 0);
+
+  interface::CapacitySpec capacitySpec;
+  capacitySpec.scope() = "host";
+  capacitySpec.dimension() = "tenths";
+  capacitySpec.definition() = interface::CapacitySpecDefinition::AFTER;
+  capacitySpec.bound() = interface::CapacitySpecBound::MIN;
+  capacitySpec.zeroAllowed() = true;
+  capacitySpec.filter()->itemsWhitelist() = {"host2"};
+  capacitySpec.limit()->type() = interface::LimitType::ABSOLUTE;
+  capacitySpec.limit()->globalLimit() = 0.05;
+
+  const CapacitySpecBuilder capacitySpecBuilder(buildUniverse(), capacitySpec);
+  auto goal = co_await capacitySpecBuilder.goalCoro(expressionBuilder());
+
+  // With all six tasks in host2, its utilization reaches the upper bound of
+  // the utilization expression, which adds the same values in another order.
+  const auto allInHost2 = deltaFromInitial(
+      {{"task0", "host2"},
+       {"task1", "host2"},
+       {"task2", "host2"},
+       {"task3", "host2"},
+       {"task4", "host2"},
+       {"task5", "host2"}});
+  EXPECT_NEAR(0.0, evaluate(goal, allInHost2), 1e-8);
+}
+
+CO_TEST_F(CapacitySpecBuilderTest, MinBoundZeroAllowedNegativeLimit) {
+  interface::CapacitySpec capacitySpec;
+  capacitySpec.scope() = "host";
+  capacitySpec.dimension() = "cpu";
+  capacitySpec.definition() = interface::CapacitySpecDefinition::AFTER;
+  capacitySpec.bound() = interface::CapacitySpecBound::MIN;
+  capacitySpec.zeroAllowed() = true;
+  capacitySpec.limit()->type() = interface::LimitType::ABSOLUTE;
+  capacitySpec.limit()->globalLimit() = -1;
+
+  const CapacitySpecBuilder capacitySpecBuilder(buildUniverse(), capacitySpec);
+  const auto constraints =
+      co_await capacitySpecBuilder.constraints(expressionBuilder());
+
+  // Every host, empty or not, is above the negative limit.
+  EXPECT_EQ(4, constraints.size());
+  for (const auto& constraint : constraints) {
+    EXPECT_GT(0, evaluate(constraint, deltaFromInitial({})));
+  }
+}
+
 CO_TEST_F(CapacitySpecBuilderTest, ZeroAverageCapacity) {
   interface::CapacitySpec capacitySpec;
   capacitySpec.scope() = "host";

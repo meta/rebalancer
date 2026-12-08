@@ -376,20 +376,19 @@ folly::coro::Task<std::optional<ExprPtr>> CapacitySpecBuilder::getExpression(
       co_return std::nullopt;
     }
 
-    const bool zeroAllowed = *spec_.zeroAllowed();
+    // With a negative limit, a utilization of zero satisfies it anyway.
+    const bool zeroAllowed = *spec_.zeroAllowed() && threshold > 0;
     if (zeroAllowed) {
-      double ub = expressionBuilder.getUpperBound(*util);
+      const double ub = expressionBuilder.getUpperBound(*util);
       // the piecewise function simply transforms util to
       // the following function:
       //          { 0                    util = 0         }
       //   expr = { threshold - util     util > 0         }
       //          { 0                    util > threshold }
-      if (ub > threshold) {
-        expr = piecewise(
-            {{0, 0}, {0, threshold}, {threshold, 0}, {ub, 0}}, util, false);
-      } else {
-        expr = piecewise({{0, 0}, {0, threshold}, {threshold, 0}}, util, false);
-      }
+      // util can round above ub, so the last point lies well beyond it.
+      const double lastX = 2 * std::max(ub, threshold);
+      expr = piecewise(
+          {{0, 0}, {0, threshold}, {threshold, 0}, {lastX, 0}}, util, false);
     } else {
       expr = threshold - util;
     }
