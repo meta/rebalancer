@@ -226,6 +226,7 @@ class Checker:
             for version in package.licenses:
                 candidate_licenses[version] = False
                 for license in package.licenses[version]:
+                    # pyrefly: ignore [incompatible-comparison]
                     if license["expiry_days"] == self.xp_days_left:
                         candidate_versions[version] += 1
                         candidate_licenses[version] = (
