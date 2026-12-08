@@ -39,7 +39,12 @@
 
 namespace facebook::algopt::lp::detail {
 
-HiGHSProblem::HiGHSProblem() = default;
+HiGHSProblem::HiGHSProblem() {
+  // HiGHS 1.16.1's Fourier-Motzkin presolve returns Solve error or Infeasible
+  // on feasible MIPs whose rows are within 1e-6 of their bounds.
+  REBALANCER_HIGHS_CALL(highs_.setOptionValue(
+      "presolve_rule_off", 1 << kPresolveRuleFourierMotzkin));
+}
 
 HiGHSProblem::~HiGHSProblem() = default;
 
