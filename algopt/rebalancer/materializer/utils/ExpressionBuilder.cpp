@@ -46,15 +46,14 @@ bool isDefaultUnbounded(std::optional<double> defaultValue, bool isUpperBound) {
     return true;
   }
 
-  if (isUpperBound) {
-    // when used as upperbound, any value bigger than the largest possible
-    // double value denotes unbounded
-    return *defaultValue >= std::numeric_limits<double>::max();
-  } else {
-    // when used as lowerbound, any value smaller than  zero (the smallest
-    // possible utilization) denotes unbounded
-    return *defaultValue <= 0;
+  // any value bigger than the largest possible double value denotes unbounded
+  // (this is how Limit.isDefaultLimitUnbounded is passed on)
+  if (*defaultValue >= std::numeric_limits<double>::max()) {
+    return true;
   }
+  // when used as lowerbound, any value smaller than zero (the smallest
+  // possible utilization) also denotes unbounded
+  return !isUpperBound && *defaultValue <= 0;
 }
 
 } // namespace

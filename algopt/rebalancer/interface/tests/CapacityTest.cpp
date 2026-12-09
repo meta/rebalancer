@@ -1147,6 +1147,40 @@ TEST_P(CapacityOptimalTest, capUtilization) {
   EXPECT_EQ(2, regionToRRUCount["region_5"]);
 }
 
+TEST_P(CapacityTest, LowerUtilizationBoundWithUnboundedDefault) {
+  auto solver =
+      initializeTestProblemSolver({.executorThreadCount = GetParam()});
+  solver->setObjectName("task");
+  solver->setContainerName("host");
+  solver->setAssignment(
+      std::map<std::string, std::vector<std::string>>{
+          {"host0", {"task0", "task1"}}, {"host1", {}}});
+  solver->addObjectDimension(
+      "mem", std::map<std::string, double>{{"task0", 1}, {"task1", 1}});
+  solver->addPartition(
+      "job",
+      std::map<std::string, std::string>{{"task0", "job0"}, {"task1", "job1"}});
+
+  // Only job0 has a lower bound; job1 has the default, which is unbounded.
+  GroupUtilizationBound bound;
+  bound.partitionName() = "job";
+  bound.boundType() = UtilizationBoundType::LOWER;
+  bound.perGroupValues()->groupLimits() = {{"job0", 2}};
+
+  CapacitySpec spec;
+  spec.scope() = "host";
+  spec.dimension() = "mem";
+  spec.limit()->type() = LimitType::ABSOLUTE;
+  spec.limit()->globalLimit() = 10;
+  spec.utilizationBound().emplace().set_groupUtilizationBound(bound);
+  solver->addConstraint(spec);
+  solver->addSolver(makeDefaultLocalSearchSolver());
+
+  // host0 holds max(1, 2) units of job0 and 1 unit of job1: 3 <= 10
+  const auto solution = solver->solve();
+  EXPECT_EQ(0, *solution.finalConstraint()->brokenCount());
+}
+
 TEST_P(CapacityOptimalTest, FixedMoveCostForGroups) {
   // In some cases, we may want to consider a "fixed" movement cost of a group
   // of objects regardless of how many objects are moved. One application of
