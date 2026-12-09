@@ -896,3 +896,21 @@ TEST_P(MinimizeContainersTest, ZeroContainerCostWithLocalSearch) {
       solver->solve(),
       "Non-positive containerCosts are not supported when using MinimizeContainerSpec with a continuous formula; 'host9' has cost 0");
 }
+
+TEST_P(MinimizeContainersTest, NewFormulaWithFilterExcludingEveryHost) {
+  auto solver = createScenario(GetParam());
+  MinimizeContainersSpec spec;
+  spec.scope() = "host";
+  spec.dimension() = "task_count";
+  spec.formula() = MinimizeContainerSpecFormula::NEW;
+  std::vector<std::string> allHosts;
+  for (const auto i : folly::irange(10)) {
+    allHosts.push_back(fmt::format("host{}", i));
+  }
+  spec.filter()->itemsBlacklist() = allHosts;
+  solver->addGoal(spec);
+
+  const auto solution = solver->solve();
+  EXPECT_EQ(0, *solution.finalObjective()->value());
+  EXPECT_EQ(*solution.initialAssignment(), *solution.assignment());
+}

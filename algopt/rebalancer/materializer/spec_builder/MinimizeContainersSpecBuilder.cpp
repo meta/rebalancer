@@ -110,6 +110,9 @@ MinimizeContainersSpecBuilder::getMinimizeContainersContinuousFormulaExpr(
     ExpressionBuilder& expressionBuilder) const {
   const ScopeItemFilterWrapper filter(*universe_, *spec_.filter(), scopeId_);
   const auto& filteredScopeItemIds = filter.getScopeItemIds();
+  if (filteredScopeItemIds.empty()) {
+    co_return const_expr(0, *universe_);
+  }
   const auto usedLimit = numUsedScopeItemLimit(filteredScopeItemIds.size());
 
   auto [objectDimensionSum, minPositiveDimensionValue] =
