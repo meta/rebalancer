@@ -2108,3 +2108,39 @@ TEST_P(
         << "host " << host << " should hold one replica of each shard";
   }
 }
+
+TEST_P(ColocateGroupsLocalSearchTest, SquaresWithGroupWithinLimit) {
+  auto solver =
+      initializeTestProblemSolver({.executorThreadCount = GetParam()});
+  solver->setObjectName("task");
+  solver->setContainerName("host");
+  solver->setAssignment(
+      std::map<std::string, std::vector<std::string>>{
+          {"host0", {"task0", "task2", "task3"}},
+          {"host1", {"task1"}},
+          {"host2", {}},
+      });
+  solver->addPartition(
+      "job",
+      std::map<std::string, std::string>{
+          {"task0", "job0"},
+          {"task1", "job0"},
+          {"task2", "job1"},
+          {"task3", "job1"}});
+
+  // job0 uses 2 hosts with a limit of 1; job1 uses 1 host with a limit of 2.
+  ColocateGroupsSpec colocateGroupsSpec;
+  colocateGroupsSpec.scope() = "host";
+  colocateGroupsSpec.partitionName() = "job";
+  colocateGroupsSpec.squares() = true;
+  colocateGroupsSpec.limits()->globalLimit() = 2;
+  colocateGroupsSpec.limits()->groupLimits() = {{"job0", 1}};
+  solver->addGoal(colocateGroupsSpec);
+
+  solver->addSolver(makeDefaultLocalSearchSolver());
+
+  const auto solution = solver->solve();
+  const auto& assignment = *solution.assignment();
+  EXPECT_EQ(assignment.at("task0"), assignment.at("task1"));
+  EXPECT_NEAR(0, *solution.finalObjective()->value(), 1e-8);
+}

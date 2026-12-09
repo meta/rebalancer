@@ -172,7 +172,7 @@ ConstraintInfo ColocateGroupsSpecBuilder::getConstraint(
   }
 
   return {
-      *spec_.squares() ? power(std::move(howManyWeightedItems), 1.1)
+      *spec_.squares() ? power(max(0, std::move(howManyWeightedItems)), 1.1)
                        : std::move(howManyWeightedItems),
       getContinuousPenaltyExpr(groupId, groupWeight, updatedInitialAssignment)};
 }
