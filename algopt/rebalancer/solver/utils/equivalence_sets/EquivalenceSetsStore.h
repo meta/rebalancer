@@ -54,6 +54,10 @@ class EquivalenceSetsStore {
       const folly::F14FastSet<std::string>& excludeConstraintNames,
       const folly::F14FastSet<std::string>& excludeGoalNames);
 
+  static interface::CustomEquivalenceSetConfig makeExclusionConfig(
+      const folly::F14FastSet<std::string>& excludeConstraintNames,
+      const folly::F14FastSet<std::string>& excludeGoalNames);
+
   /**
    * Initializes the equivalence sets for the specified search space partition,
    * constraints and goals.

@@ -171,6 +171,12 @@ void EquivalenceSetsStore::initialize(
 void EquivalenceSetsStore::initialize(
     const folly::F14FastSet<std::string>& excludeConstraintNames,
     const folly::F14FastSet<std::string>& excludeGoalNames) {
+  initialize(makeExclusionConfig(excludeConstraintNames, excludeGoalNames));
+}
+
+interface::CustomEquivalenceSetConfig EquivalenceSetsStore::makeExclusionConfig(
+    const folly::F14FastSet<std::string>& excludeConstraintNames,
+    const folly::F14FastSet<std::string>& excludeGoalNames) {
   interface::CustomEquivalenceSetConfig config;
   config.partitionNames() = {};
   // setup constraint blocklist
@@ -182,7 +188,7 @@ void EquivalenceSetsStore::initialize(
   config.goalSelectionConfig()->stringsToFilter() = std::vector<std::string>(
       excludeGoalNames.begin(), excludeGoalNames.end());
   config.goalSelectionConfig()->filterType() = FilterType::BLOCKLIST;
-  initialize(config);
+  return config;
 }
 
 void EquivalenceSetsStore::buildAndStoreInclusive(
