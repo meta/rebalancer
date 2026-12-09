@@ -117,4 +117,22 @@ CO_TEST_F(FlowSpecBuilderTest, Constraint) {
           deltaFromInitial({{"task0", "host1"}, {"task1", "host1"}})),
       1e-8);
 }
+
+CO_TEST_F(FlowSpecBuilderTest, ConstraintWithoutPairs) {
+  interface::FlowSpec spec;
+  spec.scope() = "host";
+  spec.dimension() = "cpu";
+
+  const FlowSpecBuilder specBuilder(buildUniverse(), spec);
+  const auto constraints =
+      co_await specBuilder.constraints(expressionBuilder());
+
+  // One component per ordered pair of distinct hosts. Without pairs there is
+  // no flow, which is within the default limit of 0.
+  CO_ASSERT_EQ(6, constraints.size());
+  for (const auto& constraint : constraints) {
+    EXPECT_NEAR(
+        0, evaluate(constraint, deltaFromInitial({{"task1", "host1"}})), 1e-8);
+  }
+}
 } // namespace facebook::rebalancer::materializer::tests

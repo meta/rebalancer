@@ -73,6 +73,9 @@ folly::coro::Task<std::vector<ConstraintInfo>> FlowSpecBuilder::constraints(
             expressionBuilder.isAssigned(scopeId, destinationItemId, objectId2);
         expr += weight * binary_min(assigned1, assigned2);
       }
+      if (expr == nullptr) {
+        expr = const_expr(0, *universe_);
+      }
 
       auto& destinationItemName = universe_->getEntityName(destinationItemId);
       double limit =
