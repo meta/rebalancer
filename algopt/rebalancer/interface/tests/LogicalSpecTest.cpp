@@ -210,3 +210,26 @@ TEST_P(LogicalSpecTest, OrOfAnds_NoBranch) {
   solveAndSummarise();
   checkSatisfied(false);
 }
+
+TEST_P(LogicalSpecTest, EmptyAndIsSatisfied) {
+  LogicalAndSpec las;
+  las.name() = "empty and";
+  solver->addConstraint(las);
+
+  solveAndSummarise();
+  checkSatisfied(true);
+}
+
+TEST_P(LogicalSpecTest, EmptyOrIsRejected) {
+  LogicalOrSpec los;
+  los.name() = "empty or";
+  REBALANCER_EXPECT_RUNTIME_ERROR(
+      solver->addConstraint(los),
+      "LogicalOrSpec 'empty or' must have at least one genericSpec");
+
+  MultipleOrCapacitySpec moc;
+  moc.name() = "empty multiple or";
+  REBALANCER_EXPECT_RUNTIME_ERROR(
+      solver->addConstraint(moc),
+      "MultipleOrCapacitySpec 'empty multiple or' must have at least one capacitySpec");
+}

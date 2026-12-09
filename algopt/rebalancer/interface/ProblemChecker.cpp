@@ -422,6 +422,12 @@ void ProblemChecker::addSpec(const DrainCapacitySpec& spec) {
 }
 
 void ProblemChecker::addSpec(const MultipleOrCapacitySpec& spec) {
+  if (spec.capacitySpecs()->empty()) {
+    throw std::runtime_error(
+        fmt::format(
+            "MultipleOrCapacitySpec '{}' must have at least one capacitySpec",
+            *spec.name()));
+  }
   for (const auto& capacitySpec : *spec.capacitySpecs()) {
     checkScopeExists(*capacitySpec.scope());
     checkDimensionExistsOrEmpty(*capacitySpec.dimension());
@@ -431,6 +437,12 @@ void ProblemChecker::addSpec(const MultipleOrCapacitySpec& spec) {
 }
 
 void ProblemChecker::checkLogicalOrSpec(const LogicalOrSpec& spec) {
+  if (spec.genericSpecs()->empty()) {
+    throw std::runtime_error(
+        fmt::format(
+            "LogicalOrSpec '{}' must have at least one genericSpec",
+            *spec.name()));
+  }
   for (const auto& genericSpec : *spec.genericSpecs()) {
     checkGenericSpec(genericSpec);
   }

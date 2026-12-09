@@ -31,6 +31,10 @@ LogicalAndSpecBuilder::LogicalAndSpecBuilder(
 
 folly::coro::Task<std::vector<ConstraintInfo>>
 LogicalAndSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
+  // An AND of no specs is vacuously true.
+  if (spec_.genericSpecs()->empty()) {
+    co_return std::vector<ConstraintInfo>{};
+  }
   std::vector<ExprPtr> constraints;
   for (auto& spec : *spec_.genericSpecs()) {
     const GenericSpecBuilder builder(universe_, spec);
