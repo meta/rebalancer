@@ -1839,6 +1839,29 @@ CO_TEST_F(ExpressionBuilderTest, DynamicDimensionOutOfScopeDefault) {
   EXPECT_NEAR(40, evaluate(host3, other3), 1e-8);
 }
 
+CO_TEST_F(ExpressionBuilderTest, DynamicDimensionOutOfScopeDefaultInitial) {
+  // host3 is outside the scope of disk, so its objects take the default value
+  // 10 in the metrics built on the initial assignment too
+  auto& builder = expressionBuilder();
+  auto during = co_await builder.getAbsoluteUtil(
+      UtilMetric::DURING, disk(), host(), host(3));
+  auto stayed = co_await builder.getAbsoluteUtil(
+      UtilMetric::STAYED, disk(), host(), host(3));
+  // job1 has task3 and task5 in host3
+  auto job1 = co_await builder.getAbsoluteUtil(
+      UtilMetric::AFTER, disk(), host(), host(3), job(), job(1));
+
+  auto initial = deltaFromInitial({});
+  EXPECT_NEAR(30, evaluate(during, initial), 1e-8);
+  EXPECT_NEAR(30, evaluate(stayed, initial), 1e-8);
+  EXPECT_NEAR(20, evaluate(job1, initial), 1e-8);
+
+  auto other1 = deltaFromInitial({{"task3", "host2"}});
+  EXPECT_NEAR(30, evaluate(during, other1), 1e-8);
+  EXPECT_NEAR(20, evaluate(stayed, other1), 1e-8);
+  EXPECT_NEAR(10, evaluate(job1, other1), 1e-8);
+}
+
 TEST_F(ExpressionBuilderTest, IsAssigned) {
   auto task0 = objectId("task0");
   auto task3 = objectId("task3");

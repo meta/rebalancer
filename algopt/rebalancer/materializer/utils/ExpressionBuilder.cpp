@@ -587,7 +587,11 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilInitial(
               descriptor.groupId.value(),
               containerId)
         : universe_->getContainers().getInitialObjectIds(containerId);
-    util += objectDimension.values(objectDimensionScopeItemId).sum(objectIds);
+    // a container outside a dynamic dimension's scope takes its default value
+    util += objectDimensionScope.has_value() && !objectDimensionScopeItemId
+        ? objectDimension.getDefaultValue() *
+            static_cast<double>(objectIds.size())
+        : objectDimension.values(objectDimensionScopeItemId).sum(objectIds);
   }
   co_return const_expr(util, *universe_);
 }
@@ -701,6 +705,19 @@ std::shared_ptr<ObjectVector> ExpressionBuilder::getObjectVector(
   return objectVectorDynamicWithGroupCache_.getSavedOrCompute(key, [&]() {
     const auto& objectDimension =
         universe_->getObjects().getDimension(dimensionId).at(dimensionIndex);
+    if (objectDimension.isDynamic() && !scopeItemId) {
+      // outside a dynamic dimension's scope objects take its default value
+      const auto& objectIds =
+          universe_->getPartition(partitionId).getObjectIds(groupId);
+      auto objectToValue = std::make_shared<entities::ObjectIdToDoubleMap>(
+          universe_->getNumObjects(),
+          /*defaultValue=*/0.0,
+          /*expectedNonDefaultSize=*/objectIds.size());
+      for (const auto objectId : objectIds) {
+        objectToValue->emplace(objectId, objectDimension.getDefaultValue());
+      }
+      return object_vector(std::move(objectToValue), *universe_);
+    }
     return object_vector(
         objectDimension.values(scopeItemId)
             .sliceGroup(universe_->getPartition(partitionId), groupId),
@@ -776,6 +793,15 @@ std::shared_ptr<ObjectVector> ExpressionBuilder::getInitialObjectVector(
               descriptor.groupId.value(),
               containerId)
         : universe_->getContainers().getInitialObjectIds(containerId);
+    if (objectDimensionScope.has_value() && !objectDimensionScopeItemId) {
+      // a container outside a dynamic dimension's scope takes its default
+      // value
+      for (const auto objectId : objectIds) {
+        objectToInitialValue->emplace(
+            objectId, objectDimension.getDefaultValue());
+      }
+      continue;
+    }
     const auto& dimensionValues =
         objectDimension.values(objectDimensionScopeItemId);
     for (const auto objectId : objectIds) {
