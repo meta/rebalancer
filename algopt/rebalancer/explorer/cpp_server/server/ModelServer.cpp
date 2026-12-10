@@ -13,8 +13,11 @@
 #include "rebalancer/explorer/cpp_server/lib/GroupModel.h"
 #include "rebalancer/explorer/cpp_server/lib/LoadModel.h"
 #include "rebalancer/explorer/cpp_server/lib/MetricsTabulator.h"
+#include "rebalancer/explorer/cpp_server/server/LocalSearchStages.h"
 #include "rebalancer/explorer/if/gen-cpp2/explorer_types.h"
 
+#include <fmt/core.h>
+#include <folly/container/irange.h>
 #include <folly/coro/BlockingWait.h>
 #include <folly/futures/Future.h>
 #include <thrift/lib/cpp/util/EnumUtils.h>
@@ -31,6 +34,7 @@
 #include <stack>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace facebook::rebalancer::explorer {
@@ -223,13 +227,28 @@ void ModelServer::initObjectiveNameToExpr() {
       continue;
     }
     objectiveNameToExpr_.emplace(universe_->getEntityName(constraintId), expr);
+    tupleObjectives_.push_back(
+        {.tupleIndex = static_cast<int32_t>(universe_->getConstraints()
+                                                .getConstraint(constraintId)
+                                                .getTupleIndex()),
+         .name = universe_->getEntityName(constraintId)});
   }
   for (const auto& [goalId, expr] : materialized_->userGoals) {
     if (!expr) {
       continue;
     }
     objectiveNameToExpr_.emplace(universe_->getEntityName(goalId), expr);
+    tupleObjectives_.push_back(
+        {.tupleIndex = static_cast<int32_t>(
+             universe_->getGoals().getGoal(goalId).getTupleIndex()),
+         .name = universe_->getEntityName(goalId)});
   }
+  std::sort(
+      tupleObjectives_.begin(),
+      tupleObjectives_.end(),
+      [](const auto& a, const auto& b) {
+        return std::tie(a.tupleIndex, a.name) < std::tie(b.tupleIndex, b.name);
+      });
   // Separated local-search penalties are listed under the same names that
   // MovesSummary uses for their changes.
   const auto addPenaltyObjective =
@@ -258,8 +277,8 @@ void ModelServer::initObjectiveNameToExpr() {
   if (moveStatsEnabled && allObjChangesRecorded) {
     allObjChangesInMovesSummary_ = true;
     canDisplayObjChangesInMoveSetsTable_ = true;
-  } else if (auto changes = computeObjectiveToChangePerMoveSet()) {
-    objectiveToChangePerMoveSet_.emplace(std::move(*changes));
+  } else if (auto values = computeObjectiveToValuePerMoveSet()) {
+    objectiveToValuePerMoveSet_.emplace(std::move(*values));
     canDisplayObjChangesInMoveSetsTable_ = true;
   }
 
@@ -276,7 +295,7 @@ void ModelServer::initObjectiveNameToExpr() {
 }
 
 std::optional<folly::F14FastMap<std::string, std::vector<double>>>
-ModelServer::computeObjectiveToChangePerMoveSet() const {
+ModelServer::computeObjectiveToValuePerMoveSet() const {
   if (!solution_ || !solution_->movesSummary()) {
     return std::nullopt;
   }
@@ -306,7 +325,7 @@ ModelServer::computeObjectiveToChangePerMoveSet() const {
 
   // 2. apply all the moves and collect result
   folly::F14FastMap<std::string, std::vector<double>>
-      objectiveToChangePerMoveSet;
+      objectiveToValuePerMoveSet;
   auto assignment = folly::copy(initialAssignment_);
   for (const auto& moveSet : moveSets) {
     // if there are a lot of moves, it takes too much time to apply them and
@@ -340,7 +359,7 @@ ModelServer::computeObjectiveToChangePerMoveSet() const {
     context.changes() = std::move(changeSet);
     orchestrator.apply(context, assignment);
     for (const auto& [objective, expr] : objectiveNameToExpr_) {
-      objectiveToChangePerMoveSet[objective].emplace_back(expr->value);
+      objectiveToValuePerMoveSet[objective].emplace_back(expr->value);
     }
   }
 
@@ -366,7 +385,7 @@ ModelServer::computeObjectiveToChangePerMoveSet() const {
       "time to compute change in objectives w.r.t. {} moves: {}",
       moveSets.size(),
       timer.getSeconds());
-  return objectiveToChangePerMoveSet;
+  return objectiveToValuePerMoveSet;
 }
 
 rebalancer::Assignment ModelServer::getInitialAssignment() const {
@@ -387,17 +406,17 @@ double ModelServer::getChangeInObjective(
     // change() recorded in moveSummary is (oldValue - newValue) and hence we
     // use -1 below
     return valuePtr ? -1 * valuePtr->change().value() : 0.0;
-  } else if (objectiveToChangePerMoveSet_) {
-    const auto& changePerMoveSet =
-        objectiveToChangePerMoveSet_->at(objectiveName);
-    const auto newValue = changePerMoveSet.at(moveSetIndex);
+  } else if (objectiveToValuePerMoveSet_) {
+    const auto& valuePerMoveSet =
+        objectiveToValuePerMoveSet_->at(objectiveName);
+    const auto newValue = valuePerMoveSet.at(moveSetIndex);
     const auto oldValue = (moveSetIndex >= 1)
-        ? changePerMoveSet.at(moveSetIndex - 1)
+        ? valuePerMoveSet.at(moveSetIndex - 1)
         : objectiveNameToExpr_.at(objectiveName)->value; // initial value
     return newValue - oldValue;
   } else {
     throw std::runtime_error(
-        "Unexpected call to getObjectiveChange when allObjChangesInMovesSummary_ = false and objectiveToChangePerMoveSet_ is empty");
+        "Unexpected call to getObjectiveChange when allObjChangesInMovesSummary_ = false and objectiveToValuePerMoveSet_ is empty");
   }
 }
 
@@ -1136,6 +1155,116 @@ std::vector<interface::LocalSearchProfile> ModelServer::getLocalSearchProfiles()
   }
 
   return *solution_->problemProfile()->localSearchProfiles();
+}
+
+std::vector<LocalSearchStage> ModelServer::getLocalSearchStages() const {
+  if (!solution_) {
+    return {};
+  }
+  return buildLocalSearchStages(
+      *solution_, solverSpec_, problem_->objective.size());
+}
+
+std::vector<double> ModelServer::getObjectiveValues(
+    const std::string& objectiveName,
+    const std::vector<int32_t>& steps) const {
+  const double initialValue = objectiveNameToExpr_.at(objectiveName)->value;
+  std::vector<double> values;
+  values.reserve(steps.size());
+  if (objectiveToValuePerMoveSet_) {
+    const auto& valuePerMoveSet =
+        objectiveToValuePerMoveSet_->at(objectiveName);
+    for (const auto step : steps) {
+      values.push_back(step == 0 ? initialValue : valuePerMoveSet.at(step - 1));
+    }
+    return values;
+  }
+  // MovesSummary records only the changes, so add them up.
+  double value = initialValue;
+  size_t moveSetIndex = 0;
+  for (const auto step : steps) {
+    for (; moveSetIndex < static_cast<size_t>(step); ++moveSetIndex) {
+      value += getChangeInObjective(objectiveName, moveSetIndex);
+    }
+    values.push_back(value);
+  }
+  return values;
+}
+
+std::vector<int32_t> ModelServer::trajectorySteps(
+    const TrajectoryRequest& request) const {
+  static constexpr int32_t kMaxPoints = 10000;
+  waitForMetricsAndObjectiveInit();
+  if (!solution_ || !solution_->movesSummary() ||
+      !canDisplayObjChangesInMoveSetsTable_) {
+    throw std::runtime_error(
+        "The run has no per-move-set objective changes to chart");
+  }
+  const auto numMoveSets =
+      static_cast<int32_t>(solution_->movesSummary()->size());
+  const auto begin = request.moveSetBegin().value_or(0);
+  const auto end = request.moveSetEnd().value_or(numMoveSets);
+  if (begin < 0 || begin > end || end > numMoveSets) {
+    throw std::runtime_error(
+        fmt::format(
+            "Invalid move set range [{}, {}) for {} move sets",
+            begin,
+            end,
+            numMoveSets));
+  }
+  if (*request.maxPoints() > kMaxPoints) {
+    throw std::runtime_error(
+        fmt::format(
+            "maxPoints must be at most {}, got {}",
+            kMaxPoints,
+            *request.maxPoints()));
+  }
+  return sampleSteps(begin, end, *request.maxPoints());
+}
+
+TupleTrajectoryResponse ModelServer::getTupleTrajectory(
+    const TrajectoryRequest& request) const {
+  TupleTrajectoryResponse response;
+  response.steps() = trajectorySteps(request);
+  const auto& steps = *response.steps();
+  auto& tupleValues = *response.tupleValues();
+  tupleValues.assign(
+      static_cast<size_t>(problem_->objective.size()),
+      std::vector<double>(steps.size(), 0.0));
+  for (const auto& objective : tupleObjectives_) {
+    const auto values = getObjectiveValues(objective.name, steps);
+    auto& totals = tupleValues.at(static_cast<size_t>(objective.tupleIndex));
+    for (const auto i : folly::irange(steps.size())) {
+      totals[i] += values[i];
+    }
+  }
+  return response;
+}
+
+ObjectiveTrajectoryResponse ModelServer::getObjectiveTrajectory(
+    const TrajectoryRequest& request) const {
+  ObjectiveTrajectoryResponse response;
+  response.steps() = trajectorySteps(request);
+  const auto& steps = *response.steps();
+  const auto moveSets = folly::irange(
+      static_cast<size_t>(steps.front()), static_cast<size_t>(steps.back()));
+  const auto& precision = universe_->getPrecision();
+  for (const auto& objective : tupleObjectives_) {
+    const bool changed = std::any_of(
+        moveSets.begin(), moveSets.end(), [&](const size_t moveSetIndex) {
+          return !precision.isZero(
+              getChangeInObjective(objective.name, moveSetIndex));
+        });
+    if (!changed) {
+      continue;
+    }
+    ObjectiveTrajectory trajectory;
+    trajectory.name() = objective.name;
+    trajectory.tupleIndex() = objective.tupleIndex;
+    trajectory.values() = getObjectiveValues(objective.name, steps);
+    response.objectives()->push_back(std::move(trajectory));
+  }
+  return response;
 }
 
 const Table& ModelServer::tablulateMetricCollection(

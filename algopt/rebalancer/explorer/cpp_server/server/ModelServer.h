@@ -109,6 +109,14 @@ class ModelServer {
 
   std::vector<interface::LocalSearchProfile> getLocalSearchProfiles() const;
 
+  std::vector<LocalSearchStage> getLocalSearchStages() const;
+
+  TupleTrajectoryResponse getTupleTrajectory(
+      const TrajectoryRequest& request) const;
+
+  ObjectiveTrajectoryResponse getObjectiveTrajectory(
+      const TrajectoryRequest& request) const;
+
   MoveSetsResponse getMoveSets(const MoveSetsRequest& request) const;
 
   EvaluationResult evaluate(const Assignment& assignment) const;
@@ -143,7 +151,7 @@ class ModelServer {
   void initExpressionIdToPtr(Expression* expression);
   void initObjectiveNameToExpr();
   std::optional<folly::F14FastMap<std::string, std::vector<double>>>
-  computeObjectiveToChangePerMoveSet() const;
+  computeObjectiveToValuePerMoveSet() const;
 
   static Result processQueryOnTable(const Query& query, explorer::Table table);
   const Table& tablulateMetricCollection(
@@ -155,6 +163,14 @@ class ModelServer {
       const std::string& objectiveName,
       const size_t moveSetIndex) const;
   bool isPenaltyOnlyMoveSet(size_t moveSetIndex) const;
+
+  // The objective's value after each of `steps` move sets, in ascending order.
+  std::vector<double> getObjectiveValues(
+      const std::string& objectiveName,
+      const std::vector<int32_t>& steps) const;
+  // The steps a trajectory request asks for; throws on a bad request or when
+  // the run has no per-move-set objective changes.
+  std::vector<int32_t> trajectorySteps(const TrajectoryRequest& request) const;
   std::string getGroupName(
       const std::string& objectName,
       const std::string& partitionName) const;
@@ -214,7 +230,14 @@ class ModelServer {
   bool allObjChangesInMovesSummary_ = false;
   bool problemOnlyHasSingleMoves_ = true;
   std::optional<folly::F14FastMap<std::string, std::vector<double>>>
-      objectiveToChangePerMoveSet_ = std::nullopt;
+      objectiveToValuePerMoveSet_ = std::nullopt;
+  struct TupleObjective {
+    int32_t tupleIndex;
+    std::string name;
+  };
+  // Goals and soft constraints by tuple index, then name; local-search
+  // penalties excluded.
+  std::vector<TupleObjective> tupleObjectives_;
 
   std::shared_ptr<algopt::treeprof::ExecutorWrapper> executor_;
   TableStore tableStore_;

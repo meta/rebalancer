@@ -94,6 +94,19 @@ class RebalancerExplorerHandlerBase
   folly::coro::Task<std::unique_ptr<LocalSearchProfilesResponse>>
   co_getLocalSearchProfilesV2(std::unique_ptr<Handle> handle) override;
 
+  folly::coro::Task<std::unique_ptr<LocalSearchStagesResponse>>
+  co_getLocalSearchStagesV2(std::unique_ptr<Handle> handle) override;
+
+  folly::coro::Task<std::unique_ptr<TupleTrajectoryResponse>>
+  co_getTupleTrajectoryV2(
+      std::unique_ptr<Handle> handle,
+      std::unique_ptr<TrajectoryRequest> request) override;
+
+  folly::coro::Task<std::unique_ptr<ObjectiveTrajectoryResponse>>
+  co_getObjectiveTrajectoryV2(
+      std::unique_ptr<Handle> handle,
+      std::unique_ptr<TrajectoryRequest> request) override;
+
   folly::coro::Task<std::unique_ptr<MoveSetsResponse>> co_getMoveSets(
       std::unique_ptr<Handle> handle,
       std::unique_ptr<MoveSetsRequest> request) override;

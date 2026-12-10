@@ -37,6 +37,9 @@ All 18 service methods are proxied:
 | `getTreeNodeV2`                  | `handle`, `request`                                          |
 | `getMetricDistributionV2`        | `handle`, `request`                                          |
 | `getLocalSearchProfilesV2`       | `handle`                                                     |
+| `getLocalSearchStagesV2`         | `handle`                                                     |
+| `getTupleTrajectoryV2`           | `handle`, `request`                                          |
+| `getObjectiveTrajectoryV2`       | `handle`, `request`                                          |
 | `getMoveSets`                    | `handle`, `request`                                          |
 | `editProblemV2`                  | `handle`, `request`                                          |
 | `exportTable`                    | `handle`, `request`                                          |

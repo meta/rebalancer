@@ -269,6 +269,32 @@ folly::coro::Task<std::string> mGetLocalSearchProfilesV2(
   co_return toJson(co_await c.co_getLocalSearchProfilesV2(o, handle));
 }
 
+folly::coro::Task<std::string> mGetLocalSearchStagesV2(
+    ExplorerClient& c,
+    const folly::dynamic& b,
+    RpcOptions& o) {
+  auto handle = parseArg<Handle>(b, "handle");
+  co_return toJson(co_await c.co_getLocalSearchStagesV2(o, handle));
+}
+
+folly::coro::Task<std::string> mGetTupleTrajectoryV2(
+    ExplorerClient& c,
+    const folly::dynamic& b,
+    RpcOptions& o) {
+  auto handle = parseArg<Handle>(b, "handle");
+  auto request = parseArg<TrajectoryRequest>(b, "request");
+  co_return toJson(co_await c.co_getTupleTrajectoryV2(o, handle, request));
+}
+
+folly::coro::Task<std::string> mGetObjectiveTrajectoryV2(
+    ExplorerClient& c,
+    const folly::dynamic& b,
+    RpcOptions& o) {
+  auto handle = parseArg<Handle>(b, "handle");
+  auto request = parseArg<TrajectoryRequest>(b, "request");
+  co_return toJson(co_await c.co_getObjectiveTrajectoryV2(o, handle, request));
+}
+
 folly::coro::Task<std::string>
 mGetMoveSets(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto handle = parseArg<Handle>(b, "handle");
@@ -307,6 +333,9 @@ const std::unordered_map<std::string, MethodFn>& methodTable() {
       {"getTreeNodeV2", &mGetTreeNodeV2},
       {"getMetricDistributionV2", &mGetMetricDistributionV2},
       {"getLocalSearchProfilesV2", &mGetLocalSearchProfilesV2},
+      {"getLocalSearchStagesV2", &mGetLocalSearchStagesV2},
+      {"getTupleTrajectoryV2", &mGetTupleTrajectoryV2},
+      {"getObjectiveTrajectoryV2", &mGetObjectiveTrajectoryV2},
       {"getMoveSets", &mGetMoveSets},
       {"editProblemV2", &mEditProblemV2},
       {"exportTable", &mExportTable},

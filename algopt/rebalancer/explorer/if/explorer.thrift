@@ -521,6 +521,71 @@ struct LocalSearchProfilesResponse {
   1: list<Types.LocalSearchProfile> profiles;
 }
 
+// One stage of the run's local search. A local search without stages is one
+// stage.
+struct LocalSearchStage {
+  // The stage's position in the solve; getMoveSets reports it as Stage Id.
+  1: i32 stageId;
+  // The stage's name in the solver spec, or empty when the spec names none.
+  // summary.name is the solver's "Stage-<id>: <label> (objectives:[b-e))".
+  2: string label;
+  // The objective tuple positions the stage improves, [tupleBegin, tupleEnd).
+  // Unset when the solver spec does not say.
+  3: optional i32 tupleBegin;
+  4: optional i32 tupleEnd;
+  // The stage's move sets, [moveSetBegin, moveSetEnd), counted from 0 in
+  // solver order. Unset when the saved move sets carry no stage ids.
+  5: optional i32 moveSetBegin;
+  6: optional i32 moveSetEnd;
+  // The solver's summary of the stage. finalEvaluationSummary keeps only
+  // globalStats.
+  7: Types.StageSummary summary;
+  // summary.endReason by name.
+  8: string endReason;
+}
+
+struct LocalSearchStagesResponse {
+  // Empty when the run did not solve with local search.
+  1: list<LocalSearchStage> stages;
+}
+
+struct TrajectoryRequest {
+  // The move sets to cover, [moveSetBegin, moveSetEnd), counted from 0. Unset
+  // means from the first and to the last.
+  1: optional i32 moveSetBegin;
+  2: optional i32 moveSetEnd;
+  // The most points to return. They are evenly spaced, and the first and last
+  // are always kept.
+  3: i32 maxPoints;
+}
+
+struct TupleTrajectoryResponse {
+  // Each point's step: the number of move sets applied, 0 for the initial
+  // assignment.
+  1: list<i32> steps;
+  // tupleValues[t][i] is the total of tuple position t's objectives at
+  // steps[i], local-search penalties excluded.
+  2: list<list<double>> tupleValues;
+}
+
+struct ObjectiveTrajectory {
+  1: string name;
+  // The objective's tuple position.
+  2: i32 tupleIndex;
+  // The objective's value at each of the response's steps.
+  3: list<double> values;
+}
+
+struct ObjectiveTrajectoryResponse {
+  // Each point's step: the number of move sets applied, 0 for the initial
+  // assignment.
+  1: list<i32> steps;
+  // The objectives that some move set in the range changed by more than the
+  // problem's precision, local-search penalties excluded, by tuple position
+  // and then name.
+  2: list<ObjectiveTrajectory> objectives;
+}
+
 struct ExportTableRequest {
   1: string tableName;
   2: optional Assignment assignmentA;
@@ -601,6 +666,18 @@ service RebalancerExplorerService {
   );
 
   LocalSearchProfilesResponse getLocalSearchProfilesV2(1: Handle handle);
+
+  LocalSearchStagesResponse getLocalSearchStagesV2(1: Handle handle);
+
+  TupleTrajectoryResponse getTupleTrajectoryV2(
+    1: Handle handle,
+    2: TrajectoryRequest request,
+  );
+
+  ObjectiveTrajectoryResponse getObjectiveTrajectoryV2(
+    1: Handle handle,
+    2: TrajectoryRequest request,
+  );
 
   MoveSetsResponse getMoveSets(1: Handle handle, 2: MoveSetsRequest request);
 

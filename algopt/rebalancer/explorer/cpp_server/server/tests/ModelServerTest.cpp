@@ -3,6 +3,7 @@
 #include "algopt/rebalancer/algopt_common/TestUtils.h"
 #include "algopt/rebalancer/interface/Constants.h"
 #include "algopt/rebalancer/interface/tests/utils.h"
+#include "algopt/rebalancer/interface/ThriftStrategyBuilder.h"
 #include "rebalancer/explorer/cpp_server/lib/LoadModel.h"
 #include "rebalancer/explorer/cpp_server/server/ModelServer.h"
 #include "rebalancer/explorer/cpp_server/tests/TestUtils.h"
@@ -1639,4 +1640,337 @@ CO_TEST_F(ModelServerTest, SupportsConcurrentAndRepeatedTableQueries) {
     EXPECT_EQ(results.front(), result);
   }
   EXPECT_EQ(results.front(), co_await model->getData(query));
+}
+
+namespace {
+
+// goal1 and goal2 are at tuple 0 and the broken constraints' soft parts at
+// tuple 1. Stage 0 applies move set 1; stage 1 applies move sets 2 and 3.
+// MovesSummary records each change as old - new. `goal2NoiseInLastMoveSet`
+// adds a change to goal2 in move set 2.
+std::unique_ptr<ModelServer> buildModelWithStageSolve(
+    double goal2NoiseInLastMoveSet = 0.0) {
+  MoveStatsSpec moveStatsSpec;
+  moveStatsSpec.trackContainers() = true;
+  moveStatsSpec.showAllChangedObjectivesInMovesSummary() = true;
+  auto bundle =
+      TestUtils::buildConstraintsAndGoalsBundle({std::move(moveStatsSpec)});
+
+  LocalSearchStageSolverSpec stageSolverSpec;
+  LocalSearchStageSpec goalsStage;
+  goalsStage.name() = "goals";
+  goalsStage.begin() = 0;
+  goalsStage.end() = 1;
+  LocalSearchStageSpec constraintsStage;
+  constraintsStage.name() = "constraints";
+  constraintsStage.begin() = 1;
+  constraintsStage.end() = 10;
+  stageSolverSpec.stageSpecs() = {goalsStage, constraintsStage};
+  ThriftStrategyBuilder strategyBuilder;
+  strategyBuilder.addSolver(stageSolverSpec);
+  bundle.problem()->strategy() = strategyBuilder.build();
+
+  auto moveSets = TestUtils::makeMovesSummaries({
+      {.moves =
+           {{.object = "task0",
+             .srcContainer = "host0",
+             .dstContainer = "host1"}},
+       .objectiveNameToChange =
+           {{"goal1", 4.0}, {"goal2", 2.0}, {"constraint1", 1.0}}},
+      {.moves =
+           {{.object = "task3",
+             .srcContainer = "host1",
+             .dstContainer = "host2"}},
+       .objectiveNameToChange =
+           {{"constraint2", 0.5},
+            {"soft_constraint1", -0.25},
+            {"goal1", -1.0}}},
+      {.moves =
+           {{.object = "task0",
+             .srcContainer = "host1",
+             .dstContainer = "host0"}},
+       .objectiveNameToChange = {{"constraint1", 2.0}}},
+  });
+  moveSets.at(0).stageId() = 0;
+  moveSets.at(1).stageId() = 1;
+  moveSets.at(2).stageId() = 1;
+  if (goal2NoiseInLastMoveSet != 0.0) {
+    (*moveSets.at(2).objectives())["goal2"].change() = goal2NoiseInLastMoveSet;
+  }
+  bundle.solution()->movesSummary() = std::move(moveSets);
+
+  SolverReport report;
+  report.endReason() = EndReason::HIT_TIME_LIMIT;
+  report.stagesSummaries().emplace();
+  auto& stages = *report.stagesSummaries();
+  stages.emplace_back();
+  stages.back().name() = "Stage-0: goals (objectives:[0-1))";
+  stages.back().duration() = 0.25;
+  stages.back().endReason() = EndReason::UNABLE_TO_FIND_MORE_MOVES;
+  stages.emplace_back();
+  stages.back().name() = "Stage-1: constraints (objectives:[1-10))";
+  stages.back().duration() = 3.0;
+  stages.back().endReason() = EndReason::HIT_TIME_LIMIT;
+  bundle.solution()->solverSummaries()->push_back(std::move(report));
+  return std::make_unique<ModelServer>(std::move(bundle));
+}
+
+// Each objective's value in the evaluation of the initial assignment.
+std::map<std::string, double> initialObjectiveValues(const ModelServer& model) {
+  std::map<std::string, double> values;
+  const auto evaluation =
+      model.evaluate(TestUtils::prepareAssigmentRequest({}));
+  for (const auto& expression : *evaluation.expressions()) {
+    if (*expression.type() == ExpressionType::OBJECTIVE) {
+      values[*expression.name()] = *expression.value();
+    }
+  }
+  return values;
+}
+
+ObjectiveTrajectory makeObjectiveTrajectory(
+    std::string name,
+    int32_t tupleIndex,
+    std::vector<double> values) {
+  ObjectiveTrajectory trajectory;
+  trajectory.name() = std::move(name);
+  trajectory.tupleIndex() = tupleIndex;
+  trajectory.values() = std::move(values);
+  return trajectory;
+}
+
+// Each tuple's total in the evaluation of the initial assignment.
+std::vector<double> initialTupleTotals(const ModelServer& model) {
+  std::vector<double> totals(2, 0.0);
+  const auto evaluation =
+      model.evaluate(TestUtils::prepareAssigmentRequest({}));
+  for (const auto& expression : *evaluation.expressions()) {
+    if (*expression.type() == ExpressionType::OBJECTIVE) {
+      totals.at(*expression.tupleIndex()) += *expression.value();
+    }
+  }
+  return totals;
+}
+
+} // namespace
+
+TEST_F(ModelServerTest, LocalSearchStagesOfStageSolve) {
+  const auto stageModel = buildModelWithStageSolve();
+
+  LocalSearchStage goals;
+  goals.stageId() = 0;
+  goals.label() = "goals";
+  goals.tupleBegin() = 0;
+  goals.tupleEnd() = 1;
+  goals.moveSetBegin() = 0;
+  goals.moveSetEnd() = 1;
+  goals.summary()->name() = "Stage-0: goals (objectives:[0-1))";
+  goals.summary()->duration() = 0.25;
+  goals.summary()->endReason() = EndReason::UNABLE_TO_FIND_MORE_MOVES;
+  goals.endReason() = "UNABLE_TO_FIND_MORE_MOVES";
+  LocalSearchStage constraints;
+  constraints.stageId() = 1;
+  constraints.label() = "constraints";
+  constraints.tupleBegin() = 1;
+  constraints.tupleEnd() = 2;
+  constraints.moveSetBegin() = 1;
+  constraints.moveSetEnd() = 3;
+  constraints.summary()->name() = "Stage-1: constraints (objectives:[1-10))";
+  constraints.summary()->duration() = 3.0;
+  constraints.summary()->endReason() = EndReason::HIT_TIME_LIMIT;
+  constraints.endReason() = "HIT_TIME_LIMIT";
+  const std::vector<LocalSearchStage> expected = {goals, constraints};
+
+  EXPECT_EQ(expected, stageModel->getLocalSearchStages());
+}
+
+TEST_F(ModelServerTest, LocalSearchStagesOfOptimalSolveAreEmpty) {
+  auto bundle = TestUtils::buildConstraintsAndGoalsBundle({});
+  ThriftStrategyBuilder strategyBuilder;
+  strategyBuilder.addSolver(OptimalSolverSpec());
+  bundle.problem()->strategy() = strategyBuilder.build();
+  bundle.solution()->solverSummaries()->emplace_back();
+  const ModelServer optimalModel(std::move(bundle));
+
+  EXPECT_TRUE(optimalModel.getLocalSearchStages().empty());
+}
+
+TEST_F(ModelServerTest, TupleTrajectoryOfAllMoveSets) {
+  const auto stageModel = buildModelWithStageSolve();
+  TrajectoryRequest request;
+  request.maxPoints() = 10;
+
+  const auto response = stageModel->getTupleTrajectory(request);
+
+  const auto initial = initialTupleTotals(*stageModel);
+  const std::vector<std::vector<double>> expectedValues = {
+      {initial[0], initial[0] - 6.0, initial[0] - 5.0, initial[0] - 5.0},
+      {initial[1], initial[1] - 1.0, initial[1] - 1.25, initial[1] - 3.25}};
+  EXPECT_EQ((std::vector<int32_t>{0, 1, 2, 3}), *response.steps());
+  EXPECT_EQ(expectedValues, *response.tupleValues());
+}
+
+TEST_F(ModelServerTest, TupleTrajectorySamplesARange) {
+  const auto stageModel = buildModelWithStageSolve();
+  TrajectoryRequest request;
+  request.moveSetBegin() = 1;
+  request.moveSetEnd() = 3;
+  request.maxPoints() = 2;
+
+  const auto response = stageModel->getTupleTrajectory(request);
+
+  const auto initial = initialTupleTotals(*stageModel);
+  const std::vector<std::vector<double>> expectedValues = {
+      {initial[0] - 6.0, initial[0] - 5.0},
+      {initial[1] - 1.0, initial[1] - 3.25}};
+  EXPECT_EQ((std::vector<int32_t>{1, 3}), *response.steps());
+  EXPECT_EQ(expectedValues, *response.tupleValues());
+}
+
+TEST_F(ModelServerTest, TrajectoriesRejectBadRequests) {
+  const auto stageModel = buildModelWithStageSolve();
+  TrajectoryRequest backwards;
+  backwards.moveSetBegin() = 2;
+  backwards.moveSetEnd() = 1;
+  backwards.maxPoints() = 10;
+  TrajectoryRequest tooManyPoints;
+  tooManyPoints.maxPoints() = 20000;
+  TrajectoryRequest anyRequest;
+  anyRequest.maxPoints() = 10;
+
+  REBALANCER_EXPECT_RUNTIME_ERROR(
+      stageModel->getTupleTrajectory(backwards),
+      "Invalid move set range [2, 1) for 3 move sets");
+  REBALANCER_EXPECT_RUNTIME_ERROR(
+      stageModel->getTupleTrajectory(tooManyPoints),
+      "maxPoints must be at most 10000, got 20000");
+  REBALANCER_EXPECT_RUNTIME_ERROR(
+      model->getTupleTrajectory(anyRequest),
+      "The run has no per-move-set objective changes to chart");
+  REBALANCER_EXPECT_RUNTIME_ERROR(
+      stageModel->getObjectiveTrajectory(backwards),
+      "Invalid move set range [2, 1) for 3 move sets");
+}
+
+TEST_F(ModelServerTest, ObjectiveTrajectoryOfAStage) {
+  const auto stageModel = buildModelWithStageSolve();
+  TrajectoryRequest request;
+  request.moveSetBegin() = 1;
+  request.moveSetEnd() = 3;
+  request.maxPoints() = 10;
+
+  const auto response = stageModel->getObjectiveTrajectory(request);
+
+  // goal2 changes only in move set 0, before the range.
+  auto initial = initialObjectiveValues(*stageModel);
+  const std::vector<ObjectiveTrajectory> expected = {
+      makeObjectiveTrajectory(
+          "goal1",
+          0,
+          {initial["goal1"] - 4.0,
+           initial["goal1"] - 3.0,
+           initial["goal1"] - 3.0}),
+      makeObjectiveTrajectory(
+          "constraint1",
+          1,
+          {initial["constraint1"] - 1.0,
+           initial["constraint1"] - 1.0,
+           initial["constraint1"] - 3.0}),
+      makeObjectiveTrajectory(
+          "constraint2",
+          1,
+          {initial["constraint2"],
+           initial["constraint2"] - 0.5,
+           initial["constraint2"] - 0.5}),
+      makeObjectiveTrajectory(
+          "soft_constraint1",
+          1,
+          {initial["soft_constraint1"],
+           initial["soft_constraint1"] + 0.25,
+           initial["soft_constraint1"] + 0.25}),
+  };
+  EXPECT_EQ((std::vector<int32_t>{1, 2, 3}), *response.steps());
+  EXPECT_EQ(expected, *response.objectives());
+}
+
+TEST_F(ModelServerTest, ObjectiveTrajectorySamplesTheWholeSolve) {
+  const auto stageModel = buildModelWithStageSolve();
+  TrajectoryRequest request;
+  request.maxPoints() = 2;
+
+  const auto response = stageModel->getObjectiveTrajectory(request);
+
+  auto initial = initialObjectiveValues(*stageModel);
+  const std::vector<ObjectiveTrajectory> expected = {
+      makeObjectiveTrajectory(
+          "goal1", 0, {initial["goal1"], initial["goal1"] - 3.0}),
+      makeObjectiveTrajectory(
+          "goal2", 0, {initial["goal2"], initial["goal2"] - 2.0}),
+      makeObjectiveTrajectory(
+          "constraint1",
+          1,
+          {initial["constraint1"], initial["constraint1"] - 3.0}),
+      makeObjectiveTrajectory(
+          "constraint2",
+          1,
+          {initial["constraint2"], initial["constraint2"] - 0.5}),
+      makeObjectiveTrajectory(
+          "soft_constraint1",
+          1,
+          {initial["soft_constraint1"], initial["soft_constraint1"] + 0.25}),
+  };
+  EXPECT_EQ((std::vector<int32_t>{0, 3}), *response.steps());
+  EXPECT_EQ(expected, *response.objectives());
+}
+
+TEST_F(ModelServerTest, ObjectiveTrajectorySkipsChangesWithinPrecision) {
+  const auto stageModel =
+      buildModelWithStageSolve(/*goal2NoiseInLastMoveSet=*/1e-12);
+  TrajectoryRequest request;
+  request.moveSetBegin() = 1;
+  request.moveSetEnd() = 3;
+  request.maxPoints() = 2;
+
+  const auto response = stageModel->getObjectiveTrajectory(request);
+
+  std::vector<std::string> names;
+  for (const auto& objective : *response.objectives()) {
+    names.push_back(*objective.name());
+  }
+  EXPECT_EQ(
+      (std::vector<std::string>{
+          "goal1", "constraint1", "constraint2", "soft_constraint1"}),
+      names);
+}
+
+TEST_F(ModelServerTest, ObjectiveTrajectoryOfReplayedMoveSets) {
+  // MovesSummary records no changes here, so the explorer replays the moves.
+  // MoveSetsWithObjectiveNamesAndAppliedValues checks the same changes.
+  const auto replayModel = getModelWithConstraintsAndGoals();
+  TrajectoryRequest request;
+  request.moveSetEnd() = 2;
+  request.maxPoints() = 10;
+
+  const auto response = replayModel->getObjectiveTrajectory(request);
+
+  auto initial = initialObjectiveValues(*replayModel);
+  const std::map<std::string, std::vector<double>> expected = {
+      {"goal2", {initial["goal2"], initial["goal2"] - 8, initial["goal2"] - 9}},
+      {"constraint1",
+       {initial["constraint1"],
+        initial["constraint1"] - 3,
+        initial["constraint1"] - 3}},
+      {"constraint2",
+       {initial["constraint2"],
+        initial["constraint2"] - 3,
+        initial["constraint2"] - 3}},
+  };
+  std::map<std::string, std::vector<double>> actual;
+  for (const auto& objective : *response.objectives()) {
+    if (expected.contains(*objective.name())) {
+      actual[*objective.name()] = *objective.values();
+    }
+  }
+  EXPECT_EQ((std::vector<int32_t>{0, 1, 2}), *response.steps());
+  EXPECT_EQ(expected, actual);
 }

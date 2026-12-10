@@ -135,6 +135,36 @@ RebalancerExplorerHandlerBase::co_getLocalSearchProfilesV2(
   co_return std::move(response);
 }
 
+folly::coro::Task<std::unique_ptr<LocalSearchStagesResponse>>
+RebalancerExplorerHandlerBase::co_getLocalSearchStagesV2(
+    std::unique_ptr<Handle> handle) {
+  [[maybe_unused]] const TimeLogger logger("getLocalSearchStagesV2");
+  auto backend = co_await getBackend(*handle);
+  auto response = std::make_unique<LocalSearchStagesResponse>();
+  response->stages() = backend->getLocalSearchStages();
+  co_return std::move(response);
+}
+
+folly::coro::Task<std::unique_ptr<TupleTrajectoryResponse>>
+RebalancerExplorerHandlerBase::co_getTupleTrajectoryV2(
+    std::unique_ptr<Handle> handle,
+    std::unique_ptr<TrajectoryRequest> request) {
+  [[maybe_unused]] const TimeLogger logger("getTupleTrajectoryV2");
+  auto backend = co_await getBackend(*handle);
+  co_return std::make_unique<TupleTrajectoryResponse>(
+      backend->getTupleTrajectory(*request));
+}
+
+folly::coro::Task<std::unique_ptr<ObjectiveTrajectoryResponse>>
+RebalancerExplorerHandlerBase::co_getObjectiveTrajectoryV2(
+    std::unique_ptr<Handle> handle,
+    std::unique_ptr<TrajectoryRequest> request) {
+  [[maybe_unused]] const TimeLogger logger("getObjectiveTrajectoryV2");
+  auto backend = co_await getBackend(*handle);
+  co_return std::make_unique<ObjectiveTrajectoryResponse>(
+      backend->getObjectiveTrajectory(*request));
+}
+
 folly::coro::Task<std::unique_ptr<EditProblemResponse>>
 RebalancerExplorerHandlerBase::co_editProblemV2(
     std::unique_ptr<Handle> handle,
