@@ -16,6 +16,8 @@ describe('entity view state in the URL', () => {
       movedOnly: null,
       limit: 25,
       tab: 'rows',
+      flowScope: null,
+      detail: null,
     });
   });
 
@@ -31,6 +33,8 @@ describe('entity view state in the URL', () => {
       search: 'web',
       movedOnly: true,
       tab: 'distributions',
+      flowScope: 'failure_domain',
+      detail: 's321055994__2',
     };
     const qs = searchParamsFromViewState(state);
     expect(viewStateFromSearchParams(new URLSearchParams(qs))).toEqual(state);
@@ -44,10 +48,14 @@ describe('entity view state in the URL', () => {
 
   it('reads an unknown order direction or tab as default', () => {
     const state = viewStateFromSearchParams(
-      new URLSearchParams('orderDirection=7&show=other&tab=nope'),
+      new URLSearchParams(
+        'orderDirection=7&show=other&tab=nope&flowScope=&detail=',
+      ),
     );
     expect(state.orderDirection).toBe(OrderDirection.ASCENDING);
     expect(state.movedOnly).toBeNull();
     expect(state.tab).toBe('rows');
+    expect(state.flowScope).toBeNull();
+    expect(state.detail).toBeNull();
   });
 });

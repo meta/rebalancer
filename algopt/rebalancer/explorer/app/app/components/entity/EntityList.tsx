@@ -770,9 +770,11 @@ export default function EntityList({
             alignItems: 'center',
             gap: 0.75,
             height: 32,
-            width: 248,
+            flex: '0 1 256px',
+            minWidth: 180,
             maxWidth: '100%',
-            px: 1.25,
+            pl: 1.25,
+            pr: 0.5,
             borderRadius: radius('md'),
             border: `1px solid ${COLOR.borderStrong}`,
             bgcolor: COLOR.bgSurface,
@@ -780,6 +782,7 @@ export default function EntityList({
               borderColor: COLOR.action,
               ...focusRing(1),
             },
+            '@media (max-width: 760px)': {flex: '1 1 100%'},
           }}>
           <Search
             size={14}
@@ -822,12 +825,17 @@ export default function EntityList({
               sx={{
                 display: 'grid',
                 placeItems: 'center',
+                width: 24,
+                height: 24,
+                flexShrink: 0,
                 p: 0,
                 border: 0,
+                borderRadius: radius('xs'),
                 bgcolor: 'transparent',
                 color: COLOR.textTertiary,
                 cursor: 'pointer',
-                '&:hover': {color: COLOR.textPrimary},
+                '&:hover': {bgcolor: COLOR.bgSubtle, color: COLOR.textPrimary},
+                '&:focus-visible': focusRing(),
               }}>
               <X size={14} />
             </Box>

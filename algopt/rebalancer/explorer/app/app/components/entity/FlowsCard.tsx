@@ -314,11 +314,20 @@ export default function FlowsCard({
                     sx={{
                       display: 'grid',
                       placeItems: 'center',
+                      width: 24,
+                      height: 24,
+                      flexShrink: 0,
                       p: 0,
                       border: 0,
+                      borderRadius: radius('xs'),
                       bgcolor: 'transparent',
                       color: COLOR.textTertiary,
                       cursor: 'pointer',
+                      '&:hover': {
+                        bgcolor: COLOR.bgSubtle,
+                        color: COLOR.textPrimary,
+                      },
+                      '&:focus-visible': focusRing(),
                     }}>
                     <X size={12} />
                   </Box>
@@ -362,7 +371,7 @@ export default function FlowsCard({
                     sx={{
                       display: 'grid',
                       gridTemplateColumns:
-                        'minmax(140px, 1.1fr) 20px minmax(140px, 1.1fr) minmax(110px, 1fr) 96px 76px',
+                        'minmax(140px, 1.1fr) 20px minmax(140px, 1.1fr) minmax(110px, 1fr) 92px 58px',
                       columnGap: 1.5,
                       alignItems: 'center',
                       px: 2,

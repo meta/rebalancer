@@ -208,12 +208,20 @@ export default function GroupByPopover({
                 sx={{
                   display: 'grid',
                   placeItems: 'center',
+                  width: 24,
+                  height: 24,
+                  flexShrink: 0,
                   p: 0,
                   border: 0,
+                  borderRadius: radius('xs'),
                   bgcolor: 'transparent',
                   color: COLOR.textTertiary,
                   cursor: 'pointer',
-                  '&:hover': {color: COLOR.textPrimary},
+                  '&:hover': {
+                    bgcolor: COLOR.bgSubtle,
+                    color: COLOR.textPrimary,
+                  },
+                  '&:focus-visible': focusRing(),
                 }}>
                 <X size={14} />
               </Box>

@@ -108,7 +108,7 @@ export default function EntitySummaryStrip({
     '@media (max-width: 1180px)': {
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
     },
-    '@media (max-width: 760px)': {gridTemplateColumns: '1fr'},
+    '@media (max-width: 480px)': {gridTemplateColumns: '1fr'},
   } as const;
 
   if (kind === 'object') {

@@ -5,7 +5,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Box, Skeleton, Tab, Tabs} from '@mui/material';
 import {useSearchParams} from 'next/navigation';
 
-import {useDetailPaneActions} from '@/app/components/detail-pane/DetailPaneContext';
+import {useDetailPane} from '@/app/components/detail-pane/DetailPaneContext';
 import EntityList from '@/app/components/entity/EntityList';
 import EntitySiblingSwitcher from '@/app/components/entity/EntitySiblingSwitcher';
 import EntitySummaryStrip from '@/app/components/entity/EntitySummaryStrip';
@@ -173,7 +173,7 @@ export default function EntityView({
     error: handleError,
   } = useRebalancerHandle();
   const {metadata} = useProblemMetadata();
-  const {open: openPane} = useDetailPaneActions();
+  const {content: paneContent, open: openPane} = useDetailPane();
   const searchParams = useSearchParams();
 
   const [viewState, setViewState] = useState<ViewState>(() =>
@@ -192,11 +192,56 @@ export default function EntityView({
   );
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
-  // Optional flow aggregation scope chosen by the user on the objects page.
-  const [pickedFlowScope, setPickedFlowScope] = useState<string | null>(null);
   const {ref: listRef, width: listWidth} = useElementWidth();
 
-  useUrlStateSync(() => searchParamsFromViewState(viewState), [viewState]);
+  // Open a deep-linked detail panel (`?detail=<id>`) once on mount.
+  const initialDetailDone = useRef(false);
+  useEffect(() => {
+    if (
+      initialDetailDone.current ||
+      handle == null ||
+      runId == null ||
+      viewState.detail == null
+    ) {
+      return;
+    }
+    initialDetailDone.current = true;
+    if (partition != null) {
+      openPane({
+        kind: 'group',
+        payload: {partition, group: viewState.detail, handle, runId},
+      });
+    } else {
+      openPane({
+        kind: 'entity',
+        payload: {entity: entityName, id: viewState.detail, handle, runId},
+      });
+    }
+  }, [handle, runId, partition, entityName, viewState.detail, openPane]);
+
+  // Keep the URL `detail` parameter in sync with the open panel for this page.
+  const openDetailId =
+    partition != null
+      ? paneContent?.kind === 'group' &&
+        paneContent.payload.partition === partition
+        ? paneContent.payload.group
+        : null
+      : paneContent?.kind === 'entity' &&
+          paneContent.payload.entity === entityName
+        ? paneContent.payload.id
+        : null;
+  const syncedViewState = useMemo(
+    () =>
+      initialDetailDone.current || viewState.detail == null
+        ? {...viewState, detail: openDetailId}
+        : viewState,
+    [viewState, openDetailId],
+  );
+
+  useUrlStateSync(
+    () => searchParamsFromViewState(syncedViewState),
+    [syncedViewState],
+  );
 
   const kind = partition != null ? 'partition' : kindOf(metadata, entityName);
   // A partition page is always grouped by its partition.
@@ -246,17 +291,26 @@ export default function EntityView({
   }, [kind, metadata]);
   const flowKey =
     kind === 'object'
-      ? pickedFlowScope != null &&
-        availableFlowScopes?.includes(pickedFlowScope)
-        ? pickedFlowScope
+      ? viewState.flowScope != null &&
+        availableFlowScopes?.includes(viewState.flowScope)
+        ? viewState.flowScope
         : (metadata?.containerName ?? null)
       : moveKey;
+  const containerFlows = useMemo(
+    () =>
+      moves?.moved != null && metadata != null
+        ? flows(moves.moved, metadata.containerName)
+        : [],
+    [moves, metadata],
+  );
   const flowList = useMemo(
     () =>
-      moves?.moved != null && flowKey != null
-        ? flows(moves.moved, flowKey)
-        : [],
-    [moves, flowKey],
+      flowKey === metadata?.containerName
+        ? containerFlows
+        : moves?.moved != null && flowKey != null
+          ? flows(moves.moved, flowKey)
+          : [],
+    [moves, flowKey, metadata, containerFlows],
   );
 
   // The rows the changed view keeps: moved objects, or the items that moved
@@ -882,7 +936,7 @@ export default function EntityView({
           metadata={metadata}
           moves={moves}
           total={total}
-          flows={flowList}
+          flows={kind === 'object' ? containerFlows : flowList}
           itemMoves={itemMoveCounts}
           groupMoved={groupMoved}
           fields={fields}
@@ -968,7 +1022,8 @@ export default function EntityView({
                   ? scope => {
                       const prevSrc = `src.${flowKey}`;
                       const prevDst = `dst.${flowKey}`;
-                      setPickedFlowScope(scope);
+                      const nextScope =
+                        scope === metadata.containerName ? null : scope;
                       // Drop only flow filters that referenced the previous scope.
                       setViewState(prev => {
                         const nextFilters = prev.filters.filter(
@@ -987,9 +1042,15 @@ export default function EntityView({
                               )
                             ),
                         );
-                        return nextFilters.length === prev.filters.length
-                          ? prev
-                          : {...prev, filters: nextFilters, offset: 0};
+                        return {
+                          ...prev,
+                          flowScope: nextScope,
+                          filters: nextFilters,
+                          offset:
+                            nextFilters.length === prev.filters.length
+                              ? prev.offset
+                              : 0,
+                        };
                       });
                     }
                   : undefined

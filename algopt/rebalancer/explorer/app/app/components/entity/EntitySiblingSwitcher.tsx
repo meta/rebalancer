@@ -143,11 +143,20 @@ export default function EntitySiblingSwitcher({
                   sx={{
                     display: 'grid',
                     placeItems: 'center',
+                    width: 24,
+                    height: 24,
+                    flexShrink: 0,
                     p: 0,
                     border: 0,
+                    borderRadius: radius('xs'),
                     bgcolor: 'transparent',
                     color: COLOR.textTertiary,
                     cursor: 'pointer',
+                    '&:hover': {
+                      bgcolor: COLOR.bgSubtle,
+                      color: COLOR.textPrimary,
+                    },
+                    '&:focus-visible': focusRing(),
                   }}>
                   <X size={13} />
                 </Box>

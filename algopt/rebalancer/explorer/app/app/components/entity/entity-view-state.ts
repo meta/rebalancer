@@ -27,6 +27,10 @@ export interface ViewState {
   movedOnly: boolean | null;
   // Active page tab: rows table (default) or metric distributions.
   tab: EntityPageTab;
+  // Scope used to aggregate Movement flows on the objects page; null = container.
+  flowScope: string | null;
+  // Row id open in the right detail side panel, if any.
+  detail: string | null;
 }
 
 export const DEFAULT_PAGE_SIZE = 25;
@@ -51,6 +55,14 @@ export function viewStateFromSearchParams(
     movedOnly:
       parsed.show === 'moved' ? true : parsed.show === 'all' ? false : null,
     tab: parsed.tab === 'distributions' ? 'distributions' : 'rows',
+    flowScope:
+      typeof parsed.flowScope === 'string' && parsed.flowScope !== ''
+        ? parsed.flowScope
+        : null,
+    detail:
+      typeof parsed.detail === 'string' && parsed.detail !== ''
+        ? parsed.detail
+        : null,
   };
 }
 
@@ -86,6 +98,12 @@ export function searchParamsFromViewState(viewState: ViewState): string {
   }
   if (viewState.tab !== 'rows') {
     obj.tab = viewState.tab;
+  }
+  if (viewState.flowScope != null) {
+    obj.flowScope = viewState.flowScope;
+  }
+  if (viewState.detail != null) {
+    obj.detail = viewState.detail;
   }
   return stringifyQs(obj);
 }
