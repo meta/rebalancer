@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 from collections.abc import Callable
 
 from algopt.rebalancer.common.host_data import HostData

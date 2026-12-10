@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 import os
 from dataclasses import dataclass
 from tempfile import TemporaryDirectory

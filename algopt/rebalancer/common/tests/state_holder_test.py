@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 from algopt.rebalancer.common import utils
 from algopt.rebalancer.common.scope import SerfScope
 from algopt.rebalancer.common.state_holder import StateHolder

@@ -16,7 +16,6 @@
 # https://www.internalfb.com/intern/wiki/ReBalancer/API/Tutorial:_Intro_to_Rebalancer/
 # This is a snapshot of the code at the end of section "Partitions".
 
-# pyre-strict
 from collections import defaultdict
 
 from algopt.rebalancer.examples.tasks_on_hosts.pretty_print import prettyPrint

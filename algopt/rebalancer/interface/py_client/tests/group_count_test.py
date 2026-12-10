@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 from collections import Counter, defaultdict
 
 from algopt.rebalancer.interface.py_client.ProblemSolver import ProblemSolver

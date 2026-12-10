@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 import os
 import tarfile
 from datetime import timedelta

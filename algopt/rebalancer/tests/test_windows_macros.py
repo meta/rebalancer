@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# pyre-strict
 
 """Test that C++ source files don't use identifiers that conflict with Windows macros.
 

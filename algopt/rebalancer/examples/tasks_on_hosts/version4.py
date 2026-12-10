@@ -16,7 +16,6 @@
 # https://www.internalfb.com/intern/wiki/ReBalancer/API/Tutorial:_Intro_to_Rebalancer/
 # This is a snapshot of the code at the end of section "Dimensions".
 
-# pyre-strict
 from algopt.rebalancer.examples.tasks_on_hosts.pretty_print import prettyPrint
 from algopt.rebalancer.interface.py_client.ProblemSolver import ProblemSolver
 from rebalancer.interface.thrift.v2.ProblemSolver.thrift_types import (

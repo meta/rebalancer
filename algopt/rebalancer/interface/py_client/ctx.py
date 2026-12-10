@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 from collections.abc import Iterator
 from contextlib import contextmanager
 

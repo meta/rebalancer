@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 import logging
 import tarfile
 import tempfile

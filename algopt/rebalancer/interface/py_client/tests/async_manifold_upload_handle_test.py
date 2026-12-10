@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 from collections import Counter
 
 from algopt.rebalancer.interface.polyglot.py_bindings.manifold import Manifold

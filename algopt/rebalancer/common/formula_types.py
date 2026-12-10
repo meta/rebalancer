@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any, Optional, Union

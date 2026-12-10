@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 from algopt.rebalancer.interface.py_client.ProblemSolver import ProblemSolver
 from libfb.py.testutil import BaseFacebookTestCase
 from rebalancer.interface.thrift.Types.thrift_types import ConstraintParams

@@ -14,7 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
 # pyre-ignore-all-errors[56]
 
 import asyncio

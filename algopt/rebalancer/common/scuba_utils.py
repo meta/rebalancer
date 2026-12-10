@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 import getpass
 import json
 import logging

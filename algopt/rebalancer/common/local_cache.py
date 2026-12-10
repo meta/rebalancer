@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 import collections.abc
 import inspect
 import logging

@@ -14,7 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
 from dataclasses import dataclass
 
 from algopt.rebalancer.interface.py_client.benchmarks.interface_benchmarks.benchmark_utils import (

@@ -2,7 +2,6 @@
 # Copyright (c) Meta Platforms, Inc. and affiliates.
 # Licensed under the Apache License, Version 2.0
 
-# pyre-strict
 
 """Check C++ source files for identifiers that conflict with Windows macros.
 

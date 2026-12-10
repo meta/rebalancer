@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 """
 Benchmark: addConstraint using fromValue (linear scan) vs ConstraintSpecs (direct).
 

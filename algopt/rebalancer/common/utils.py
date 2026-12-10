@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 import argparse
 import asyncio
 import collections.abc

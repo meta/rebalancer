@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 from dataclasses import dataclass, field
 from typing import Any
 

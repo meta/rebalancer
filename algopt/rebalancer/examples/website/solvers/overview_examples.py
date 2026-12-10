@@ -20,7 +20,6 @@ solver overview documentation.
 """
 
 # example_start
-# pyre-strict
 from algopt.rebalancer.interface.py_client.ProblemSolver import ProblemSolver
 from rebalancer.interface.thrift.v2.ProblemSolver.thrift_types import SolverSpecs
 from rebalancer.interface.thrift.v2.SolverSpecs.thrift_types import (

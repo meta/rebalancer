@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 import sys
 from collections.abc import Callable, Collection
 

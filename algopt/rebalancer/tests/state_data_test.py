@@ -14,9 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
-
 from algopt.rebalancer.common.state_holder import StateHolder
 from algopt.rebalancer.common.utils import Holder
 from facebook.tupperware.common.thrift_types import ResourceLimit

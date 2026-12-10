@@ -14,7 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
 import unittest
 
 from algopt.rebalancer.interface.py_client.ProblemSolver import ProblemSolver

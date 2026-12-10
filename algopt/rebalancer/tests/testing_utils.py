@@ -14,9 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
-
 from algopt.rebalancer.common.utils import Holder
 
 

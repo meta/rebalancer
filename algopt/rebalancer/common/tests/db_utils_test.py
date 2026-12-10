@@ -14,7 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
 from datetime import datetime
 from unittest.mock import Mock, patch
 

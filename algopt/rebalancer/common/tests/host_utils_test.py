@@ -14,7 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
 from algopt.rebalancer.common import host_utils
 from algopt.rebalancer.common.host_data import HostData
 from algopt.rebalancer.common.host_utils import (

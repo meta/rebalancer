@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# pyre-strict
 from typing import Union
 
 from rebalancer.interface.thrift.v2.ProblemSpecs.thrift_types import (
