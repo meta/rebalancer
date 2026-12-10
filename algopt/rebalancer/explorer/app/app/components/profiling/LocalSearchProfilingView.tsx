@@ -1,438 +1,144 @@
 'use client';
 
-import {Fragment, useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 
-import {Box, Paper, Skeleton, Tooltip} from '@mui/material';
-import {Activity, ChevronRight} from 'lucide-react';
+import {Box, Skeleton} from '@mui/material';
+import Link from 'next/link';
+import {useParams, useSearchParams} from 'next/navigation';
 
-import {
-  kpiTone,
-  Unit,
-  WordValue,
-  endReasonWords,
-} from '@/app/components/overview/OverviewTiles';
-import Sparkline from '@/app/components/overview/Sparkline';
-import {
-  useEvaluationSummary,
-  useMoveSetDeltas,
-} from '@/app/components/overview/useRunOverviewData';
+import {constraintsObjectivesHref} from '@/app/components/overview/links';
+import {useEvaluationSummary} from '@/app/components/overview/useRunOverviewData';
 import PageHead, {PageContainer} from '@/app/components/shell/PageHead';
-import {
-  endReasonMeaning,
-  endReasonTone,
-} from '@/app/components/shell/RunStatus';
-import {TABLE_SX} from '@/app/components/table/tableSx';
-import Delta, {changeTone} from '@/app/components/ui/Delta';
-import HintIcon from '@/app/components/ui/HintIcon';
-import KpiCard, {KpiValue} from '@/app/components/ui/KpiCard';
-import {Count} from '@/app/components/ui/Pill';
-import SectionHeader from '@/app/components/ui/SectionHeader';
 import {EmptyState, ErrorState} from '@/app/components/ui/StateViews';
-import Tag from '@/app/components/ui/Tag';
-import TupleBadge from '@/app/components/ui/TupleBadge';
 import {useProblemMetadata} from '@/lib/contexts/ProblemMetadataContext';
 import {useRebalancerHandle} from '@/lib/contexts/RebalancerHandleContext';
+import type {LocalSearchStage} from '@/lib/rebalancer-explorer-types';
+import {decodeRunId, encodeRunId} from '@/lib/run-id';
 import {
-  formatCompact,
-  formatCount,
-  formatPercentChange,
-  formatRuntime,
-  formatSignedCompact,
-  precise,
-} from '@/lib/format';
+  buildTrace,
+  layout,
+  searchMode,
+  stageOfStep,
+  uniq,
+  type SolveTrace,
+  type Spacing,
+} from '@/lib/solve-trace';
+import {asString, parseQs, stringifyQs, useUrlStateSync} from '@/lib/url-state';
+
+import MoveSetDrawer from './MoveSetDrawer';
+import StageDetail, {type StageTab} from './StageDetail';
+import StagesCard, {type StagesView} from './StagesCard';
+import type {Priorities} from './SolverParts';
 import {
-  moveTypeName,
-  profileObjectiveNames,
-  profileRows,
-  type ProfileRow,
-} from '@/lib/local-search';
-import {thinSeries} from '@/lib/overview';
-import {priorityLabel, tupleColor} from '@/lib/priority-colors';
-import {fetchLocalSearchProfiles} from '@/lib/rebalancer-explorer-api';
-import type {
-  LocalSearchProfile,
-  ProblemMetadata,
-} from '@/lib/rebalancer-explorer-types';
+  OneModelKpis,
+  OptimalChanges,
+  SolverKpis,
+  solveVerdict,
+  Sources,
+  StagePicker,
+  StandOut,
+  Unavailable,
+  type InitialFinal,
+} from './SolverSummary';
 import {
-  COLOR,
-  focusRing,
-  MONO_TEXT,
-  radius,
-  TEXT,
-  TEXT_DISABLED,
-  WEIGHT,
-} from '@/lib/ui-tokens';
+  useLocalSearchProfiles,
+  useLocalSearchStages,
+  useStageSeries,
+  useTrajectoryEnds,
+} from './useLocalSearchData';
 
-import LocalSearchProfileCard, {formatNumber} from './LocalSearchProfileCard';
-import StepByStepCharts from './StepByStepCharts';
+const PAGE_TITLE = 'Local Search';
+const PAGE_SUB = 'How the solver got from the initial to the final assignment.';
+// Widgets that use ← and → themselves; the page's stage keys skip them.
+const ARROW_KEY_WIDGETS =
+  '[role="tablist"], [role="group"], [role="radiogroup"], [role="slider"], [role="listbox"], [role="menu"]';
 
-const PAGE_SUB =
-  'How the search progressed: one profile per priority. Useful when a run is slow, stops early or plateaus.';
-
-// Objective names in a row before "+N".
-const NAMES_SHOWN = 2;
-
-const EVENTS_HINT =
-  'Runs of a move type the local search profiler recorded (getLocalSearchProfilesV2). Runs of one move type on a plateau are merged into one event, so an event is not one move.';
-const TIME_HINT =
-  "The events' durations added up. Every profile of one solve shares the same events, so they show the same time.";
-const CHANGE_HINT =
-  "The priority's total before the first event and after the last, and the change. Lower is better.";
-const SEARCH_HINT =
-  'The value after each event. Flat when no event changed it.';
-
-/** Solver, end reason, runtime and steps, from the run metadata. */
-function SolverKpis({
-  metadata,
-  profileCount,
-}: {
-  metadata: ProblemMetadata;
-  profileCount: number | null;
-}) {
-  const reason = metadata.solverEndReason;
-  const meaning = endReasonMeaning(reason);
-  return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-        gap: 2,
-        '@media (max-width: 1180px)': {
-          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-        },
-        '@media (max-width: 760px)': {gridTemplateColumns: '1fr'},
-      }}>
-      <KpiCard label="Solver" hint="The solver type, from the run metadata.">
-        <WordValue>{metadata.solverType}</WordValue>
-      </KpiCard>
-      <KpiCard
-        label="End reason"
-        hint={`${meaning != null ? `${meaning} ` : ''}Why the solver stopped (EndReason).`}
-        tone={kpiTone(endReasonTone(reason))}
-        sub={
-          <Box
-            component="span"
-            sx={{
-              ...MONO_TEXT,
-              fontSize: TEXT['2xs'],
-              display: 'block',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}>
-            {reason}
-          </Box>
-        }>
-        <WordValue>{endReasonWords(reason) ?? reason}</WordValue>
-      </KpiCard>
-      <KpiCard label="Runtime" hint="Total solver runtime.">
-        <Tooltip title={`${metadata.totalRuntime} s`}>
-          <span>
-            <KpiValue>{formatRuntime(metadata.totalRuntime)}</KpiValue>
-          </span>
-        </Tooltip>
-      </KpiCard>
-      <KpiCard
-        label="Steps"
-        hint="Solver steps (move sets) between the initial and final assignments."
-        sub={
-          profileCount == null
-            ? undefined
-            : profileCount === 1
-              ? '1 local search profile'
-              : `${formatCount(profileCount)} local search profiles`
-        }>
-        {metadata.numSteps != null ? (
-          <KpiValue>{formatCount(metadata.numSteps)}</KpiValue>
-        ) : (
-          <Unit>Not recorded</Unit>
-        )}
-      </KpiCard>
-    </Box>
-  );
+interface Selection {
+  // The selected stage's index; null for none.
+  stage: number | null;
+  tab: StageTab;
+  view: StagesView;
+  spacing: Spacing;
+  netAll: boolean;
+  prioritiesAll: boolean;
+  stepsAll: boolean;
+  // The move set open in the side panel.
+  moveSet: number | null;
 }
 
-function HeadCell({
-  label,
-  hint,
-  num = false,
-  width,
-}: {
-  label: string;
-  hint?: string;
-  num?: boolean;
-  width?: number;
-}) {
-  return (
-    <th className={num ? 'num' : undefined} style={{width}}>
-      <Box
-        component="span"
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 0.5,
-          justifyContent: num ? 'flex-end' : 'flex-start',
-        }}>
-        {label}
-        {hint != null && <HintIcon title={hint} label={`Help: ${label}`} />}
-      </Box>
-    </th>
-  );
+const TABS: readonly StageTab[] = [
+  'overview',
+  'priorities',
+  'objectives',
+  'steps',
+  'last',
+];
+
+function wholeNumber(value: unknown): number | null {
+  const s = asString(value);
+  return s != null && /^\d+$/.test(s) ? Number(s) : null;
 }
 
-/** Start → end in short form, and the change with its percentage. */
-function StartEnd({row}: {row: ProfileRow}) {
-  if (row.start == null || row.end == null) {
-    return <Box sx={{color: TEXT_DISABLED}}>—</Box>;
+function parseSelection(searchParams: URLSearchParams): Selection {
+  const q = parseQs(searchParams);
+  const tab = asString(q.tab);
+  const view = asString(q.view);
+  const spacing = asString(q.spacing);
+  return {
+    stage: wholeNumber(q.stage),
+    tab: TABS.includes(tab as StageTab) ? (tab as StageTab) : 'overview',
+    view: view === 'net' || view === 'table' ? view : 'lanes',
+    spacing: spacing === 'step' || spacing === 'time' ? spacing : 'stage',
+    netAll: asString(q.netAll) === '1',
+    prioritiesAll: asString(q.prioritiesAll) === '1',
+    stepsAll: asString(q.stepsAll) === '1',
+    moveSet: wholeNumber(q.move),
+  };
+}
+
+function serializeSelection(s: Selection): string {
+  const query: Record<string, unknown> = {};
+  if (s.stage != null) {
+    query.stage = s.stage;
   }
-  const tone = changeTone(row.change);
-  const pct = formatPercentChange(row.change, row.start);
-  return (
-    <Tooltip
-      title={`${precise(row.start)} → ${precise(row.end)}, change ${precise(row.change)}`}>
-      <Box sx={{fontSize: TEXT.xs, whiteSpace: 'nowrap'}}>
-        <Box component="span" sx={{color: COLOR.textTertiary}}>
-          {formatCompact(row.start)}
-        </Box>{' '}
-        <Box component="span" aria-label="to" sx={{color: TEXT_DISABLED}}>
-          →
-        </Box>{' '}
-        <Box component="b" sx={{fontWeight: WEIGHT.bold}}>
-          {formatCompact(row.end)}
-        </Box>
-        <Box>
-          <Delta tone={tone}>
-            {tone === 'zero' ? 'no change' : formatSignedCompact(row.change)}
-            {pct !== '' && (
-              <Box
-                component="span"
-                sx={{fontWeight: WEIGHT.medium, opacity: 0.85}}>
-                {` (${pct})`}
-              </Box>
-            )}
-          </Delta>
-        </Box>
-      </Box>
-    </Tooltip>
-  );
-}
-
-/** The charts of an open row, or what there is instead. */
-function ProfileDetail({profile}: {profile: LocalSearchProfile}) {
-  const events = profile.moveTypeEvents;
-  if (events.length > 1) {
-    return <LocalSearchProfileCard profile={profile} />;
+  if (s.tab !== 'overview') {
+    query.tab = s.tab;
   }
-  if (events.length === 1) {
-    const e = events[0];
-    return (
-      <Box sx={{py: 1.5, color: COLOR.textSecondary}}>
-        {`One event: ${moveTypeName(profile, e.moveTypeIndex)} ran for ${formatNumber(
-          e.duration,
-        )} s, value ${formatNumber(e.initialValue)} → ${formatNumber(e.finalValue)}.`}
-      </Box>
-    );
+  if (s.view !== 'lanes') {
+    query.view = s.view;
   }
-  return <EmptyState compact title="No events recorded for this profile." />;
+  if (s.spacing !== 'stage') {
+    query.spacing = s.spacing;
+  }
+  if (s.netAll) {
+    query.netAll = '1';
+  }
+  if (s.prioritiesAll) {
+    query.prioritiesAll = '1';
+  }
+  if (s.stepsAll) {
+    query.stepsAll = '1';
+  }
+  if (s.moveSet != null) {
+    query.move = s.moveSet;
+  }
+  return stringifyQs(query);
 }
 
-function ProfileTableRow({
-  row,
-  profile,
-  names,
-  maxTupleIndex,
-  colSpan,
-  defaultExpanded,
-}: {
-  row: ProfileRow;
-  profile: LocalSearchProfile;
-  // The tuple index's objective names, when profiles map to tuple indexes.
-  names: string[] | null;
-  maxTupleIndex: number;
-  colSpan: number;
-  defaultExpanded: boolean;
-}) {
-  const [expanded, setExpanded] = useState(defaultExpanded);
-  const label =
-    names != null ? priorityLabel(row.goalIndex) : `profile ${row.goalIndex}`;
-  const color =
-    names != null ? tupleColor(row.goalIndex, maxTupleIndex) : COLOR.alt;
-  const more = names != null ? names.length - NAMES_SHOWN : 0;
-  return (
-    <>
-      <Box
-        component="tr"
-        onClick={() => setExpanded(v => !v)}
-        sx={{
-          cursor: 'pointer',
-          ...(expanded && {
-            '& > td': {
-              bgcolor: COLOR.bgSurface2,
-              borderBottomColor: 'transparent',
-            },
-          }),
-        }}>
-        <td style={{width: 36, paddingRight: 0}}>
-          <Box
-            component="button"
-            type="button"
-            aria-expanded={expanded}
-            aria-label={`${expanded ? 'Hide' : 'Show'} the charts of ${label}`}
-            sx={{
-              display: 'grid',
-              placeItems: 'center',
-              width: 24,
-              height: 24,
-              p: 0,
-              border: 0,
-              borderRadius: radius('sm'),
-              bgcolor: 'transparent',
-              color: COLOR.textDecorative,
-              cursor: 'pointer',
-              '&:focus-visible': focusRing(0),
-            }}>
-            <ChevronRight
-              size={16}
-              style={{
-                transform: expanded ? 'rotate(90deg)' : undefined,
-                transition: 'transform 150ms',
-              }}
-            />
-          </Box>
-        </td>
-        <td>
-          {names != null ? (
-            <TupleBadge
-              tupleIndex={row.goalIndex}
-              maxTupleIndex={maxTupleIndex}
-            />
-          ) : (
-            <Box component="span" sx={{fontWeight: WEIGHT.semibold}}>
-              {row.goalIndex}
-            </Box>
-          )}
-        </td>
-        {names != null && (
-          <td style={{maxWidth: 260}}>
-            {names.length > 0 ? (
-              <Box
-                title={names.join(', ')}
-                sx={{
-                  fontWeight: WEIGHT.semibold,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}>
-                {names.slice(0, NAMES_SHOWN).join(', ')}
-                {more > 0 && ` +${more}`}
-              </Box>
-            ) : (
-              <Tooltip title="No objective has this priority in the evaluation.">
-                <Box component="span" sx={{color: TEXT_DISABLED}}>
-                  —
-                </Box>
-              </Tooltip>
-            )}
-          </td>
-        )}
-        <td className="num">{formatCount(row.events)}</td>
-        <td className="num">
-          <Tooltip title={`${row.seconds} s`}>
-            <span>{formatRuntime(row.seconds)}</span>
-          </Tooltip>
-        </td>
-        <td className="num">
-          <StartEnd row={row} />
-        </td>
-        <td>
-          {row.varies ? (
-            <Sparkline
-              values={thinSeries(row.values)}
-              color={color}
-              width={140}
-              label={`${label}: value after each of ${row.events} events`}
-            />
-          ) : (
-            <Box
-              component="span"
-              sx={{color: TEXT_DISABLED, fontSize: TEXT.xs}}>
-              flat
-            </Box>
-          )}
-        </td>
-        <td>
-          <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
-            {row.moveTypes.map(t => (
-              <Tag
-                key={t.name}
-                mono
-                sx={{whiteSpace: 'nowrap', overflowWrap: 'normal'}}>
-                {t.name}
-                <Box component="b" sx={{color: COLOR.textPrimary}}>
-                  {formatCount(t.count)}
-                </Box>
-              </Tag>
-            ))}
-          </Box>
-        </td>
-      </Box>
-      {expanded && (
-        <Box component="tr" sx={{'&&:hover': {bgcolor: COLOR.bgSurface}}}>
-          <td colSpan={colSpan} style={{paddingTop: 0}}>
-            <Box sx={{px: 1, pb: 1}}>
-              <ProfileDetail profile={profile} />
-            </Box>
-          </td>
-        </Box>
-      )}
-    </>
-  );
-}
-
-/** The profiles as a table; a row opens its charts below it. */
-function ProfilesTable({
-  profiles,
-  objectiveNames,
-}: {
-  profiles: LocalSearchProfile[];
-  objectiveNames: string[][] | null;
-}) {
-  const rows = profileRows(profiles);
-  const firstExpandable = rows.findIndex(r => r.events > 1);
-  const withNames = objectiveNames != null;
-  const colSpan = withNames ? 8 : 7;
-  return (
-    <Box sx={{overflowX: 'auto'}}>
-      <Box component="table" sx={{...TABLE_SX, minWidth: 1040}}>
-        <thead>
-          <tr>
-            <th aria-label="Open" style={{width: 36}} />
-            <HeadCell label={withNames ? 'Priority' : 'Profile'} width={92} />
-            {withNames && <HeadCell label="Objectives" />}
-            <HeadCell label="Events" hint={EVENTS_HINT} num width={84} />
-            <HeadCell label="Time" hint={TIME_HINT} num width={92} />
-            <HeadCell label="Start → end" hint={CHANGE_HINT} num width={150} />
-            <HeadCell label="While searching" hint={SEARCH_HINT} width={164} />
-            <HeadCell label="Move types" />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <Fragment key={row.goalIndex}>
-              <ProfileTableRow
-                row={row}
-                profile={profiles[i]}
-                names={objectiveNames?.[i] ?? null}
-                maxTupleIndex={Math.max(0, rows.length - 1)}
-                colSpan={colSpan}
-                defaultExpanded={i === firstExpandable}
-              />
-            </Fragment>
-          ))}
-        </tbody>
-      </Box>
-    </Box>
-  );
+/** The move set ranges to chart: each stage's with moves, or the whole run. */
+function seriesRanges(
+  stages: readonly LocalSearchStage[],
+  n: number,
+): Array<{begin: number; end: number}> {
+  const ranges = stages
+    .filter(
+      s =>
+        s.moveSetBegin != null &&
+        s.moveSetEnd != null &&
+        s.moveSetEnd > s.moveSetBegin,
+    )
+    .map(s => ({begin: s.moveSetBegin ?? 0, end: s.moveSetEnd ?? 0}));
+  return ranges.length > 0 ? ranges : [{begin: 0, end: n}];
 }
 
 export default function LocalSearchProfilingView() {
@@ -442,44 +148,160 @@ export default function LocalSearchProfilingView() {
     error: handleError,
   } = useRebalancerHandle();
   const {metadata} = useProblemMetadata();
+  const params = useParams<{runId: string}>();
+  const basePath = `/run/${encodeRunId(decodeRunId(params.runId))}`;
+  const searchParams = useSearchParams();
+  const [selection, setSelection] = useState<Selection>(() =>
+    parseSelection(searchParams),
+  );
+  useUrlStateSync(() => serializeSelection(selection), [selection]);
+
   const summary = useEvaluationSummary(handle, metadata);
-  const moveSetDeltas = useMoveSetDeltas(handle, metadata);
+  const stagesLoad = useLocalSearchStages(handle);
+  const profilesLoad = useLocalSearchProfiles(handle);
+  const stages = stagesLoad.data;
+  const profiles = profilesLoad.data;
+  const profilesSettled = profiles != null || profilesLoad.error != null;
+  const canChart = metadata?.canDisplayObjChangesInMoveSetsTable ?? false;
+  const n =
+    stages != null && stages.length > 0
+      ? Math.max(0, ...stages.map(s => s.moveSetEnd ?? 0))
+      : Math.max(0, metadata?.numSteps ?? 0);
+  const mode =
+    stages != null && metadata != null && profilesSettled
+      ? searchMode(stages, metadata.solverType, (profiles?.length ?? 0) > 0, n)
+      : null;
+  const ranges = useMemo(
+    () =>
+      stages != null && mode != null && mode !== 'none'
+        ? seriesRanges(stages, n)
+        : null,
+    [stages, mode, n],
+  );
+  const seriesLoad = useStageSeries(canChart ? handle : null, ranges);
+  // A solve without local search: its initial and final values.
+  const endsLoad = useTrajectoryEnds(
+    canChart && mode === 'none' ? handle : null,
+  );
 
-  const [profiles, setProfiles] = useState<LocalSearchProfile[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const tuples = useMemo(() => summary.data?.tuples ?? [], [summary.data]);
+  const p: Priorities = useMemo(
+    () => ({
+      byTuple: new Map(tuples.map(t => [t.tupleIndex, t])),
+      maxTupleIndex: Math.max(0, ...tuples.map(t => t.tupleIndex)),
+    }),
+    [tuples],
+  );
+  const tupleOfObjective = useMemo(
+    () =>
+      new Map(
+        tuples.flatMap(t => t.objectives.map(o => [o.name, t.tupleIndex])),
+      ),
+    [tuples],
+  );
+  const objectiveIds = useMemo(
+    () => new Map(tuples.flatMap(t => t.objectives.map(o => [o.name, o.id]))),
+    [tuples],
+  );
+  const scales = useMemo(
+    () => ({
+      tuple: new Map(tuples.map(t => [t.tupleIndex, t.srcTotal])),
+      objective: new Map(
+        tuples.flatMap(t => t.objectives.map(o => [o.name, o.srcValue])),
+      ),
+    }),
+    [tuples],
+  );
+  const objectiveNames = useMemo(
+    () =>
+      canChart
+        ? (metadata?.objectiveNames ?? []).filter(name =>
+            tupleOfObjective.has(name),
+          )
+        : [],
+    [canChart, metadata, tupleOfObjective],
+  );
+  const trace: SolveTrace | null = useMemo(() => {
+    if (
+      stages == null ||
+      metadata == null ||
+      seriesLoad.data == null ||
+      !profilesSettled ||
+      mode == null ||
+      mode === 'none'
+    ) {
+      return null;
+    }
+    return buildTrace({
+      stages,
+      solverType: metadata.solverType,
+      series: seriesLoad.data,
+      profiles: profiles ?? null,
+      n,
+    });
+  }, [stages, metadata, seriesLoad.data, profilesSettled, profiles, mode, n]);
+  const moveTypeNames = useMemo(
+    () =>
+      uniq([
+        ...(profiles != null && profiles.length > 0
+          ? profiles[0].moveTypeNames
+          : []),
+        ...(stages ?? []).flatMap(s => s.summary.moveStats?.moveTypes ?? []),
+      ]),
+    [profiles, stages],
+  );
+  const band = useMemo(
+    () => (trace != null ? layout(trace, selection.spacing) : null),
+    [trace, selection.spacing],
+  );
 
-  // A new handle starts a new load; reset during render, not in the effect.
-  const [prevHandle, setPrevHandle] = useState(handle);
-  if (handle !== prevHandle) {
-    setPrevHandle(handle);
-    setProfiles(null);
-    setError(null);
-  }
+  const stageCount = trace?.stages.length ?? 0;
+  const selected =
+    selection.stage != null && selection.stage < stageCount
+      ? selection.stage
+      : stageCount === 1
+        ? 0
+        : null;
+  // Picking a stage in the strip starts at its overview.
+  const pickStage = (index: number | null) =>
+    setSelection(s => ({...s, stage: index, tab: 'overview', stepsAll: false}));
+  const selectStage = (index: number | null) =>
+    setSelection(s => ({...s, stage: index, stepsAll: false}));
+  const openStep = (step: number) => setSelection(s => ({...s, moveSet: step}));
 
+  // ← and → move between stages.
+  const drawerOpen = selection.moveSet != null;
   useEffect(() => {
-    if (handle == null) {
+    if (stageCount === 0 || drawerOpen) {
       return;
     }
-    let cancelled = false;
-    fetchLocalSearchProfiles(handle)
-      .then(response => {
-        if (!cancelled) {
-          setProfiles(response.profiles);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Failed to fetch local search profiles',
-          );
-        }
-      });
-    return () => {
-      cancelled = true;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (
+        target != null &&
+        (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+          target.isContentEditable ||
+          target.closest(ARROW_KEY_WIDGETS) != null)
+      ) {
+        return;
+      }
+      const right = e.key === 'ArrowRight';
+      const cur = selected ?? (right ? -1 : stageCount);
+      const next = Math.min(
+        stageCount - 1,
+        Math.max(0, cur + (right ? 1 : -1)),
+      );
+      if (next !== cur) {
+        e.preventDefault();
+        setSelection(s => ({...s, stage: next, stepsAll: false}));
+      }
     };
-  }, [handle]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [stageCount, selected, drawerOpen]);
 
   if (handleError != null) {
     return (
@@ -495,77 +317,176 @@ export default function LocalSearchProfilingView() {
       </div>
     );
   }
-
-  const objectiveNames =
-    profiles != null && summary.data != null
-      ? profileObjectiveNames(profiles.length, summary.data.tuples)
-      : null;
-
-  let body;
-  if (error != null) {
-    body = (
-      <ErrorState sx={{m: 2, mt: 0}} title="Could not load the profiles">
-        {error}
-      </ErrorState>
-    );
-  } else if (profiles == null) {
-    body = (
-      <Box sx={{px: 2, pb: 1.5}}>
-        {[0, 1, 2, 3].map(i => (
-          <Skeleton key={i} variant="text" height={44} />
-        ))}
-      </Box>
-    );
-  } else if (profiles.length === 0) {
-    body = (
-      <EmptyState
-        icon={Activity}
-        title="No local search profiling data is available for this run.">
-        This typically means one of the following:
-        <ul className="mt-1 inline-block list-disc pl-5 text-left">
-          <li>The run did not use the local-search solver.</li>
-          <li>
-            The solver encountered an exception before producing a solution.
-          </li>
-        </ul>
-      </EmptyState>
-    );
-  } else {
-    body = (
-      <ProfilesTable profiles={profiles} objectiveNames={objectiveNames} />
+  if (metadata == null || stages == null || mode == null) {
+    return (
+      <PageContainer>
+        <PageHead title={PAGE_TITLE} sub={PAGE_SUB} />
+        {stagesLoad.error != null ? (
+          <ErrorState title="Could not load the stages">
+            {stagesLoad.error}
+          </ErrorState>
+        ) : (
+          <Skeleton variant="rounded" height={120} />
+        )}
+      </PageContainer>
     );
   }
 
+  if (mode === 'none') {
+    const fs = endsLoad.data?.tuples;
+    const fo = endsLoad.data?.objectives;
+    const initialFinal: InitialFinal | null =
+      fs != null && fs.steps.length >= 2
+        ? {
+            tuples: fs.tupleValues.map((v, tuple) => ({
+              tuple,
+              v0: v[0],
+              v1: v[v.length - 1],
+            })),
+            objectives:
+              fo != null && fo.steps.length >= 2
+                ? fo.objectives.map(o => ({
+                    name: o.name,
+                    tuple: o.tupleIndex,
+                    id: objectiveIds.get(o.name) ?? null,
+                    v0: o.values[0],
+                    v1: o.values[o.values.length - 1],
+                  }))
+                : [],
+          }
+        : null;
+    return (
+      <PageContainer>
+        <PageHead title={PAGE_TITLE} sub={PAGE_SUB} />
+        <OneModelKpis metadata={metadata} />
+        <Unavailable title="No stages, steps or move types">
+          {`The ${metadata.solverType} solver builds one model and solves it: getLocalSearchStagesV2 returns no stage for it. Use `}
+          <Link href={constraintsObjectivesHref(basePath, {dstBase: 'FINAL'})}>
+            Constraints &amp; Objectives
+          </Link>
+          {' to see what each move contributes.'}
+        </Unavailable>
+        {initialFinal != null && (
+          <OptimalChanges data={initialFinal} p={p} basePath={basePath} />
+        )}
+        <Sources trace={null} profiles={profiles} p={p} />
+      </PageContainer>
+    );
+  }
+
+  if (!canChart) {
+    return (
+      <PageContainer>
+        <PageHead title={PAGE_TITLE} sub={PAGE_SUB} />
+        <OneModelKpis metadata={metadata} />
+        <Unavailable title="Not recorded for this run">
+          The run was saved without each move set&apos;s objective changes, so
+          the priorities after every step cannot be rebuilt.
+        </Unavailable>
+      </PageContainer>
+    );
+  }
+
+  const loadError = seriesLoad.error ?? summary.error;
+  if (trace == null || band == null || summary.data == null) {
+    return (
+      <PageContainer>
+        <PageHead title={PAGE_TITLE} sub={PAGE_SUB} />
+        {loadError != null ? (
+          <ErrorState title="Could not load the search">{loadError}</ErrorState>
+        ) : (
+          <>
+            <Skeleton variant="rounded" height={110} />
+            <Skeleton variant="rounded" height={140} />
+            <Skeleton variant="rounded" height={420} />
+          </>
+        )}
+      </PageContainer>
+    );
+  }
+
+  const stage = selected != null ? trace.stages[selected] : null;
+  const drawerStage =
+    selection.moveSet != null ? stageOfStep(trace, selection.moveSet) : null;
+
   return (
     <PageContainer>
-      <PageHead title="Local Search" sub={PAGE_SUB} />
-      {metadata != null && (
-        <SolverKpis
-          metadata={metadata}
-          profileCount={profiles != null ? profiles.length : null}
-        />
-      )}
-      {metadata != null && (
-        <StepByStepCharts
-          metadata={metadata}
-          summary={summary}
-          moveSetDeltas={moveSetDeltas}
-        />
-      )}
-      <Paper variant="outlined" sx={{overflow: 'hidden', minWidth: 0}}>
-        <SectionHeader
-          title="Profiles"
-          meta={
-            <>
-              {profiles != null && <Count>{profiles.length}</Count>}
-              {profiles != null && profiles.length > 0 && (
-                <span>Open a row for its charts</span>
-              )}
-            </>
+      <PageHead title={PAGE_TITLE} sub={solveVerdict(trace)} />
+      <SolverKpis
+        trace={trace}
+        metadata={metadata}
+        basePath={basePath}
+        onShowTable={() => setSelection(s => ({...s, view: 'table'}))}
+      />
+      <StandOut trace={trace} metadata={metadata} onSelect={selectStage} />
+      <StagesCard
+        trace={trace}
+        band={band}
+        p={p}
+        moveTypeNames={moveTypeNames}
+        spacing={band.spacing}
+        onSpacingChange={spacing => setSelection(s => ({...s, spacing}))}
+        view={selection.view}
+        onViewChange={view => setSelection(s => ({...s, view}))}
+        selected={selected}
+        onPick={pickStage}
+        onSelect={selectStage}
+        netAll={selection.netAll}
+        onNetAllChange={netAll => setSelection(s => ({...s, netAll}))}
+        onOpenStep={openStep}
+      />
+      {stage != null ? (
+        <StageDetail
+          key={stage.index}
+          trace={trace}
+          stage={stage}
+          p={p}
+          moveTypeNames={moveTypeNames}
+          tab={selection.tab}
+          onTab={tab => setSelection(s => ({...s, tab}))}
+          handle={handle}
+          basePath={basePath}
+          objectiveNames={objectiveNames}
+          tupleOfObjective={tupleOfObjective}
+          objectiveIds={objectiveIds}
+          prioritiesAll={selection.prioritiesAll}
+          onPrioritiesAll={prioritiesAll =>
+            setSelection(s => ({...s, prioritiesAll}))
           }
+          stepsAll={selection.stepsAll}
+          onStepsAll={stepsAll => setSelection(s => ({...s, stepsAll}))}
+          onSelect={index =>
+            index == null
+              ? setSelection(s => ({
+                  ...s,
+                  stage: null,
+                  tab: 'overview',
+                  stepsAll: false,
+                }))
+              : selectStage(index)
+          }
+          onOpenStep={openStep}
         />
-        {body}
-      </Paper>
+      ) : (
+        <StagePicker trace={trace} p={p} onSelect={pickStage} />
+      )}
+      <Box>
+        <Sources trace={trace} profiles={profiles} p={p} />
+      </Box>
+      <MoveSetDrawer
+        handle={handle}
+        moveSet={selection.moveSet}
+        first={1}
+        last={trace.n}
+        stageId={drawerStage?.id ?? null}
+        objectiveNames={objectiveNames}
+        tupleOfObjective={tupleOfObjective}
+        scales={scales}
+        maxTupleIndex={p.maxTupleIndex}
+        basePath={basePath}
+        onSelectMoveSet={openStep}
+        onClose={() => setSelection(s => ({...s, moveSet: null}))}
+      />
     </PageContainer>
   );
 }

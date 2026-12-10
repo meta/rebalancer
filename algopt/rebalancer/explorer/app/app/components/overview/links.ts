@@ -36,3 +36,20 @@ export function constraintsObjectivesHref(
   }
   return `${basePath}/constraints-objectives?${stringifyQs(query)}`;
 }
+
+/**
+ * Link to Constraints & Objectives comparing the assignments just before and
+ * just after move set `moveSet` (1-based), so every change it made shows.
+ */
+export function constraintsObjectivesStepHref(
+  basePath: string,
+  moveSet: number,
+): string {
+  const query = {
+    srcBase: 'INTERMEDIATE',
+    srcStep: moveSet - 1,
+    dstBase: 'INTERMEDIATE',
+    dstStep: moveSet,
+  };
+  return `${basePath}/constraints-objectives?${stringifyQs(query)}`;
+}
