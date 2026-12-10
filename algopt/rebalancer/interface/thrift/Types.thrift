@@ -275,6 +275,9 @@ struct StageSummary {
   7: optional SolverEvalStats evalStats;
   // additional information about endReason like time limits, global optimum, etc.
   8: string auxEndInfo;
+  // number of equivalence sets used by this stage; unset when the
+  // stage stopped before it searched for moves
+  9: optional i32 numEquivalenceSets;
 }
 
 struct SolverReport {

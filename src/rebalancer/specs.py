@@ -1582,6 +1582,7 @@ class StageSummary(TypedDict, total=False):
     finalEvaluationSummary: FinalEvaluationSummary
     evalStats: SolverEvalStats
     auxEndInfo: str
+    numEquivalenceSets: int
 
 
 class SolverReport(TypedDict, total=False):

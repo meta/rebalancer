@@ -144,6 +144,8 @@ class CoreLocalSearchSolve {
   std::optional<interface::SolverEvalStats> getEvalStats() const;
   size_t getTotalEvals() const;
   int getTotalMoves() const;
+  // unset when the solve stopped before it used any equivalence sets
+  std::optional<int32_t> getNumEquivalenceSets() const;
   const MoveStats& getGlobalMoveStats() const;
 
   static interface::SolverMoveStats getMovesHistogram(
@@ -204,6 +206,7 @@ class CoreLocalSearchSolve {
   std::optional<interface::SolverEvalStats> evalStats_;
   size_t totalEvals_ = 0;
   int totalMoves_ = 0;
+  std::optional<int32_t> numEquivalenceSets_;
   size_t localSearchIterations_ = 0;
   MoveStats globalMoveStats_;
 };

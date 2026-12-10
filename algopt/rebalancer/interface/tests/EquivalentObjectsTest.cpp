@@ -136,6 +136,16 @@ LocalSearchStageSolverSpec makeStagesSwitchingEquivalenceSets(
   stageSolver.stageSpecs()->emplace_back(std::move(stage2));
   return stageSolver;
 }
+
+std::vector<std::optional<int32_t>> getEquivalenceSetCountPerStage(
+    const AssignmentSolution& solution) {
+  std::vector<std::optional<int32_t>> setsPerStage;
+  for (const auto& stage :
+       *solution.solverSummaries()->at(0).stagesSummaries()) {
+    setsPerStage.push_back(stage.numEquivalenceSets().to_optional());
+  }
+  return setsPerStage;
+}
 } // namespace
 
 TEST_P(EquivalentObjectsTest, Basic) {
@@ -288,6 +298,9 @@ TEST_P(EquivalentObjectsTest, CustomEquivalenceSetsStageSolver) {
   auto stage2Moves = movesSummary.at(2);
   EXPECT_EQ(1, *stage2Moves.evalsCount());
   EXPECT_EQ(1, stage2Moves.moves()->size());
+
+  const std::vector<std::optional<int32_t>> expectedSetsPerStage = {1, 5, 1};
+  EXPECT_EQ(expectedSetsPerStage, getEquivalenceSetCountPerStage(solution));
 }
 
 // SINGLE_FIXED_SOURCE lists objects through the assignment's equivalence index,
@@ -317,4 +330,29 @@ TEST_P(EquivalentObjectsTest, CustomEquivalenceSetsStageSolverFixedSource) {
   // one object per equivalence set: 1 of 5, then 4 of 4, then 1 of 3
   const std::vector<int64_t> expectedEvalsPerStage = {1, 4, 1};
   EXPECT_EQ(expectedEvalsPerStage, evalsPerStage);
+}
+
+TEST_P(
+    EquivalentObjectsTest,
+    StageStoppedBeforeSearchReportsNoEquivalenceSets) {
+  const std::vector<std::pair<std::string, std::vector<std::string>>>
+      initialAssignment = {{"h1", {"s1", "s2", "s3", "s4", "s5"}}, {"h2", {}}};
+  auto solver = buildProblem(
+      GetParam(),
+      /*addDummyCapacityConstraint=*/true,
+      /*addBalanceGoal=*/false,
+      /*toFreeHost=*/"h1",
+      initialAssignment);
+
+  auto stageSolver = makeStagesSwitchingEquivalenceSets(
+      ProblemSolver::makeMoveTypeSpec(SingleMoveTypeSpec()));
+  // with no time left, stage 1 stops before it builds its custom sets
+  stageSolver.stageSpecs()->at(1).solverSpec()->solveTime() = 0;
+  solver->addSolver(stageSolver);
+
+  const auto solution = solver->solve();
+
+  const std::vector<std::optional<int32_t>> expectedSetsPerStage = {
+      1, std::nullopt, 1};
+  EXPECT_EQ(expectedSetsPerStage, getEquivalenceSetCountPerStage(solution));
 }

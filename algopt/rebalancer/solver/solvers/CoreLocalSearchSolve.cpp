@@ -544,6 +544,9 @@ bool CoreLocalSearchSolve::solve() {
     problem_.getEquivalenceSetsStore().initialize(
         *spec_.customEquivalenceSetConfig());
   }
+  numEquivalenceSets_ =
+      static_cast<int32_t>(problem_.getEquivalenceSets().size());
+
   // Move types read the equivalence indexes, some from worker threads, so they
   // are built before they run.
   problem_.assignment.buildAllIndexesByEquivalentSets(
@@ -637,6 +640,9 @@ size_t CoreLocalSearchSolve::getTotalEvals() const {
 }
 int CoreLocalSearchSolve::getTotalMoves() const {
   return totalMoves_;
+}
+std::optional<int32_t> CoreLocalSearchSolve::getNumEquivalenceSets() const {
+  return numEquivalenceSets_;
 }
 const MoveStats& CoreLocalSearchSolve::getGlobalMoveStats() const {
   return globalMoveStats_;

@@ -330,6 +330,8 @@ bool LocalSearchStageSolver::solve(Problem& p, Profile /* unused */) {
     stageSummary.finalEvaluationSummary() =
         coreLocalSearchSolve.makeFinalEvaluationSummary();
     stageSummary.evalStats().from_optional(coreLocalSearchSolve.getEvalStats());
+    stageSummary.numEquivalenceSets().from_optional(
+        coreLocalSearchSolve.getNumEquivalenceSets());
 
     totalMoves_ += coreLocalSearchSolve.getTotalMoves();
     for (auto& moveTime : coreLocalSearchSolve.getMoveTimes()) {
