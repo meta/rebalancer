@@ -30,6 +30,12 @@ import Pill from '@/app/components/ui/Pill';
 import Tag from '@/app/components/ui/Tag';
 import PanelValue from '@/app/components/ui/PanelValue';
 import TupleBadge from '@/app/components/ui/TupleBadge';
+import {useProblemMetadata} from '@/lib/contexts/ProblemMetadataContext';
+import {
+  breakableIdentifier,
+  ENTITY_KIND_META,
+  type EntityKind,
+} from '@/lib/entity-names';
 import {setPref, usePref} from '@/lib/prefs';
 import {priorityLabel} from '@/lib/priority-colors';
 import {
@@ -423,9 +429,10 @@ function ExpressionPane({
   );
 }
 
-/** The panel of a named thing: kind tag, mono name, stepper, body. */
+/** The panel of a named thing: kind tag with accent dot, mono name, stepper, body. */
 function NamedPane({
   tag,
+  accentColor,
   name,
   rowKey,
   control,
@@ -434,9 +441,11 @@ function NamedPane({
   onBack,
   wide,
   onToggleWide,
+  flushBody = false,
   children,
 }: {
   tag: string;
+  accentColor?: string;
   name: string;
   rowKey: string;
   control: string;
@@ -445,10 +454,18 @@ function NamedPane({
   onBack: () => void;
   wide: boolean;
   onToggleWide: () => void;
+  /** When true, children own their own docked tabs and scroll area. */
+  flushBody?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Box sx={{display: 'flex', flexDirection: 'column', height: '100%'}}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        bgcolor: COLOR.bgCanvas,
+      }}>
       <Box
         sx={{
           display: 'flex',
@@ -459,23 +476,41 @@ function NamedPane({
           px: 2.5,
           pt: 2,
           pb: 1.5,
+          bgcolor: COLOR.bgSurface,
           borderBottom: `1px solid ${COLOR.borderDefault}`,
+          flexShrink: 0,
         }}>
         <BackLink to={backTo} onBack={onBack} />
         <Box sx={{flex: 1, minWidth: 0}}>
           <Box sx={{mb: 0.5}}>
-            <Tag>{tag}</Tag>
+            <Tag>
+              {accentColor != null && (
+                <Box
+                  component="span"
+                  aria-hidden
+                  sx={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    bgcolor: accentColor,
+                  }}
+                />
+              )}
+              {tag}
+            </Tag>
           </Box>
           <Box sx={{display: 'flex', alignItems: 'center', gap: 0.5}}>
             <Typography
               component="h2"
               variant="h2"
+              title={name}
               sx={{
                 fontFamily: 'var(--font-mono)',
-                fontSize: TEXT.lg,
-                overflowWrap: 'anywhere',
+                fontSize: TEXT.xl,
+                fontWeight: WEIGHT.semibold,
+                wordBreak: 'break-word',
               }}>
-              {name}
+              {breakableIdentifier(name)}
             </Typography>
             <CopyButton value={name} label="Copy name" />
           </Box>
@@ -487,9 +522,13 @@ function NamedPane({
           onClose={onClose}
         />
       </Box>
-      <Box sx={{flex: 1, overflow: 'auto', px: 2.5, pt: 2, pb: 5}}>
-        {children}
-      </Box>
+      {flushBody ? (
+        children
+      ) : (
+        <Box sx={{flex: 1, overflow: 'auto', px: 2.5, pt: 2, pb: 5}}>
+          {children}
+        </Box>
+      )}
     </Box>
   );
 }
@@ -501,6 +540,7 @@ function NamedPane({
  */
 export default function DetailPane() {
   const {content, stack, close, back, setTab} = useDetailPane();
+  const {metadata} = useProblemMetadata();
   const isOpen = content != null;
   const wide = usePref(WIDE_PREF, 'false') === 'true';
   const toggleWide = useCallback(
@@ -508,6 +548,22 @@ export default function DetailPane() {
     [wide],
   );
   const backTo = stack.length > 0 ? paneTitle(stack[stack.length - 1]) : null;
+  const entityAccent = (entity: string): string | undefined => {
+    if (metadata == null) {
+      return undefined;
+    }
+    const kind: EntityKind | null =
+      entity === metadata.objectName
+        ? 'object'
+        : entity === metadata.containerName
+          ? 'container'
+          : metadata.scopeNames.includes(entity)
+            ? 'scope'
+            : metadata.dynamicDimensionNames.includes(entity)
+              ? 'dynamic dimension'
+              : null;
+    return kind != null ? ENTITY_KIND_META[kind].color : undefined;
+  };
 
   // j / k step to the next / previous row of the page.
   const step = paneStep(content);
@@ -587,6 +643,7 @@ export default function DetailPane() {
         {content?.kind === 'entity' && (
           <NamedPane
             tag={content.payload.entity}
+            accentColor={entityAccent(content.payload.entity)}
             name={content.payload.id}
             rowKey={entityRowKey(content.payload.entity, content.payload.id)}
             control="entity"
@@ -594,7 +651,8 @@ export default function DetailPane() {
             backTo={backTo}
             onBack={back}
             wide={wide}
-            onToggleWide={toggleWide}>
+            onToggleWide={toggleWide}
+            flushBody>
             <EntityDetail
               key={`${content.payload.entity}|${content.payload.id}`}
               handle={content.payload.handle}
@@ -607,6 +665,7 @@ export default function DetailPane() {
         {content?.kind === 'group' && (
           <NamedPane
             tag={`${content.payload.partition} group`}
+            accentColor={ENTITY_KIND_META.partition.color}
             name={content.payload.group}
             rowKey={entityRowKey(
               content.payload.partition,

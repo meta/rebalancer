@@ -4,70 +4,94 @@ import {useContext, useState, type ReactNode} from 'react';
 
 import {Box, Button} from '@mui/material';
 
-import {useRunMoveSets} from '@/app/components/entity/useRunChanges';
-import type {RunMoves} from '@/app/components/entity/useRunChanges';
+import {
+  useRunMoveSets,
+  type RunMoves,
+} from '@/app/components/entity/useRunChanges';
+import PanelValue from '@/app/components/ui/PanelValue';
 import Pill from '@/app/components/ui/Pill';
-import {fieldValues, type EntityField} from '@/lib/entity-fields';
 import {useProblemMetadata} from '@/lib/contexts/ProblemMetadataContext';
 import {useRebalancerHandle} from '@/lib/contexts/RebalancerHandleContext';
+import {fieldValues, type EntityField} from '@/lib/entity-fields';
+import {breakableIdentifier, middleTruncate} from '@/lib/entity-names';
 import type {Handle, RowData} from '@/lib/rebalancer-explorer-types';
 import {movedInGroup} from '@/lib/run-changes';
-import {COLOR, EYEBROW_TEXT, TABULAR, TEXT, WEIGHT} from '@/lib/ui-tokens';
-import {stringifyQs} from '@/lib/url-state';
 import {encodeRunId} from '@/lib/run-id';
+import {
+  COLOR,
+  EYEBROW_TEXT,
+  MONO_TEXT,
+  TABULAR,
+  TEXT,
+  WEIGHT,
+} from '@/lib/ui-tokens';
+import {stringifyQs} from '@/lib/url-state';
 
 import {InPaneContext, useDetailPaneActions} from '../DetailPaneContext';
 import EntityLink from '../EntityLink';
 import ObjectiveChanges from './ObjectiveChanges';
-import {PanelNote, PanelSection, PanelSkeleton, TableLink} from './parts';
-
-function Dot({side}: {side: 'A' | 'B'}) {
-  return (
-    <Box
-      component="span"
-      aria-hidden
-      sx={{
-        display: 'inline-block',
-        width: 8,
-        height: 8,
-        mr: 0.75,
-        borderRadius: '50%',
-        bgcolor: side === 'A' ? COLOR.baseline : COLOR.current,
-      }}
-    />
-  );
-}
+import {
+  PanelNote,
+  PanelSection,
+  PanelSkeleton,
+  SideDot,
+  TableLink,
+} from './parts';
 
 /** A value that names an entity opens it; anything else is text. */
-function Named({entity, id}: {entity: string | null; id: string}) {
+function Named({
+  entity,
+  id,
+  strong = false,
+}: {
+  entity: string | null;
+  id: string;
+  strong?: boolean;
+}) {
   if (id === '' || id === 'N/A') {
     return (
-      <Box component="span" sx={{color: COLOR.textTertiary}}>
+      <Box component="span" sx={{color: COLOR.textDecorative}}>
         —
       </Box>
     );
   }
   return entity != null ? (
     <Box component="span" sx={{minWidth: 0, display: 'block'}}>
-      <EntityLink entity={entity} id={id} />
+      <EntityLink
+        entity={entity}
+        id={id}
+        display={middleTruncate(id, 28)}
+        mono
+        strong={strong}
+      />
     </Box>
   ) : (
-    <Box component="span" sx={{overflowWrap: 'anywhere'}}>
-      {id}
+    <Box
+      component="span"
+      title={id}
+      sx={{
+        ...MONO_TEXT,
+        fontWeight: strong ? WEIGHT.semibold : undefined,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+        display: 'block',
+      }}>
+      {middleTruncate(id, 28)}
     </Box>
   );
 }
 
-const GRID = {
+const PLACEMENT_GRID = {
   display: 'grid',
-  gridTemplateColumns: 'minmax(96px, 26%) minmax(0, 1fr) minmax(0, 1fr)',
-  columnGap: 2,
-  alignItems: 'baseline',
+  gridTemplateColumns: 'minmax(132px, 34%) minmax(0, 1fr) minmax(0, 1fr)',
+  columnGap: 1.5,
+  alignItems: 'center',
 } as const;
 
 /**
  * Where the object sits in every scope, Initial and Final: its container
- * first, then the scopes that changed; unchanged scopes fold away.
+ * first, then the scopes that changed; unchanged scopes fold into the footer.
  */
 function Placement({
   fields,
@@ -100,55 +124,97 @@ function Placement({
   const same = items.filter(i => i.key !== containerName && i.a === i.b);
   const line = (i: (typeof items)[number]): ReactNode => {
     const entity = entities.has(i.key) ? i.key : null;
+    const changed = i.a !== i.b;
     return (
-      <Box key={i.key} sx={{...GRID, py: 0.75, fontSize: TEXT.sm}}>
+      <Box
+        key={i.key}
+        sx={{
+          ...PLACEMENT_GRID,
+          px: 2,
+          py: 0.9,
+          fontSize: TEXT.sm,
+          borderBottom: `1px solid ${COLOR.borderDefault}`,
+          bgcolor:
+            i.key === containerName && changed
+              ? `color-mix(in srgb, ${COLOR.actionSubtle} 40%, ${COLOR.bgSurface})`
+              : COLOR.bgSurface,
+          '&:last-child': {borderBottom: 0},
+          '&:hover': {bgcolor: COLOR.bgSurface2},
+        }}>
         <Box
           component="span"
+          title={i.key}
           sx={{
-            color: COLOR.textTertiary,
-            overflowWrap: 'anywhere',
-            fontWeight: i.key === containerName ? WEIGHT.semibold : undefined,
+            color:
+              i.key === containerName ? COLOR.textPrimary : COLOR.textSecondary,
+            fontSize: TEXT.xs,
+            fontWeight:
+              i.key === containerName ? WEIGHT.semibold : WEIGHT.medium,
+            wordBreak: 'break-word',
           }}>
-          {i.key}
+          {breakableIdentifier(i.key)}
         </Box>
-        <Named entity={entity} id={i.a} />
-        {i.a === i.b ? (
-          <Box component="span" sx={{color: COLOR.textTertiary}}>
-            same
+        <Box sx={{minWidth: 0, color: COLOR.textTertiary}}>
+          <Named entity={entity} id={i.a} />
+        </Box>
+        {!changed ? (
+          <Box
+            component="span"
+            sx={{color: COLOR.textTertiary, fontSize: TEXT.xs}}>
+            unchanged
           </Box>
         ) : (
-          <Box component="span" sx={{fontWeight: WEIGHT.semibold, minWidth: 0}}>
-            <Named entity={entity} id={i.b} />
+          <Box component="span" sx={{minWidth: 0}}>
+            <Named entity={entity} id={i.b} strong />
           </Box>
         )}
       </Box>
     );
   };
   return (
-    <PanelSection title="Placement" sub="where it sits in each scope">
-      <Box sx={{...GRID, ...EYEBROW_TEXT, pb: 0.5}}>
+    <PanelSection
+      title="Placement"
+      sub="Where it sits across container and scopes"
+      flush
+      footer={
+        same.length > 0 ? (
+          <>
+            <span>
+              {showSame
+                ? `Showing all ${items.length} scopes`
+                : `${same.length} unchanged ${same.length === 1 ? 'scope' : 'scopes'} folded`}
+            </span>
+            <Button
+              size="small"
+              variant="text"
+              onClick={() => setShowSame(v => !v)}
+              sx={{ml: 'auto', color: COLOR.actionHover}}>
+              {showSame ? 'Hide unchanged' : `Show ${same.length} unchanged`}
+            </Button>
+          </>
+        ) : undefined
+      }>
+      <Box
+        sx={{
+          ...PLACEMENT_GRID,
+          ...EYEBROW_TEXT,
+          px: 2,
+          py: 0.75,
+          bgcolor: COLOR.bgSurface2,
+          borderBottom: `1px solid ${COLOR.borderDefault}`,
+        }}>
         <span>Scope</span>
         <span>
-          <Dot side="A" />
+          <SideDot side="A" />
           Initial
         </span>
         <span>
-          <Dot side="B" />
+          <SideDot side="B" />
           Final
         </span>
       </Box>
       {head.map(line)}
       {showSame && same.map(line)}
-      {same.length > 0 && (
-        <Button
-          size="small"
-          onClick={() => setShowSame(v => !v)}
-          sx={{mt: 0.5, ml: -0.5}}>
-          {showSame
-            ? 'Hide the unchanged scopes'
-            : `Same in ${same.length} more ${same.length === 1 ? 'scope' : 'scopes'}`}
-        </Button>
-      )}
     </PanelSection>
   );
 }
@@ -166,34 +232,58 @@ function Moves({handle, id}: {handle: Handle; id: string}) {
   }
   const container = metadata.containerName;
   return (
-    <PanelSection title="Moves" sub={`from → to ${container}`}>
+    <PanelSection
+      title="Moves"
+      sub={`Solver steps that moved this ${metadata.objectName}`}
+      flush>
       {loading ? (
         <PanelSkeleton rows={1} />
       ) : (
-        rows.map((r, i) => (
-          <Box key={i} sx={{...GRID, py: 0.75, fontSize: TEXT.sm}}>
-            <Box component="span" sx={{color: COLOR.textTertiary, ...TABULAR}}>
-              {`${metadata.hasOnlySingleMoves ? 'Move' : 'Move set'} #${r.set}`}
-            </Box>
-            <Named entity={container} id={r.src} />
+        <>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: '108px minmax(0, 1fr) 16px minmax(0, 1fr)',
+              columnGap: 1.25,
+              ...EYEBROW_TEXT,
+              px: 2,
+              py: 0.75,
+              bgcolor: COLOR.bgSurface2,
+              borderBottom: `1px solid ${COLOR.borderDefault}`,
+            }}>
+            <span>{metadata.hasOnlySingleMoves ? 'Move' : 'Move set'}</span>
+            <span>From</span>
+            <span />
+            <span>To</span>
+          </Box>
+          {rows.map((r, i) => (
             <Box
-              component="span"
+              key={i}
               sx={{
-                display: 'flex',
-                gap: 0.75,
-                minWidth: 0,
-                fontWeight: WEIGHT.semibold,
+                display: 'grid',
+                gridTemplateColumns: '108px minmax(0, 1fr) 16px minmax(0, 1fr)',
+                columnGap: 1.25,
+                alignItems: 'center',
+                px: 2,
+                py: 0.9,
+                fontSize: TEXT.sm,
+                borderBottom: `1px solid ${COLOR.borderDefault}`,
+                '&:last-child': {borderBottom: 0},
               }}>
+              <Box component="span">
+                <Pill tone="neutral">{`#${r.set}`}</Pill>
+              </Box>
+              <Named entity={container} id={r.src} />
               <Box
                 component="span"
                 aria-label="to"
-                sx={{color: COLOR.textDecorative}}>
+                sx={{color: COLOR.textDecorative, textAlign: 'center'}}>
                 →
               </Box>
-              <Named entity={container} id={r.dst} />
+              <Named entity={container} id={r.dst} strong />
             </Box>
-          </Box>
-        ))
+          ))}
+        </>
       )}
     </PanelSection>
   );
@@ -211,6 +301,7 @@ function GroupLink({partition, group}: {partition: string; group: string}) {
     <Box
       component="button"
       type="button"
+      title={group}
       aria-label={`Show ${partition} group ${group}`}
       onClick={() =>
         open(
@@ -219,25 +310,28 @@ function GroupLink({partition, group}: {partition: string; group: string}) {
         )
       }
       sx={{
+        ...MONO_TEXT,
         maxWidth: '100%',
         p: 0,
         border: 0,
         bgcolor: 'transparent',
-        font: 'inherit',
         color: COLOR.action,
         textAlign: 'left',
-        overflowWrap: 'anywhere',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+        display: 'block',
         cursor: 'pointer',
         '&:hover': {textDecoration: 'underline'},
       }}>
-      {group}
+      {middleTruncate(group, 30)}
     </Box>
   );
 }
 
 /**
  * The object's groups, one per partition, with how many of each group's
- * objects moved; a group opens its objects in the table.
+ * objects moved; a group opens its panel or its objects in the table.
  */
 function Groups({
   fields,
@@ -261,8 +355,28 @@ function Groups({
   if (groups.length === 0) {
     return null;
   }
+  const GRID = {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(132px, 34%) minmax(0, 1fr) auto auto',
+    columnGap: 1.25,
+    alignItems: 'center',
+  } as const;
   return (
-    <PanelSection title="Groups" sub="one per partition">
+    <PanelSection title="Partition groups" sub="One group per partition" flush>
+      <Box
+        sx={{
+          ...GRID,
+          ...EYEBROW_TEXT,
+          px: 2,
+          py: 0.75,
+          bgcolor: COLOR.bgSurface2,
+          borderBottom: `1px solid ${COLOR.borderDefault}`,
+        }}>
+        <span>Partition</span>
+        <span>Group</span>
+        <span style={{textAlign: 'right'}}>Moved</span>
+        <span />
+      </Box>
       {groups.map(({key, value}) => {
         const group = String(value);
         const moved =
@@ -279,31 +393,40 @@ function Groups({
           <Box
             key={key}
             sx={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(96px, 26%) minmax(0, 1fr) auto',
-              columnGap: 2,
-              alignItems: 'baseline',
-              py: 0.75,
+              ...GRID,
+              px: 2,
+              py: 0.9,
               fontSize: TEXT.sm,
+              borderBottom: `1px solid ${COLOR.borderDefault}`,
+              '&:last-child': {borderBottom: 0},
+              '&:hover': {bgcolor: COLOR.bgSurface2},
             }}>
             <Box
               component="span"
-              sx={{color: COLOR.textTertiary, overflowWrap: 'anywhere'}}>
-              {key}
+              title={key}
+              sx={{
+                color: COLOR.textSecondary,
+                fontSize: TEXT.xs,
+                fontWeight: WEIGHT.medium,
+                wordBreak: 'break-word',
+              }}>
+              {breakableIdentifier(key)}
             </Box>
             <Box component="span" sx={{minWidth: 0}}>
               <GroupLink partition={key} group={group} />
             </Box>
             <Box
               component="span"
-              sx={{display: 'inline-flex', alignItems: 'center', gap: 1}}>
-              {moved != null && moved > 1 && (
-                <Pill tone="info" title="Objects of this group that moved">
-                  {`${moved} moved`}
-                </Pill>
-              )}
-              <TableLink href={href}>Objects</TableLink>
+              sx={{
+                textAlign: 'right',
+                fontSize: TEXT.xs,
+                color: COLOR.textTertiary,
+                whiteSpace: 'nowrap',
+                ...TABULAR,
+              }}>
+              {moved != null && moved > 0 ? `${moved} moved` : '—'}
             </Box>
+            <TableLink href={href}>Table</TableLink>
           </Box>
         );
       })}
@@ -312,8 +435,8 @@ function Groups({
 }
 
 /**
- * An object's overview: where it sits Initial → Final, the move sets that
- * moved it and what they changed, and its groups.
+ * An object's overview: summary KPIs, placement across scopes, the move sets
+ * that moved it and what they changed, and its partition groups.
  */
 export default function ObjectOverview({
   handle,
@@ -336,25 +459,117 @@ export default function ObjectOverview({
     return null;
   }
   const moved = moves?.moved?.has(id) ?? false;
-  // A move away and back leaves it in place but still moved it.
-  const inMoveSets = moveSets?.rows.some(r => r.object === id) ?? false;
+  const ownMoveRows = moveSets?.rows.filter(r => r.object === id) ?? [];
+  const inMoveSets = ownMoveRows.length > 0;
   const entities = new Set([metadata.containerName, ...metadata.scopeNames]);
   const movable = fields.find(f => f.key === 'is_movable' && f.numeric);
   const fixed = movable != null && fieldValues(movable, row).b === 0;
+
+  const assignments = fields.filter(
+    f => f.kind === 'assignment' && f.a != null,
+  );
+  const containerField = assignments.find(
+    f => f.key === metadata.containerName,
+  );
+  const containerVals =
+    containerField != null ? fieldValues(containerField, row) : null;
+  const finalContainer =
+    containerVals?.b != null ? String(containerVals.b) : null;
+  const initialContainer =
+    containerVals?.a != null ? String(containerVals.a) : null;
+  const scopePairs = assignments.filter(f => f.key !== metadata.containerName);
+  const changedScopes = scopePairs.filter(f => {
+    const v = fieldValues(f, row);
+    return v.a !== v.b;
+  }).length;
+
   return (
-    <Box sx={{display: 'flex', flexDirection: 'column', gap: 3}}>
-      {fixed && (
-        <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-          <Pill>fixed</Pill>
-          <PanelNote>The solver may not move it (is_movable is 0).</PanelNote>
-        </Box>
-      )}
+    <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
+      {/* Top 3-card mini KPI strip */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gap: 1.25,
+          '@media (max-width: 600px)': {gridTemplateColumns: '1fr'},
+        }}>
+        <PanelValue
+          label="Status"
+          side={moved || ownMoveRows.length > 0 ? 'B' : undefined}
+          sub={
+            fixed
+              ? 'is_movable is 0'
+              : ownMoveRows.length > 0
+                ? ownMoveRows
+                    .slice(0, 2)
+                    .map(
+                      r =>
+                        `${metadata.hasOnlySingleMoves ? 'Move' : 'Move set'} #${r.set}`,
+                    )
+                    .join(', ')
+                : moved
+                  ? 'container changed'
+                  : 'stayed in place'
+          }>
+          {fixed
+            ? 'Fixed'
+            : moved
+              ? 'Moved'
+              : ownMoveRows.length > 0
+                ? 'Returned'
+                : 'Unchanged'}
+        </PanelValue>
+        <PanelValue
+          label={`Final · ${metadata.containerName}`}
+          side="B"
+          sub={
+            initialContainer != null && initialContainer !== finalContainer
+              ? `from ${middleTruncate(initialContainer, 22)}`
+              : initialContainer != null && initialContainer === finalContainer
+                ? 'same as Initial'
+                : initialContainer == null && finalContainer != null
+                  ? 'unassigned at Initial'
+                  : undefined
+          }>
+          {finalContainer != null ? (
+            <Box
+              component="span"
+              title={finalContainer}
+              sx={{
+                ...MONO_TEXT,
+                fontSize: TEXT.md,
+                fontWeight: WEIGHT.semibold,
+                display: 'block',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}>
+              {middleTruncate(finalContainer, 22)}
+            </Box>
+          ) : (
+            '—'
+          )}
+        </PanelValue>
+        <PanelValue
+          label="Scopes changed"
+          sub={
+            scopePairs.length > 0
+              ? `${scopePairs.length - changedScopes} of ${scopePairs.length} unchanged`
+              : 'no scopes'
+          }>
+          {scopePairs.length > 0
+            ? `${changedScopes} of ${scopePairs.length}`
+            : '—'}
+        </PanelValue>
+      </Box>
+
       <Placement
         fields={fields}
         row={row}
         containerName={metadata.containerName}
         entities={entities}
       />
+
       {moved || inMoveSets ? (
         <>
           <Moves handle={handle} id={id} />
@@ -365,10 +580,13 @@ export default function ObjectOverview({
           />
         </>
       ) : moves != null && !loading ? (
-        <PanelNote>
-          Not moved, so no move changed an objective through it.
-        </PanelNote>
+        <PanelSection title="Moves">
+          <PanelNote>
+            Not moved, so no move changed an objective through it.
+          </PanelNote>
+        </PanelSection>
       ) : null}
+
       <Groups fields={fields} row={row} runId={runId} moves={moves} />
     </Box>
   );

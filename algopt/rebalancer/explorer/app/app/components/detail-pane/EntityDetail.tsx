@@ -11,8 +11,8 @@ import {
   ErrorState,
   LoadingState,
 } from '@/app/components/ui/StateViews';
-import {buildFields} from '@/lib/entity-fields';
 import {useProblemMetadata} from '@/lib/contexts/ProblemMetadataContext';
+import {buildFields} from '@/lib/entity-fields';
 import {fetchEntityData} from '@/lib/rebalancer-explorer-api';
 import type {
   ColumnDescription,
@@ -62,10 +62,8 @@ async function loadRow(
 }
 
 /**
- * One object, container or scope item as a node of the run: an overview of
- * how it changed and what it connects to (its placement, the objects that
- * moved through it, the objectives those moves changed, its scopes and
- * groups), and every value of its row.
+ * One object, container or scope item as a node of the run: docked header
+ * tabs (`Overview` | `Values`) over a calm canvas body of bordered cards.
  */
 export default function EntityDetail({
   handle,
@@ -126,13 +124,25 @@ export default function EntityDetail({
   );
 
   if (state.status === 'loading') {
-    return <LoadingState compact label={`Loading ${entity}...`} />;
+    return (
+      <Box sx={{p: 2.5}}>
+        <LoadingState compact label={`Loading ${entity}…`} />
+      </Box>
+    );
   }
   if (state.status === 'error') {
-    return <ErrorState>{state.message}</ErrorState>;
+    return (
+      <Box sx={{p: 2.5}}>
+        <ErrorState>{state.message}</ErrorState>
+      </Box>
+    );
   }
   if (state.result.rows.length === 0) {
-    return <EmptyState compact title={`No ${entity} named ${id}`} />;
+    return (
+      <Box sx={{p: 2.5}}>
+        <EmptyState compact title={`No ${entity} named ${id}`} />
+      </Box>
+    );
   }
   const row = state.result.rows[0];
   const values = (
@@ -145,28 +155,22 @@ export default function EntityDetail({
     />
   );
   if (kind == null) {
-    return values;
+    return (
+      <Box sx={{flex: 1, overflow: 'auto', px: 2.5, pt: 2, pb: 5}}>
+        {values}
+      </Box>
+    );
   }
   return (
-    <Box>
-      <Box
-        sx={{
-          position: 'sticky',
-          top: -16,
-          zIndex: 1,
-          mx: -2.5,
-          mt: -2,
-          mb: 2,
-          px: 1.5,
-          bgcolor: COLOR.bgSurface,
-          borderBottom: `1px solid ${COLOR.borderDefault}`,
-        }}>
+    <Box sx={{display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0}}>
+      <Box sx={{bgcolor: COLOR.bgSurface, flexShrink: 0}}>
         <Tabs
           value={tab}
           onChange={(_e, value: EntityTab) => {
             lastTab = value;
             setTab(value);
-          }}>
+          }}
+          sx={{px: 1.5}}>
           <Tab value="overview" label="Overview" />
           <Tab
             value="values"
@@ -181,28 +185,30 @@ export default function EntityDetail({
           />
         </Tabs>
       </Box>
-      {tab === 'values' ? (
-        values
-      ) : kind === 'object' ? (
-        <ObjectOverview
-          handle={handle}
-          runId={runId}
-          id={id}
-          fields={fields}
-          row={row}
-          moves={moves}
-        />
-      ) : (
-        <ItemOverview
-          handle={handle}
-          runId={runId}
-          entity={entity}
-          id={id}
-          fields={fields}
-          row={row}
-          moves={moves}
-        />
-      )}
+      <Box sx={{flex: 1, overflow: 'auto', px: 2.5, pt: 2, pb: 5}}>
+        {tab === 'values' ? (
+          values
+        ) : kind === 'object' ? (
+          <ObjectOverview
+            handle={handle}
+            runId={runId}
+            id={id}
+            fields={fields}
+            row={row}
+            moves={moves}
+          />
+        ) : (
+          <ItemOverview
+            handle={handle}
+            runId={runId}
+            entity={entity}
+            id={id}
+            fields={fields}
+            row={row}
+            moves={moves}
+          />
+        )}
+      </Box>
     </Box>
   );
 }

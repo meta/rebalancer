@@ -2,10 +2,12 @@
 
 import {useMemo, useState} from 'react';
 
-import {Box, Button, Link, TextField, Typography} from '@mui/material';
-import {ArrowUpRight} from 'lucide-react';
+import {Box, Button, Link} from '@mui/material';
+import {ArrowUpRight, Search, X} from 'lucide-react';
 
 import CopyButton from '@/app/components/ui/CopyButton';
+import {Count} from '@/app/components/ui/Pill';
+import {useProblemMetadata} from '@/lib/contexts/ProblemMetadataContext';
 import {
   buildFields,
   fieldValues,
@@ -14,24 +16,37 @@ import {
   type EntityField,
   type FieldKind,
 } from '@/lib/entity-fields';
+import {
+  breakableIdentifier,
+  formatDistinctPair,
+  middleTruncate,
+} from '@/lib/entity-names';
 import {formatCount, formatSignedCompact} from '@/lib/format';
-import {useProblemMetadata} from '@/lib/contexts/ProblemMetadataContext';
 import type {Result} from '@/lib/rebalancer-explorer-types';
 import {encodeRunId} from '@/lib/run-id';
-import {COLOR, EYEBROW_TEXT, TEXT} from '@/lib/ui-tokens';
+import {
+  COLOR,
+  focusRing,
+  MONO_TEXT,
+  radius,
+  TABULAR,
+  TEXT,
+  WEIGHT,
+} from '@/lib/ui-tokens';
 import {stringifyQs} from '@/lib/url-state';
 
 import EntityLink from '../EntityLink';
+import {PanelSection} from './parts';
 
 const DETAIL_SECTIONS: ReadonlyArray<{
   kind: FieldKind;
   title: string;
   sub?: string;
 }> = [
-  {kind: 'assignment', title: 'Assignment', sub: 'initial → final'},
+  {kind: 'assignment', title: 'Assignments', sub: 'Initial → Final'},
   {kind: 'scope', title: 'Scopes'},
   {kind: 'partition', title: 'Partitions'},
-  {kind: 'utilization', title: 'Utilization', sub: 'initial → final'},
+  {kind: 'utilization', title: 'Utilization', sub: 'Initial → Final'},
   {kind: 'dimension', title: 'Dimensions'},
   {kind: 'name', title: 'Names'},
   {kind: 'count', title: 'Counts'},
@@ -50,8 +65,8 @@ function formatDetail(v: number): string {
 const NAMING_KINDS = new Set<FieldKind>(['name', 'assignment', 'scope']);
 
 /**
- * Every value of one entity row, grouped by kind: changed values first,
- * values that are 0 or empty behind one button.
+ * Every value of one entity row, grouped by kind into bordered cards:
+ * changed values first, values that are 0 or empty behind one toggle.
  */
 export default function EntityValues({
   runId,
@@ -143,102 +158,207 @@ export default function EntityValues({
   })}`;
 
   return (
-    <Box>
-      <Box sx={{display: 'flex', alignItems: 'center', gap: 1, mb: 1.5}}>
-        <Typography variant="subtitle2" sx={{flex: 1}}>
-          {`${sections.total} values`}
-        </Typography>
-        {/* A full navigation: the entity view reads its filters from the URL
-            on mount, including when this is the page already open. */}
+    <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
+      {/* Top search & controls strip */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 1,
+        }}>
+        {sections.total > 8 && (
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.75,
+              height: 32,
+              flex: '1 1 200px',
+              minWidth: 0,
+              px: 1.25,
+              borderRadius: radius('md'),
+              border: `1px solid ${COLOR.borderStrong}`,
+              bgcolor: COLOR.bgSurface,
+              '&:focus-within': {
+                borderColor: COLOR.action,
+                ...focusRing(1),
+              },
+            }}>
+            <Search
+              size={14}
+              aria-hidden
+              style={{color: COLOR.textTertiary, flexShrink: 0}}
+            />
+            <Box
+              component="input"
+              type="text"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder={`Filter ${sections.total} values…`}
+              aria-label="Filter values"
+              sx={{
+                border: 0,
+                outline: 0,
+                width: '100%',
+                minWidth: 0,
+                bgcolor: 'transparent',
+                color: COLOR.textPrimary,
+                font: 'inherit',
+                fontSize: TEXT.sm,
+                '&::placeholder': {color: COLOR.textTertiary},
+              }}
+            />
+            {query !== '' && (
+              <Box
+                component="button"
+                type="button"
+                aria-label="Clear filter"
+                onClick={() => setQuery('')}
+                sx={{
+                  display: 'grid',
+                  placeItems: 'center',
+                  p: 0,
+                  border: 0,
+                  bgcolor: 'transparent',
+                  color: COLOR.textTertiary,
+                  cursor: 'pointer',
+                }}>
+                <X size={13} />
+              </Box>
+            )}
+          </Box>
+        )}
+        {sections.blank > 0 && (
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={() => setShowBlank(v => !v)}
+            sx={{height: 32}}>
+            {showBlank
+              ? 'Hide 0 / empty'
+              : `Show ${sections.blank} zero / empty`}
+          </Button>
+        )}
         <Link
           href={tableHref}
-          sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5}}>
+          sx={{
+            ml: 'auto',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.5,
+            fontSize: TEXT.xs,
+            fontWeight: WEIGHT.semibold,
+            whiteSpace: 'nowrap',
+          }}>
           Open in table
           <ArrowUpRight size={14} aria-hidden />
         </Link>
       </Box>
-      {sections.total > 12 && (
-        <TextField
-          size="small"
-          fullWidth
-          placeholder="Find a value"
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-          slotProps={{htmlInput: {'aria-label': 'Find a value'}}}
-          sx={{mb: 1.5}}
-        />
-      )}
-      <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
-        {sections.groups.map(group => (
-          <Box component="section" key={group.kind}>
-            <Box
-              component="h3"
-              sx={{
-                ...EYEBROW_TEXT,
-                fontFamily: 'inherit',
-                m: 0,
-                mb: 0.5,
-                display: 'flex',
-                gap: 0.75,
-              }}>
-              {group.title}
-              {group.sub != null && (
-                <Box
-                  component="span"
-                  sx={{textTransform: 'none', letterSpacing: 0}}>
-                  {group.sub}
-                </Box>
-              )}
-            </Box>
-            <Box
-              component="dl"
-              sx={{
-                m: 0,
-                display: 'grid',
-                gridTemplateColumns: 'minmax(120px, 38%) minmax(0, 1fr) 24px',
-                alignItems: 'start',
-                columnGap: 2,
-              }}>
+
+      {sections.groups.length === 0 ? (
+        <Box
+          sx={{
+            p: 3,
+            textAlign: 'center',
+            color: COLOR.textTertiary,
+            fontSize: TEXT.sm,
+            border: `1px solid ${COLOR.borderDefault}`,
+            borderRadius: radius('lg'),
+            bgcolor: COLOR.bgSurface,
+          }}>
+          {query.trim() !== ''
+            ? `No values match “${query}”.`
+            : 'All values are zero or empty.'}
+        </Box>
+      ) : (
+        sections.groups.map(group => (
+          <PanelSection
+            key={group.kind}
+            title={group.title}
+            sub={group.sub}
+            action={<Count>{group.items.length}</Count>}
+            flush>
+            <Box component="dl" sx={{m: 0}}>
               {group.items.map(({f, a, b, changed}) => {
                 const linkEntity = linkEntityFor(f);
                 const text = (v: CellValue) =>
                   v == null ? '—' : typeof v === 'number' ? String(v) : v;
-                const shown = (v: CellValue) =>
-                  typeof v === 'number' ? formatDetail(v) : text(v);
-                const value = (v: CellValue, strong: boolean) =>
+                const pair =
+                  changed && typeof a === 'number' && typeof b === 'number'
+                    ? formatDistinctPair(a, b)
+                    : null;
+                const renderVal = (
+                  v: CellValue,
+                  strong: boolean,
+                  overrideText?: string,
+                ) =>
                   linkEntity != null &&
                   typeof v === 'string' &&
                   !(linkEntity === entity && v === id) ? (
                     <Box component="span" sx={{minWidth: 0}}>
-                      <EntityLink entity={linkEntity} id={v} />
+                      <EntityLink
+                        entity={linkEntity}
+                        id={v}
+                        display={middleTruncate(v, 30)}
+                        mono
+                        strong={strong}
+                      />
                     </Box>
                   ) : (
                     <Box
                       component="span"
                       sx={{
+                        ...(typeof v === 'string' &&
+                        (f.kind === 'assignment' ||
+                          f.kind === 'scope' ||
+                          f.kind === 'name')
+                          ? MONO_TEXT
+                          : undefined),
+                        ...TABULAR,
                         overflowWrap: 'anywhere',
-                        fontVariantNumeric: 'tabular-nums',
-                        fontWeight: strong ? 600 : undefined,
+                        fontWeight: strong ? WEIGHT.semibold : undefined,
                         color:
                           v == null || v === 0 ? COLOR.textTertiary : undefined,
                       }}
                       title={typeof v === 'number' ? String(v) : undefined}>
-                      {shown(v)}
+                      {overrideText ??
+                        (typeof v === 'number' ? formatDetail(v) : text(v))}
                     </Box>
                   );
                 return (
-                  <Box key={f.key} sx={{display: 'contents'}}>
+                  <Box
+                    key={f.key}
+                    sx={{
+                      display: 'grid',
+                      gridTemplateColumns:
+                        'minmax(140px, 40%) minmax(0, 1fr) 26px',
+                      alignItems: 'center',
+                      columnGap: 1.5,
+                      px: 2,
+                      py: 0.9,
+                      borderBottom: `1px solid ${COLOR.borderDefault}`,
+                      bgcolor: changed
+                        ? `color-mix(in srgb, ${COLOR.actionSubtle} 32%, ${COLOR.bgSurface})`
+                        : COLOR.bgSurface,
+                      '&:last-child': {borderBottom: 0},
+                      '&:hover': {bgcolor: COLOR.bgSurface2},
+                      '& .val-copy': {opacity: 0, transition: 'opacity 120ms'},
+                      '&:hover .val-copy, &:focus-within .val-copy': {
+                        opacity: 1,
+                      },
+                    }}>
                     <Box
                       component="dt"
                       title={f.columns.join(' · ')}
                       sx={{
-                        py: 0.75,
                         minWidth: 0,
-                        color: COLOR.textTertiary,
-                        fontSize: TEXT.sm,
-                        overflowWrap: 'anywhere',
+                        color: COLOR.textSecondary,
+                        fontSize: TEXT.xs,
+                        fontWeight: changed ? WEIGHT.semibold : WEIGHT.medium,
+                        wordBreak: 'break-word',
                       }}>
-                      {f.label}
+                      {breakableIdentifier(f.label)}
                     </Box>
                     <Box
                       component="dd"
@@ -248,7 +368,6 @@ export default function EntityValues({
                         alignItems: 'center',
                         flexWrap: 'wrap',
                         columnGap: 0.5,
-                        py: 0.75,
                         minWidth: 0,
                         fontSize: TEXT.sm,
                       }}>
@@ -257,7 +376,7 @@ export default function EntityValues({
                           <Box
                             component="span"
                             sx={{color: COLOR.textTertiary, minWidth: 0}}>
-                            {value(a, false)}
+                            {renderVal(a, false, pair?.aText)}
                           </Box>
                           <Box
                             component="span"
@@ -265,24 +384,24 @@ export default function EntityValues({
                             sx={{color: COLOR.textDecorative}}>
                             →
                           </Box>
-                          {value(b, true)}
+                          {renderVal(b, true, pair?.bText)}
                           {typeof a === 'number' && typeof b === 'number' && (
                             <Box
                               component="span"
                               sx={{
                                 color: COLOR.textTertiary,
                                 fontSize: TEXT.xs,
-                                fontVariantNumeric: 'tabular-nums',
+                                ...TABULAR,
                               }}>
                               ({formatSignedCompact(b - a)})
                             </Box>
                           )}
                         </>
                       ) : (
-                        value(b, false)
+                        renderVal(b, false)
                       )}
                     </Box>
-                    <Box component="dd" sx={{m: 0, pt: 0.5}}>
+                    <Box component="dd" className="val-copy" sx={{m: 0}}>
                       <CopyButton
                         value={text(b)}
                         label={`Copy ${f.label}`}
@@ -293,18 +412,8 @@ export default function EntityValues({
                 );
               })}
             </Box>
-          </Box>
-        ))}
-      </Box>
-      {sections.blank > 0 && (
-        <Button
-          size="small"
-          onClick={() => setShowBlank(v => !v)}
-          sx={{mt: 1.5, ml: -0.5}}>
-          {showBlank
-            ? 'Hide the values that are 0 or empty'
-            : `Show ${sections.blank} more ${sections.blank === 1 ? 'value' : 'values'} that are 0 or empty`}
-        </Button>
+          </PanelSection>
+        ))
       )}
     </Box>
   );

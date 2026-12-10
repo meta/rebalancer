@@ -4,19 +4,21 @@ import type {ReactNode} from 'react';
 
 import {Box} from '@mui/material';
 
-import {COLOR, radius, TABULAR, TEXT, WEIGHT} from '@/lib/ui-tokens';
+import {COLOR, radius, SHADOW, TABULAR, TEXT, WEIGHT} from '@/lib/ui-tokens';
 
 /**
  * A mini KPI of the panel: a 12px label (with the side's dot for A and B)
- * over the value.
+ * over the value and an optional 12px sub-line.
  */
 export default function PanelValue({
   label,
   side,
+  sub,
   children,
 }: {
   label: string;
   side?: 'A' | 'B';
+  sub?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -28,6 +30,7 @@ export default function PanelValue({
         border: `1px solid ${COLOR.borderDefault}`,
         borderRadius: radius('lg'),
         bgcolor: COLOR.bgSurface,
+        boxShadow: SHADOW.sm,
       }}>
       <Box
         sx={{
@@ -53,6 +56,7 @@ export default function PanelValue({
         )}
         <Box
           component="span"
+          title={label}
           sx={{
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -72,6 +76,19 @@ export default function PanelValue({
         }}>
         {children}
       </Box>
+      {sub != null && (
+        <Box
+          sx={{
+            mt: 0.25,
+            fontSize: TEXT.xs,
+            color: COLOR.textTertiary,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}>
+          {sub}
+        </Box>
+      )}
     </Box>
   );
 }
