@@ -242,6 +242,23 @@ TEST_F(EquivalenceSetsStoreTest, SetAndGetAllGoalsAndConstraints) {
   EXPECT_EQ(2, problem.getEquivalenceSetsStore().get().size());
 }
 
+// A deny list without `binary_constraint` and an allow list of only
+// `binary_goal` select the same constraints and goals. So the second config
+// gets the same sets object as the first, and the store builds no new sets.
+TEST_F(EquivalenceSetsStoreTest, SameSelectionReusesSets) {
+  auto problem = makeProblem();
+  auto& store = problem.getEquivalenceSetsStore();
+  store.initialize(
+      /*excludeConstraintNames=*/{"binary_constraint"},
+      /*excludeGoalNames=*/kEmptySet);
+  const auto* sets = &store.get();
+
+  interface::CustomEquivalenceSetConfig config;
+  config.goalSelectionConfig()->stringsToFilter() = {"binary_goal"};
+  store.initialize(config);
+  EXPECT_EQ(sets, &store.get());
+}
+
 CO_TEST_F(EquivalenceSetsStoreTest, SetAndGetWithPartition) {
   // create partition, each group has 4 objects
   co_await addPartitionModK("mod_4", 16, 4);

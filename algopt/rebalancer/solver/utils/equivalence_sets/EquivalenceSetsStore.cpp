@@ -59,7 +59,6 @@ using algopt::common::FilterAndTransformUtils::selectAllowedItems;
 using algopt::common::thrift::FilterType;
 using folly::hash::commutative_hash_combine_range;
 using folly::hash::hash_combine;
-using folly::hash::hash_range;
 
 // If empty blocklist => all goals/constraints are allowed.
 bool isUnrestricted(
@@ -69,24 +68,21 @@ bool isUnrestricted(
       goalOrConstraintConfig.stringsToFilter()->empty();
 }
 
-// A unique key for this config.
+// Configs that select the same constraints, goals and partitions share a key,
+// however they select them.
 [[nodiscard]] std::string getCacheKey(
-    const interface::CustomEquivalenceSetConfig& config) {
-  const auto& constraintNames =
-      *config.constraintSelectionConfig()->stringsToFilter();
-  const auto& goalNames = *config.goalSelectionConfig()->stringsToFilter();
-  const auto& partitionNames = *config.partitionNames();
-  auto constraintsHash =
-      hash_range(constraintNames.begin(), constraintNames.end());
-  auto goalsHash = hash_range(goalNames.begin(), goalNames.end());
-  auto partitionHash = hash_range(partitionNames.begin(), partitionNames.end());
+    const std::vector<entities::ConstraintId>& constraintIds,
+    const std::vector<entities::GoalId>& goalIds,
+    const std::vector<entities::PartitionId>& partitionIds) {
+  const auto constraintsHash = commutative_hash_combine_range(
+      constraintIds.begin(), constraintIds.end());
+  const auto goalsHash =
+      commutative_hash_combine_range(goalIds.begin(), goalIds.end());
+  const auto partitionHash =
+      commutative_hash_combine_range(partitionIds.begin(), partitionIds.end());
   const auto hash = hash_combine(constraintsHash, goalsHash, partitionHash);
 
-  return fmt::format(
-      "{}_{}_{}",
-      hash,
-      fmt::underlying(*config.constraintSelectionConfig()->filterType()),
-      fmt::underlying(*config.goalSelectionConfig()->filterType()));
+  return fmt::format("{}", hash);
 }
 
 void updateEquivalentSetsBySearchSpacePartition(
@@ -151,7 +147,9 @@ void EquivalenceSetsStore::initialize(
       allowedConstraintIds,
       allowedGoalIds,
       partitionIds,
-      usesDefaultSets ? std::string(kDefaultKey) : getCacheKey(config));
+      usesDefaultSets
+          ? std::string(kDefaultKey)
+          : getCacheKey(allowedConstraintIds, allowedGoalIds, partitionIds));
 }
 
 void EquivalenceSetsStore::initialize(
