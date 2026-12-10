@@ -2,21 +2,25 @@
 
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
-import {Box, Skeleton} from '@mui/material';
+import {Box, Skeleton, Tab, Tabs} from '@mui/material';
 import {useSearchParams} from 'next/navigation';
 
-import EntityFacets from '@/app/components/entity/EntityFacets';
+import {useDetailPaneActions} from '@/app/components/detail-pane/DetailPaneContext';
 import EntityList from '@/app/components/entity/EntityList';
+import EntitySiblingSwitcher from '@/app/components/entity/EntitySiblingSwitcher';
+import EntitySummaryStrip from '@/app/components/entity/EntitySummaryStrip';
 import FlowsCard from '@/app/components/entity/FlowsCard';
 import useGroupSizes from '@/app/components/entity/useGroupSizes';
 import {
   searchParamsFromViewState,
   viewStateFromSearchParams,
+  type EntityPageTab,
   type ViewState,
 } from '@/app/components/entity/entity-view-state';
 import {useRunMoves} from '@/app/components/entity/useRunChanges';
 import PageHead, {PageContainer} from '@/app/components/shell/PageHead';
 import type {ExtraChip} from '@/app/components/ui/FilterChips';
+import {Count} from '@/app/components/ui/Pill';
 import {EmptyState, ErrorState} from '@/app/components/ui/StateViews';
 import Tag from '@/app/components/ui/Tag';
 import UpdatingOverlay from '@/app/components/UpdatingOverlay';
@@ -34,25 +38,33 @@ import {
   searchRule,
   type EntityField,
 } from '@/lib/entity-fields';
-import {isTypeaheadColumn} from '@/lib/format';
+import {
+  ENTITY_KIND_META,
+  middleTruncate,
+  type EntityKind,
+} from '@/lib/entity-names';
+import {formatCompact, isTypeaheadColumn} from '@/lib/format';
 import {fetchEntityData} from '@/lib/rebalancer-explorer-api';
-import type {
-  ColumnDescription,
-  FilterRule,
-  ProblemMetadata,
-  Result,
-  RowData,
+import {
+  ColumnType,
+  type ColumnDescription,
+  type FilterRule,
+  type ProblemMetadata,
+  type Result,
+  type RowData,
 } from '@/lib/rebalancer-explorer-types';
+import {encodeRunId} from '@/lib/run-id';
 import {flows, itemMoves, movedPerGroup, type Flow} from '@/lib/run-changes';
 import {useUrlStateSync} from '@/lib/url-state';
 
 import MetricDistributionSection from './MetricDistributionSection';
 
-type EntityKind =
-  'object' | 'container' | 'scope' | 'dynamic dimension' | 'partition';
-
 // An object's 0/1 column that marks it fixed in place.
 const MOVABLE_COLUMN = 'is_movable';
+const DISTRIBUTION_TYPES = new Set([
+  ColumnType.DIMENSION,
+  ColumnType.UTILIZATION,
+]);
 
 function kindOf(
   metadata: ProblemMetadata | null,
@@ -79,15 +91,15 @@ function kindOf(
 function kindHelp(kind: EntityKind, m: ProblemMetadata): string {
   switch (kind) {
     case 'object':
-      return `What the solver places. Each sits in one ${m.containerName}; a move changes which.`;
+      return `Placed by the solver into one ${m.containerName}; each move changes which.`;
     case 'container':
-      return `Where ${m.objectName} rows go. Its utilization is the sum of its ${m.objectName} dimensions.`;
+      return `Holds ${m.objectName} rows; utilization sums its assigned ${m.objectName} dimensions.`;
     case 'scope':
-      return `A grouping of ${m.containerName} rows. Each item's utilization sums its ${m.containerName} rows.`;
+      return `Groups ${m.containerName} rows; each item’s utilization sums its member ${m.containerName}s.`;
     case 'dynamic dimension':
-      return `A value looked up per ${m.objectName} and scope item, so it changes when the ${m.objectName} moves.`;
+      return `Lookup table per ${m.objectName} and scope item; value changes when the ${m.objectName} moves.`;
     case 'partition':
-      return `Groups of ${m.objectName} rows that share a value. Spread and diversity goals count a group's rows per scope item.`;
+      return `Groups ${m.objectName} rows sharing a value; spread and diversity goals count rows per scope item.`;
   }
 }
 
@@ -121,13 +133,13 @@ function autoOrder(
 }
 
 // Width of the list card before it is measured.
-const DEFAULT_LIST_WIDTH = 1100;
+const DEFAULT_LIST_WIDTH = 1320;
 // The card's horizontal padding and borders.
 const LIST_CHROME = 4;
-const MOVES_WIDTH = 116;
-const CHANGE_WIDTH = 232;
+const MOVES_WIDTH = 128;
+const CHANGE_WIDTH = 240;
 // A partition's Members and Moved columns.
-const GROUP_COUNTS_WIDTH = 96 + 120;
+const GROUP_COUNTS_WIDTH = 104 + 132;
 
 function useElementWidth() {
   const [el, setEl] = useState<HTMLElement | null>(null);
@@ -161,6 +173,7 @@ export default function EntityView({
     error: handleError,
   } = useRebalancerHandle();
   const {metadata} = useProblemMetadata();
+  const {open: openPane} = useDetailPaneActions();
   const searchParams = useSearchParams();
 
   const [viewState, setViewState] = useState<ViewState>(() =>
@@ -250,13 +263,15 @@ export default function EntityView({
   const movedOnly = (viewState.movedOnly ?? true) && movedNames != null;
   const waitingForMoves = viewState.movedOnly !== false && movesLoading;
 
-  // A scope's item count or a partition's group count, for "All N".
+  // Unfiltered row/group count for "All N" and the summary KPI strip.
   const [entityTotal, setEntityTotal] = useState<{
     key: string;
     n: number;
   } | null>(null);
   const totalKey =
-    kind === 'scope' || kind === 'partition' ? (partition ?? entityName) : null;
+    kind === 'scope' || kind === 'partition' || kind === 'dynamic dimension'
+      ? (partition ?? entityName)
+      : null;
   useEffect(() => {
     if (handle == null || totalKey == null) {
       return;
@@ -507,7 +522,6 @@ export default function EntityView({
   );
 
   const result = data?.result ?? null;
-  const rowCount = result?.rows.length ?? 0;
   // A partition's groups on this page, for their member counts.
   const pageGroups = useMemo(() => {
     if (partition == null || result == null) {
@@ -566,9 +580,14 @@ export default function EntityView({
   const auto = explicit.length === 0;
 
   const moveCounts = !grouped ? itemMoveCounts : null;
+  const activeUtilPairCount = fields.filter(
+    f =>
+      f.kind === 'utilization' &&
+      f.a != null &&
+      !(profiles.get(f.key)?.blank ?? false),
+  ).length;
   const showChange =
-    (kind === 'container' || kind === 'scope') &&
-    fields.some(f => f.kind === 'utilization' && f.a != null);
+    (kind === 'container' || kind === 'scope') && activeUtilPairCount >= 2;
 
   let shownKeys: Set<string>;
   if (auto) {
@@ -651,7 +670,8 @@ export default function EntityView({
       ...prev,
       filters: [],
       search: '',
-      movedOnly: false,
+      groupByColumns: [],
+      orderColumn: prev.groupByColumns.length > 0 ? null : prev.orderColumn,
       offset: 0,
     }));
   const extraChips: ExtraChip[] = [
@@ -659,33 +679,47 @@ export default function EntityView({
       ? [
           {
             key: 'search',
-            label: `${pkColumn} contains “${search}”`,
+            label: `${middleTruncate(pkColumn, 18)} contains “${search}”`,
             onRemove: () =>
               setViewState(prev => ({...prev, search: '', offset: 0})),
           },
         ]
       : []),
-    ...(movedOnly
+    ...(partition == null && viewState.groupByColumns.length > 0
       ? [
           {
-            key: 'moved',
-            label:
-              kind === 'object'
-                ? 'Moved'
-                : kind === 'partition'
-                  ? 'Groups with moved rows'
-                  : 'Touched by moves',
+            key: 'groupBy',
+            label: `Grouped by: ${viewState.groupByColumns.join(', ')}`,
             onRemove: () =>
-              setViewState(prev => ({...prev, movedOnly: false, offset: 0})),
+              setViewState(prev => ({
+                ...prev,
+                groupByColumns: [],
+                orderColumn: null,
+                offset: 0,
+              })),
           },
         ]
       : []),
   ];
 
+  const distributionColumns = useMemo(
+    () =>
+      (columnDescriptions ?? []).filter(col =>
+        DISTRIBUTION_TYPES.has(col.type),
+      ),
+    [columnDescriptions],
+  );
+  const hasDistributions = partition == null && distributionColumns.length > 0;
+  const activeTab: EntityPageTab =
+    hasDistributions && viewState.tab === 'distributions'
+      ? 'distributions'
+      : 'rows';
+
   if (handleLoading) {
     return (
       <PageContainer>
         <Skeleton variant="rectangular" height={48} />
+        <Skeleton variant="rectangular" height={96} />
         <Skeleton variant="rectangular" height={400} />
       </PageContainer>
     );
@@ -705,6 +739,7 @@ export default function EntityView({
     );
   }
 
+  const basePath = `/run/${encodeRunId(runId)}`;
   const rowNoun =
     kind === 'dynamic dimension'
       ? 'values'
@@ -712,19 +747,30 @@ export default function EntityView({
         ? 'groups'
         : entityName;
   const total =
-    kind === 'container'
-      ? (metadata?.numContainers ?? null)
-      : entityTotal?.key === totalKey
-        ? (entityTotal?.n ?? null)
-        : null;
+    kind === 'object'
+      ? (metadata?.numObjects ?? null)
+      : kind === 'container'
+        ? (metadata?.numContainers ?? null)
+        : entityTotal?.key === totalKey
+          ? (entityTotal?.n ?? null)
+          : null;
+  const setMovedMode = (moved: boolean) =>
+    setViewState(prev => ({
+      ...prev,
+      movedOnly: moved ? null : false,
+      offset: 0,
+    }));
+
   const show =
     movedNames != null && moves != null && metadata != null
       ? kind === 'object'
         ? {
             label: 'Moved',
-            help: `${metadata.objectName} rows whose ${metadata.containerName} differs between the Initial and the Final assignment. Shown by default; All lists every row.`,
+            help: `${metadata.objectName} rows whose ${metadata.containerName} differs between Initial and Final. Shown by default; All lists every row.`,
             movedCount: moves.count,
             total: metadata.numObjects,
+            moved: movedOnly,
+            onChange: setMovedMode,
           }
         : kind === 'partition'
           ? {
@@ -732,6 +778,8 @@ export default function EntityView({
               help: `${partition} groups with at least one moved ${metadata.objectName} row, most moved first. Shown by default; All lists every group.`,
               movedCount: movedNames.length,
               total,
+              moved: movedOnly,
+              onChange: setMovedMode,
             }
           : {
               label: 'Touched',
@@ -741,81 +789,151 @@ export default function EntityView({
                   : `${entityName} items that ${metadata.objectName} rows moved into or out of, Initial → Final; a move inside one item does not change it. Shown by default; All lists every item.`,
               movedCount: movedNames.length,
               total,
+              moved: movedOnly,
+              onChange: setMovedMode,
             }
       : null;
+
+  const kindMeta = kind != null ? ENTITY_KIND_META[kind] : null;
+  const siblingSwitcher =
+    metadata == null ? null : kind === 'scope' ? (
+      <EntitySiblingSwitcher
+        kindLabel="scope"
+        current={entityName}
+        items={metadata.scopeNames}
+        hrefFor={name => `${basePath}/entity/${encodeURIComponent(name)}`}
+      />
+    ) : kind === 'partition' && partition != null ? (
+      <EntitySiblingSwitcher
+        kindLabel="partition"
+        current={partition}
+        items={metadata.partitionNames}
+        hrefFor={name => `${basePath}/partition/${encodeURIComponent(name)}`}
+      />
+    ) : kind === 'dynamic dimension' ? (
+      <EntitySiblingSwitcher
+        kindLabel="dynamic dim"
+        current={entityName}
+        items={metadata.dynamicDimensionNames}
+        hrefFor={name =>
+          `${basePath}/dynamic-dimensions/${encodeURIComponent(name)}`
+        }
+      />
+    ) : null;
 
   return (
     <PageContainer>
       <PageHead
         title={partition ?? entityName}
         sub={
-          kind != null && metadata != null ? (
+          kind != null && kindMeta != null && metadata != null ? (
             <Box
               component="span"
-              sx={{display: 'inline-flex', alignItems: 'center', gap: 1}}>
-              <Tag>{kind}</Tag>
-              {kindHelp(kind, metadata)}
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 1,
+              }}>
+              <Tag>
+                <Box
+                  component="span"
+                  aria-hidden
+                  sx={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    bgcolor: kindMeta.color,
+                  }}
+                />
+                {kindMeta.label}
+              </Tag>
+              <span>{kindHelp(kind, metadata)}</span>
             </Box>
           ) : undefined
         }
+        actions={siblingSwitcher}
       />
+
       {dataError != null && (
         <ErrorState onClose={() => setDataError(null)}>{dataError}</ErrorState>
       )}
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '250px minmax(0, 1fr)',
-          gap: 2,
-          alignItems: 'start',
-          '@media (max-width: 1180px)': {gridTemplateColumns: '1fr'},
-        }}>
-        <Box
-          sx={{
-            position: 'sticky',
-            top: 120,
-            maxHeight: 'calc(100vh - 136px)',
-            overflowY: 'auto',
-            '@media (max-width: 1180px)': {
-              position: 'static',
-              maxHeight: 'none',
-            },
-          }}>
-          <EntityFacets
-            nameLabel={pkColumn}
-            search={viewState.search}
-            onSearchChange={value =>
-              setViewState(prev => ({...prev, search: value, offset: 0}))
+
+      {kind != null && metadata != null && (
+        <EntitySummaryStrip
+          kind={kind}
+          entityName={entityName}
+          partition={partition}
+          runId={runId}
+          metadata={metadata}
+          moves={moves}
+          total={total}
+          flows={flowList}
+          itemMoves={itemMoveCounts}
+          groupMoved={groupMoved}
+          fields={fields}
+          movedOnly={movedOnly}
+          onToggleMoved={show != null ? setMovedMode : null}
+          onOpenTopGroup={
+            partition != null
+              ? group =>
+                  openPane({
+                    kind: 'group',
+                    payload: {partition, group, handle, runId},
+                  })
+              : undefined
+          }
+        />
+      )}
+
+      {hasDistributions && (
+        <Tabs
+          value={activeTab}
+          onChange={(_e, value: EntityPageTab) =>
+            setViewState(prev => ({...prev, tab: value}))
+          }>
+          <Tab
+            value="rows"
+            label={
+              <Box
+                component="span"
+                sx={{display: 'inline-flex', alignItems: 'center', gap: 0.75}}>
+                <span>Table</span>
+                {result != null && (
+                  <Count>{formatCompact(result.totalCount)}</Count>
+                )}
+              </Box>
             }
-            show={
-              show != null
-                ? {
-                    ...show,
-                    moved: movedOnly,
-                    // The changed rows are the default, so choosing them
-                    // drops the parameter.
-                    onChange: moved =>
-                      setViewState(prev => ({
-                        ...prev,
-                        movedOnly: moved ? null : false,
-                        offset: 0,
-                      })),
-                  }
-                : null
-            }
-            fields={pickable}
-            shown={shownKeys}
-            locked={locked}
-            auto={auto}
-            onToggle={toggleField}
-            onReset={() => setShown([])}
-            profiles={profiles}
-            rowCount={rowCount}
           />
-        </Box>
+          <Tab
+            value="distributions"
+            label={
+              <Box
+                component="span"
+                sx={{display: 'inline-flex', alignItems: 'center', gap: 0.75}}>
+                <span>Distributions</span>
+                <Count>{distributionColumns.length}</Count>
+              </Box>
+            }
+          />
+        </Tabs>
+      )}
+
+      {activeTab === 'distributions' ? (
+        <MetricDistributionSection
+          entityName={entityName}
+          columnDescriptions={columnDescriptions ?? []}
+        />
+      ) : (
         <Box
           ref={listRef}
-          sx={{position: 'relative', minWidth: 0}}
+          sx={{
+            position: 'relative',
+            minWidth: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+          }}
           aria-busy={dataLoading}>
           {movedOnly && !grouped && flowKey != null && metadata != null && (
             <FlowsCard
@@ -832,13 +950,21 @@ export default function EntityView({
           {result == null ? (
             <Skeleton variant="rounded" height={480} />
           ) : (
-            <>
+            <Box sx={{position: 'relative', minWidth: 0}}>
               {dataLoading && <UpdatingOverlay />}
               <EntityList
                 entityName={entityName}
                 nameLabel={rowNoun}
+                searchColumn={pkColumn}
                 result={result}
                 fields={fields}
+                pickableFields={pickable}
+                shownKeys={shownKeys}
+                lockedKeys={locked}
+                autoColumns={auto}
+                onToggleField={toggleField}
+                onResetColumns={() => setShown([])}
+                show={show}
                 columns={columns}
                 labels={labels}
                 profiles={profiles}
@@ -856,7 +982,11 @@ export default function EntityView({
                 linkEntities={linkEntities}
                 objectStatus={
                   kind === 'object' && !grouped
-                    ? {container: containerField, movable: movableField}
+                    ? {
+                        container: containerField,
+                        movable: movableField,
+                        showMovedPill: !movedOnly,
+                      }
                     : null
                 }
                 moves={moveCounts}
@@ -868,15 +998,9 @@ export default function EntityView({
                 onClearAll={clearAll}
                 onShowField={showField}
               />
-            </>
+            </Box>
           )}
         </Box>
-      </Box>
-      {partition == null && (
-        <MetricDistributionSection
-          entityName={entityName}
-          columnDescriptions={columnDescriptions ?? []}
-        />
       )}
     </PageContainer>
   );

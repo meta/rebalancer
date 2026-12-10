@@ -3,16 +3,21 @@
 import {useState, type ReactNode} from 'react';
 
 import {
-  Autocomplete,
   Box,
-  Chip,
+  Button,
   Paper,
   TablePagination,
-  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
 } from '@mui/material';
-import {ArrowDown, ArrowUp} from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Filter as FilterIcon,
+  Search,
+  X,
+} from 'lucide-react';
 
-import {renderColumnTypeGroup} from '@/app/components/columnTypeGroup';
 import {
   entityRowKey,
   useDetailPaneActions,
@@ -21,16 +26,15 @@ import EntityLink from '@/app/components/detail-pane/EntityLink';
 import EntityFilter from '@/app/components/EntityFilter';
 import TablePaginationActions from '@/app/components/TablePaginationActions';
 import {ELLIPSIS_SX, TABLE_SX} from '@/app/components/table/tableSx';
-import FilterChips, {type ExtraChip} from '@/app/components/ui/FilterChips';
 import {
   BaselineCurrentBars,
   OutInBar,
   ShareBar,
 } from '@/app/components/ui/Bars';
+import FilterChips, {type ExtraChip} from '@/app/components/ui/FilterChips';
+import HintIcon from '@/app/components/ui/HintIcon';
 import Pill from '@/app/components/ui/Pill';
 import {EmptyState} from '@/app/components/ui/StateViews';
-import {TAG_CHIP_SX} from '@/app/components/ui/Tag';
-import {columnTypeInfo} from '@/lib/column-types';
 import {
   fieldValues,
   fieldWidth,
@@ -39,12 +43,8 @@ import {
   type EntityField,
   type FieldProfile,
 } from '@/lib/entity-fields';
-import {
-  AUTOCOMPLETE_WORD_BREAK_PROPS,
-  formatCompact,
-  formatCount,
-  formatSignedCompact,
-} from '@/lib/format';
+import {middleTruncate} from '@/lib/entity-names';
+import {formatCompact, formatCount, formatSignedCompact} from '@/lib/format';
 import type {
   ColumnDescription,
   Filter,
@@ -58,6 +58,7 @@ import {
   focusRing,
   MONO_TEXT,
   PINNED_SHADOW,
+  radius,
   TABULAR,
   TEXT,
   WEIGHT,
@@ -65,6 +66,8 @@ import {
 
 import type {ItemMoves} from '@/lib/run-changes';
 
+import ColumnPickerPopover from './ColumnPickerPopover';
+import GroupByPopover from './GroupByPopover';
 import type {ViewState} from './entity-view-state';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
@@ -76,10 +79,8 @@ const GROUPABLE_TYPES = new Set([
   ColumnType.PARTITION,
   ColumnType.STRING,
 ]);
-const MOVES_WIDTH = 116;
-const CHANGE_WIDTH = 232;
-// Constant columns listed before "+N more".
-const SAME_PREVIEW = 4;
+const MOVES_WIDTH = 128;
+const CHANGE_WIDTH = 240;
 
 const KIND_CAPTION: Record<EntityField['kind'], string> = {
   name: '',
@@ -400,18 +401,38 @@ export interface ObjectStatus {
   container: EntityField | null;
   // The 0/1 movable column, to mark fixed rows.
   movable: EntityField | null;
+  // Only show the blue `moved` pill when moved and unmoved rows are mixed.
+  showMovedPill: boolean;
+}
+
+export interface ShowModeControl {
+  moved: boolean;
+  onChange: (moved: boolean) => void;
+  label: string;
+  help: string;
+  movedCount: number;
+  total: number | null;
 }
 
 /**
- * The entity page's list: the row count, grouping and pages; the filter
- * editor and its chips; the columns that hold one value on every row, said
- * once; and the table of the rest.
+ * The entity page's main card: one calm unified toolbar (search, Moved/All
+ * segmented toggle, Filter drawer, Group-by popover, Columns popover), the
+ * full-width data table, and one footer bar with pagination and a quiet
+ * disclosure of hidden constant/zero columns.
  */
 export default function EntityList({
   entityName,
   nameLabel,
+  searchColumn,
   result,
   fields,
+  pickableFields,
+  shownKeys,
+  lockedKeys,
+  autoColumns,
+  onToggleField,
+  onResetColumns,
+  show,
   columns,
   labels,
   profiles,
@@ -437,8 +458,16 @@ export default function EntityList({
 }: {
   entityName: string;
   nameLabel: string;
+  searchColumn: string;
   result: Result;
   fields: readonly EntityField[];
+  pickableFields: readonly EntityField[];
+  shownKeys: ReadonlySet<string>;
+  lockedKeys: ReadonlySet<string>;
+  autoColumns: boolean;
+  onToggleField: (key: string) => void;
+  onResetColumns: () => void;
+  show: ShowModeControl | null;
   // Picked columns, in display order.
   columns: readonly EntityField[];
   // The row's label columns: its name, or the grouped-by columns and count.
@@ -470,6 +499,9 @@ export default function EntityList({
   onShowField: (key: string) => void;
 }) {
   const {open} = useDetailPaneActions();
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(
+    viewState.filters.length > 0,
+  );
   const [sameOpen, setSameOpen] = useState(false);
   const rows = result.rows;
   const total = result.totalCount;
@@ -482,6 +514,11 @@ export default function EntityList({
   const page = Math.floor(viewState.offset / viewState.limit);
   const first = total === 0 ? 0 : viewState.offset + 1;
   const last = Math.min(viewState.offset + viewState.limit, total);
+  const activeFilterCount = viewState.filters.reduce(
+    (s, f) => s + f.rules.length,
+    0,
+  );
+  const showFilterEditor = filterDrawerOpen;
 
   const shown = new Set([...columns, ...labels].map(f => f.key));
   const same = fields.filter(f => {
@@ -594,6 +631,7 @@ export default function EntityList({
     f.kind === 'count' ? 96 : grouped ? 200 : 240;
   const widths = [
     ...labels.map(labelWidth),
+    ...(groupMoved != null ? [104, 132] : []),
     ...(moves != null ? [MOVES_WIDTH] : []),
     ...(showChange ? [CHANGE_WIDTH] : []),
     ...columns.map(fieldWidth),
@@ -602,214 +640,233 @@ export default function EntityList({
 
   return (
     <Paper variant="outlined" sx={{overflow: 'hidden', minWidth: 0}}>
+      {/* Unified single-row toolbar */}
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: 1.5,
+          gap: 1.25,
           px: 2,
-          py: 1.25,
+          py: 1.5,
         }}>
-        <Box component="span" role="status" sx={{color: COLOR.textSecondary}}>
-          <Box component="b" sx={{color: COLOR.textPrimary, ...TABULAR}}>
-            {`${formatCount(first)}–${formatCount(last)}`}
-          </Box>
-          {` of ${formatCount(total)} ${grouped ? (total === 1 ? 'group' : 'groups') : nameLabel}`}
+        {/* Search by name */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.75,
+            height: 32,
+            width: 248,
+            maxWidth: '100%',
+            px: 1.25,
+            borderRadius: radius('md'),
+            border: `1px solid ${COLOR.borderStrong}`,
+            bgcolor: COLOR.bgSurface,
+            '&:focus-within': {
+              borderColor: COLOR.action,
+              ...focusRing(1),
+            },
+          }}>
+          <Search
+            size={14}
+            aria-hidden
+            style={{color: COLOR.textTertiary, flexShrink: 0}}
+          />
+          <Box
+            component="input"
+            type="text"
+            value={viewState.search}
+            onChange={e =>
+              onViewStateChange(prev => ({
+                ...prev,
+                search: e.target.value,
+                offset: 0,
+              }))
+            }
+            placeholder={`Search ${middleTruncate(searchColumn, 18)}…`}
+            aria-label={`Search ${searchColumn} by name`}
+            sx={{
+              border: 0,
+              outline: 0,
+              width: '100%',
+              minWidth: 0,
+              bgcolor: 'transparent',
+              color: COLOR.textPrimary,
+              font: 'inherit',
+              fontSize: TEXT.sm,
+              '&::placeholder': {color: COLOR.textTertiary},
+            }}
+          />
+          {viewState.search !== '' && (
+            <Box
+              component="button"
+              type="button"
+              aria-label="Clear search"
+              onClick={() =>
+                onViewStateChange(prev => ({...prev, search: '', offset: 0}))
+              }
+              sx={{
+                display: 'grid',
+                placeItems: 'center',
+                p: 0,
+                border: 0,
+                bgcolor: 'transparent',
+                color: COLOR.textTertiary,
+                cursor: 'pointer',
+                '&:hover': {color: COLOR.textPrimary},
+              }}>
+              <X size={14} />
+            </Box>
+          )}
         </Box>
+
+        {/* Moved / All segmented toggle */}
+        {show != null && (
+          <Box sx={{display: 'inline-flex', alignItems: 'center', gap: 0.75}}>
+            <ToggleButtonGroup
+              size="small"
+              exclusive
+              aria-label="Rows to show"
+              value={show.moved ? 'moved' : 'all'}
+              onChange={(_e, value: 'moved' | 'all' | null) => {
+                if (value != null) {
+                  show.onChange(value === 'moved');
+                }
+              }}>
+              <ToggleButton value="moved">
+                {`${show.label} ${formatCount(show.movedCount)}`}
+              </ToggleButton>
+              <ToggleButton value="all">
+                {`All${show.total != null ? ` ${formatCount(show.total)}` : ''}`}
+              </ToggleButton>
+            </ToggleButtonGroup>
+            <HintIcon title={show.help} label="Help: Show" />
+          </Box>
+        )}
+
+        {/* Right-aligned table tools */}
         <Box
           sx={{
             ml: 'auto',
             display: 'flex',
             alignItems: 'center',
             flexWrap: 'wrap',
-            gap: 1.5,
+            gap: 1,
           }}>
-          {allowGroupBy && groupOptions.length > 0 && (
-            <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-              <Box
-                component="span"
-                sx={{color: COLOR.textTertiary, fontSize: TEXT.xs}}>
-                Group by
-              </Box>
-              <Autocomplete
-                multiple
-                size="small"
-                options={groupOptions}
-                value={groupOptions.filter(c =>
-                  viewState.groupByColumns.includes(c.name),
-                )}
-                onChange={(_e, value) => {
-                  const groupByColumns = value.map(c => c.name);
-                  onViewStateChange(prev => ({
-                    ...prev,
-                    groupByColumns,
-                    offset: 0,
-                    orderColumn:
-                      groupByColumns.length > 0 ? groupByColumns[0] : null,
-                    orderDirection: OrderDirection.ASCENDING,
-                  }));
-                }}
-                getOptionLabel={c => c.name}
-                groupBy={c => columnTypeInfo(c.type).full}
-                renderGroup={renderColumnTypeGroup}
-                isOptionEqualToValue={(x, y) => x.name === y.name}
-                renderTags={(value, getTagProps) =>
-                  value.map((c, index) => {
-                    const {key, ...chipProps} = getTagProps({index});
-                    return (
-                      <Chip
-                        key={key}
-                        label={c.name}
-                        size="small"
-                        sx={TAG_CHIP_SX}
-                        {...chipProps}
-                      />
-                    );
-                  })
-                }
-                renderInput={params => (
-                  <TextField
-                    {...params}
-                    placeholder={
-                      viewState.groupByColumns.length === 0 ? 'None' : ''
-                    }
-                    slotProps={{
-                      htmlInput: {
-                        ...params.inputProps,
-                        'aria-label': 'Group by',
-                      },
-                    }}
-                  />
-                )}
-                slotProps={AUTOCOMPLETE_WORD_BREAK_PROPS}
-                sx={{width: 280}}
-              />
+          <Box
+            component="span"
+            role="status"
+            sx={{
+              fontSize: TEXT.xs,
+              color: COLOR.textTertiary,
+              mr: 0.5,
+              ...TABULAR,
+            }}>
+            <Box component="b" sx={{color: COLOR.textPrimary}}>
+              {`${formatCount(first)}–${formatCount(last)}`}
             </Box>
+            {` of ${formatCount(total)}`}
+          </Box>
+          {columnDescriptions.length > 0 && (
+            <Button
+              size="small"
+              variant="outlined"
+              aria-expanded={showFilterEditor}
+              startIcon={<FilterIcon size={13} />}
+              onClick={() => setFilterDrawerOpen(v => !v)}
+              sx={{
+                height: 32,
+                px: 1.25,
+                ...(activeFilterCount > 0 && {
+                  borderColor: COLOR.actionSubtleBorder,
+                  bgcolor: COLOR.actionSubtle,
+                  color: COLOR.actionHover,
+                  '&:hover': {
+                    bgcolor: COLOR.actionSubtle,
+                    borderColor: COLOR.action,
+                  },
+                }),
+              }}>
+              <span>Filter</span>
+              {activeFilterCount > 0 && (
+                <Box
+                  component="span"
+                  sx={{
+                    px: 0.75,
+                    borderRadius: radius('full'),
+                    fontSize: TEXT['2xs'],
+                    lineHeight: '18px',
+                    bgcolor: COLOR.actionSubtleBorder,
+                    color: COLOR.actionHover,
+                    ...TABULAR,
+                  }}>
+                  {activeFilterCount}
+                </Box>
+              )}
+            </Button>
           )}
-          <TablePaginationActions
-            count={total}
-            page={page}
-            rowsPerPage={viewState.limit}
-            onPageChange={(_e, next) => setPage(next)}
+          {allowGroupBy && groupOptions.length > 0 && (
+            <GroupByPopover
+              options={groupOptions}
+              selected={viewState.groupByColumns}
+              onChange={groupByColumns =>
+                onViewStateChange(prev => ({
+                  ...prev,
+                  groupByColumns,
+                  offset: 0,
+                  orderColumn:
+                    groupByColumns.length > 0 ? groupByColumns[0] : null,
+                  orderDirection: OrderDirection.ASCENDING,
+                }))
+              }
+            />
+          )}
+          <ColumnPickerPopover
+            fields={pickableFields}
+            shown={shownKeys}
+            locked={lockedKeys}
+            auto={autoColumns}
+            onToggle={onToggleField}
+            onReset={onResetColumns}
+            profiles={profiles}
+            rowCount={rows.length}
           />
         </Box>
       </Box>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1,
-          px: 2,
-          pb: 1.25,
-        }}>
-        {columnDescriptions.length > 0 && (
-          <EntityFilter
-            columnDescriptions={columnDescriptions}
+
+      {/* Expandable filter builder & active chips */}
+      {(showFilterEditor ||
+        extraChips.length > 0 ||
+        viewState.filters.length > 0) && (
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1,
+            px: 2,
+            py: 1.25,
+            borderTop: `1px solid ${COLOR.borderDefault}`,
+            bgcolor: COLOR.bgSurface2,
+          }}>
+          {showFilterEditor && columnDescriptions.length > 0 && (
+            <EntityFilter
+              columnDescriptions={columnDescriptions}
+              filters={viewState.filters}
+              onFiltersChange={setFilters}
+              entityName={entityName}
+              columnTypeaheadEntities={columnTypeaheadEntities}
+            />
+          )}
+          <FilterChips
             filters={viewState.filters}
-            onFiltersChange={setFilters}
-            entityName={entityName}
-            columnTypeaheadEntities={columnTypeaheadEntities}
+            onChange={setFilters}
+            extra={extraChips}
+            onClearAll={onClearAll}
           />
-        )}
-        <FilterChips
-          filters={viewState.filters}
-          onChange={setFilters}
-          extra={extraChips}
-          onClearAll={onClearAll}
-        />
-        {(same.length > 0 || blank > 0) && (
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 0.75,
-              fontSize: TEXT.xs,
-              color: COLOR.textTertiary,
-            }}>
-            {same.length > 0 && (
-              <>
-                <Box component="span">
-                  Same in all {formatCount(rows.length)} rows:
-                </Box>
-                {(sameOpen ? same : same.slice(0, SAME_PREVIEW)).map(f => {
-                  const v = profiles.get(f.key)?.value ?? null;
-                  const text =
-                    typeof v === 'number' ? formatCompact(v) : String(v);
-                  return (
-                    <Box
-                      key={f.key}
-                      component="button"
-                      type="button"
-                      onClick={() => onShowField(f.key)}
-                      title={`${f.label} = ${String(v)} in every row shown. Show as a column.`}
-                      sx={{
-                        display: 'inline-flex',
-                        alignItems: 'baseline',
-                        gap: 0.5,
-                        maxWidth: 320,
-                        height: 20,
-                        px: 0.75,
-                        border: `1px solid ${COLOR.borderDefault}`,
-                        borderRadius: '6px',
-                        bgcolor: COLOR.bgSubtle,
-                        font: 'inherit',
-                        color: COLOR.textSecondary,
-                        cursor: 'pointer',
-                        '&:hover': {borderColor: COLOR.borderStrong},
-                        '&:focus-visible': focusRing(),
-                      }}>
-                      <Box component="span" sx={ELLIPSIS_SX}>
-                        {f.label}
-                      </Box>
-                      <Box
-                        component="span"
-                        sx={{
-                          ...ELLIPSIS_SX,
-                          flexShrink: 0,
-                          maxWidth: 140,
-                          color: COLOR.textPrimary,
-                          fontWeight: WEIGHT.medium,
-                          ...TABULAR,
-                        }}>
-                        {text}
-                      </Box>
-                    </Box>
-                  );
-                })}
-                {same.length > SAME_PREVIEW && (
-                  <Box
-                    component="button"
-                    type="button"
-                    onClick={() => setSameOpen(v => !v)}
-                    sx={{
-                      p: 0,
-                      border: 0,
-                      bgcolor: 'transparent',
-                      font: 'inherit',
-                      color: COLOR.action,
-                      cursor: 'pointer',
-                      '&:hover': {textDecoration: 'underline'},
-                      '&:focus-visible': focusRing(),
-                    }}>
-                    {sameOpen
-                      ? 'Show fewer'
-                      : `+${same.length - SAME_PREVIEW} more`}
-                  </Box>
-                )}
-              </>
-            )}
-            {blank > 0 && (
-              <Box component="span">
-                {same.length > 0 ? '· ' : ''}
-                {formatCount(blank)} {blank === 1 ? 'column' : 'columns'} 0 or
-                empty in every row, hidden
-              </Box>
-            )}
-          </Box>
-        )}
-      </Box>
+        </Box>
+      )}
+
       {rows.length === 0 ? (
         <Box sx={{borderTop: `1px solid ${COLOR.borderDefault}`}}>
           <EmptyState title={`No ${nameLabel} match`}>
@@ -834,7 +891,8 @@ export default function EntityList({
               minWidth: '100%',
               '& tbody tr': {
                 bgcolor: COLOR.bgSurface,
-                cursor: rowEntity != null ? 'pointer' : 'default',
+                cursor:
+                  rowEntity != null || rowGroup != null ? 'pointer' : 'default',
               },
               '& tbody tr:last-child td': {borderBottom: 0},
             }}>
@@ -1030,6 +1088,103 @@ export default function EntityList({
           </Box>
         </Box>
       )}
+
+      {/* Quiet disclosure of identical & empty columns in the card footer */}
+      {(same.length > 0 || blank > 0) && (
+        <Box
+          sx={{
+            px: 2,
+            py: 1,
+            borderTop: `1px solid ${COLOR.borderDefault}`,
+            bgcolor: COLOR.bgSurface2,
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 0.75,
+            fontSize: TEXT.xs,
+            color: COLOR.textTertiary,
+          }}>
+          {same.length > 0 && (
+            <>
+              <span>
+                {`${formatCount(same.length)} ${same.length === 1 ? 'column' : 'columns'} identical across all ${formatCount(rows.length)} rows`}
+              </span>
+              {sameOpen &&
+                same.map(f => {
+                  const v = profiles.get(f.key)?.value ?? null;
+                  const text =
+                    typeof v === 'number' ? formatCompact(v) : String(v);
+                  return (
+                    <Box
+                      key={f.key}
+                      component="button"
+                      type="button"
+                      onClick={() => onShowField(f.key)}
+                      title={`${f.label} = ${String(v)} in every row shown. Show as a column.`}
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'baseline',
+                        gap: 0.5,
+                        maxWidth: 300,
+                        height: 20,
+                        px: 0.75,
+                        border: `1px solid ${COLOR.borderDefault}`,
+                        borderRadius: '6px',
+                        bgcolor: COLOR.bgSurface,
+                        font: 'inherit',
+                        color: COLOR.textSecondary,
+                        cursor: 'pointer',
+                        '&:hover': {borderColor: COLOR.borderStrong},
+                        '&:focus-visible': focusRing(),
+                      }}>
+                      <Box component="span" sx={ELLIPSIS_SX}>
+                        {f.label}
+                      </Box>
+                      <Box
+                        component="span"
+                        sx={{
+                          ...ELLIPSIS_SX,
+                          flexShrink: 0,
+                          maxWidth: 120,
+                          color: COLOR.textPrimary,
+                          fontWeight: WEIGHT.medium,
+                          ...TABULAR,
+                        }}>
+                        {text}
+                      </Box>
+                    </Box>
+                  );
+                })}
+              <Box
+                component="button"
+                type="button"
+                onClick={() => setSameOpen(v => !v)}
+                sx={{
+                  p: 0,
+                  border: 0,
+                  bgcolor: 'transparent',
+                  font: 'inherit',
+                  fontWeight: WEIGHT.semibold,
+                  color: COLOR.action,
+                  cursor: 'pointer',
+                  borderRadius: '4px',
+                  '&:hover': {textDecoration: 'underline'},
+                  '&:focus-visible': focusRing(),
+                }}>
+                {sameOpen ? 'Hide' : 'Inspect'}
+              </Box>
+            </>
+          )}
+          {blank > 0 && (
+            <span>
+              {same.length > 0 ? '· ' : ''}
+              {`${formatCount(blank)} all-zero or empty hidden`}
+            </span>
+          )}
+        </Box>
+      )}
+
+      {/* Single clean pagination footer */}
       <TablePagination
         component="div"
         count={total}
@@ -1048,7 +1203,15 @@ export default function EntityList({
         sx={{
           borderTop: `1px solid ${COLOR.borderDefault}`,
           '& .MuiTablePagination-spacer': {display: 'none'},
-          '& .MuiTablePagination-toolbar': {justifyContent: 'flex-start'},
+          '& .MuiTablePagination-toolbar': {
+            minHeight: 44,
+            px: 2,
+            justifyContent: 'flex-start',
+          },
+          '& .MuiTablePagination-displayedRows': {
+            ml: 'auto',
+            mr: 1.5,
+          },
         }}
       />
     </Paper>
@@ -1072,7 +1235,7 @@ function NameCell({
 }) {
   let moved = false;
   let fixed = false;
-  if (status?.container != null) {
+  if (status?.container != null && status.showMovedPill) {
     const {a, b} = fieldValues(status.container, row);
     moved = a !== b;
   }

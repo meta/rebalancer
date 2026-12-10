@@ -11,7 +11,12 @@ describe('entity view state in the URL', () => {
   it('writes nothing for the defaults', () => {
     const state = viewStateFromSearchParams(new URLSearchParams());
     expect(searchParamsFromViewState(state)).toBe('');
-    expect(state).toMatchObject({search: '', movedOnly: null, limit: 25});
+    expect(state).toMatchObject({
+      search: '',
+      movedOnly: null,
+      limit: 25,
+      tab: 'rows',
+    });
   });
 
   it('round-trips every setting', () => {
@@ -25,6 +30,7 @@ describe('entity view state in the URL', () => {
       showColumns: ['host', 'cpu'],
       search: 'web',
       movedOnly: true,
+      tab: 'distributions',
     };
     const qs = searchParamsFromViewState(state);
     expect(viewStateFromSearchParams(new URLSearchParams(qs))).toEqual(state);
@@ -36,11 +42,12 @@ describe('entity view state in the URL', () => {
     expect(searchParamsFromViewState(all)).toBe('show=all');
   });
 
-  it('reads an unknown order direction as ascending', () => {
+  it('reads an unknown order direction or tab as default', () => {
     const state = viewStateFromSearchParams(
-      new URLSearchParams('orderDirection=7&show=other'),
+      new URLSearchParams('orderDirection=7&show=other&tab=nope'),
     );
     expect(state.orderDirection).toBe(OrderDirection.ASCENDING);
     expect(state.movedOnly).toBeNull();
+    expect(state.tab).toBe('rows');
   });
 });

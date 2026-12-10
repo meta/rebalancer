@@ -16,6 +16,10 @@ import {COLOR, MONO_TEXT, SHELL, TEXT, WEIGHT, Z} from '@/lib/ui-tokens';
 
 const WIDE_PAD = `max(28px, calc((100% - ${SHELL.pageMaxWide}px) / 2 + 28px))`;
 
+function setDocumentTitle(title: string): void {
+  document.title = title;
+}
+
 /**
  * The run bar under the top bar (sticky, blurred): the breadcrumb with copy,
  * the run's status and runtime, and the page's Compare control.
@@ -35,16 +39,22 @@ export default function ContextBar() {
   const serviceName = metadata?.serviceName ?? '';
 
   useEffect(() => {
-    document.title = [page, serviceName, 'Rebalancer Explorer']
-      .filter(s => s.length > 0)
-      .join(' · ');
+    setDocumentTitle(
+      [page, serviceName, 'Rebalancer Explorer']
+        .filter(s => s.length > 0)
+        .join(' · '),
+    );
   }, [page, serviceName]);
 
-  // Summary always compares the initial and the final assignment.
-  const onSummary = subPath === '' || subPath === '/';
+  // Summary, entity and partition pages compare the initial and final assignments.
+  const onInitialFinalPage =
+    subPath === '' ||
+    subPath === '/' ||
+    subPath.startsWith('/entity/') ||
+    subPath.startsWith('/partition/');
   const shown =
     comparison ??
-    (onSummary && metadata?.hasFinalAssignment === true
+    (onInitialFinalPage && metadata?.hasFinalAssignment === true
       ? {baseline: 'Initial', current: 'Final'}
       : null);
 

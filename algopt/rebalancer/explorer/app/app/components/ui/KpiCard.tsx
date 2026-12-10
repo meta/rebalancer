@@ -38,6 +38,8 @@ export default function KpiCard({
   label,
   hint,
   href,
+  onClick,
+  active = false,
   tone,
   children,
   sub,
@@ -45,12 +47,15 @@ export default function KpiCard({
   label: string;
   hint?: string;
   href?: string;
+  onClick?: () => void;
+  active?: boolean;
   tone?: KpiTone | null;
   /** The value: use <KpiValue>, or words for a word KPI. */
   children: ReactNode;
   sub?: ReactNode;
 }) {
   const Icon = tone != null ? TONE_ICON[tone] : null;
+  const interactive = href != null || onClick != null;
   const body = (
     <>
       <Box
@@ -82,7 +87,7 @@ export default function KpiCard({
         )}
         <span>{label}</span>
         {hint != null && <HintIcon title={hint} label={`Help: ${label}`} />}
-        {href != null && (
+        {interactive && (
           <Box
             className="kpi-go"
             component="span"
@@ -91,7 +96,7 @@ export default function KpiCard({
               ml: 'auto',
               color: COLOR.action,
               fontWeight: WEIGHT.semibold,
-              opacity: 0,
+              opacity: active ? 1 : 0,
               transition: `opacity ${DURATION.fast}ms`,
             }}>
             →
@@ -122,6 +127,26 @@ export default function KpiCard({
       )}
     </>
   );
+  const targetSx = {
+    display: 'block',
+    width: '100%',
+    p: 0,
+    border: 0,
+    bgcolor: 'transparent',
+    font: 'inherit',
+    color: 'inherit',
+    textAlign: 'left',
+    textDecoration: 'none',
+    cursor: 'pointer',
+    '&:focus-visible': {outline: 'none'},
+    // The whole card is the target.
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      inset: 0,
+      borderRadius: radius('lg'),
+    },
+  } as const;
   return (
     <Paper
       variant="outlined"
@@ -130,36 +155,36 @@ export default function KpiCard({
         px: 2,
         py: 1.75,
         minWidth: 0,
+        ...(active && {
+          borderColor: COLOR.actionSubtleBorder,
+          bgcolor: `color-mix(in srgb, ${COLOR.actionSubtle} 55%, ${COLOR.bgSurface})`,
+        }),
         ...(tone != null && {
           boxShadow: `inset 3px 0 0 ${KPI_EDGE[tone]}, ${SHADOW_SM}`,
         }),
         ...(tone === 'bad' && {
           bgcolor: `color-mix(in srgb, ${COLOR.negativeBg} 60%, ${COLOR.bgSurface})`,
         }),
-        ...(href != null && {
-          transition: `border-color ${DURATION.fast}ms`,
-          '&:hover': {borderColor: COLOR.borderStrong},
+        ...(interactive && {
+          transition: `border-color ${DURATION.fast}ms, background-color ${DURATION.fast}ms`,
+          '&:hover': {
+            borderColor: active ? COLOR.action : COLOR.borderStrong,
+          },
           '&:hover .kpi-go, &:focus-within .kpi-go': {opacity: 1},
           '&:focus-within': focusRing(-2),
         }),
       }}>
       {href != null ? (
+        <Box component={Link} href={href} sx={targetSx}>
+          {body}
+        </Box>
+      ) : onClick != null ? (
         <Box
-          component={Link}
-          href={href}
-          sx={{
-            display: 'block',
-            color: 'inherit',
-            textDecoration: 'none',
-            '&:focus-visible': {outline: 'none'},
-            // The whole card is the target.
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              inset: 0,
-              borderRadius: radius('lg'),
-            },
-          }}>
+          component="button"
+          type="button"
+          onClick={onClick}
+          aria-pressed={active}
+          sx={targetSx}>
           {body}
         </Box>
       ) : (

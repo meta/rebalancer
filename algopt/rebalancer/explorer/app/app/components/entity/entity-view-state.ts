@@ -8,6 +8,8 @@ import {
 import type {Filter} from '@/lib/rebalancer-explorer-types';
 import {OrderDirection} from '@/lib/rebalancer-explorer-types';
 
+export type EntityPageTab = 'rows' | 'distributions';
+
 /** The entity page's whole state, kept in the URL. */
 export interface ViewState {
   offset: number;
@@ -23,6 +25,8 @@ export interface ViewState {
   // Only the rows that moved (objects) or that moves touched (containers,
   // scope items). Null is the default: on when the run has moves.
   movedOnly: boolean | null;
+  // Active page tab: rows table (default) or metric distributions.
+  tab: EntityPageTab;
 }
 
 export const DEFAULT_PAGE_SIZE = 25;
@@ -46,6 +50,7 @@ export function viewStateFromSearchParams(
     search: typeof parsed.q === 'string' ? parsed.q : '',
     movedOnly:
       parsed.show === 'moved' ? true : parsed.show === 'all' ? false : null,
+    tab: parsed.tab === 'distributions' ? 'distributions' : 'rows',
   };
 }
 
@@ -78,6 +83,9 @@ export function searchParamsFromViewState(viewState: ViewState): string {
   }
   if (viewState.movedOnly != null) {
     obj.show = viewState.movedOnly ? 'moved' : 'all';
+  }
+  if (viewState.tab !== 'rows') {
+    obj.tab = viewState.tab;
   }
   return stringifyQs(obj);
 }
