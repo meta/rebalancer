@@ -15,6 +15,7 @@
 #pragma once
 
 #include <folly/lang/SafeAssert.h>
+#include <folly/synchronization/AtomicRef.h>
 
 #include <algorithm>
 #include <atomic>
@@ -78,7 +79,7 @@ class DynamicBitSet {
     const auto blockIndex = i / kBitsPerBlock;
     const auto bitInBlock = i % kBitsPerBlock;
     const auto singleBitMask = block_type{1} << bitInBlock;
-    const std::atomic_ref<block_type> block(blocks_[blockIndex]);
+    const folly::atomic_ref<block_type> block(blocks_[blockIndex]);
     // Reading first is cheaper when the bit has already been set. If multiple
     // threads see it unset, fetch_or() still sets it atomically.
     if ((block.load(std::memory_order_relaxed) & singleBitMask) != 0) {
@@ -109,7 +110,7 @@ class DynamicBitSet {
       if (sourceBlock == 0) {
         continue;
       }
-      const std::atomic_ref<block_type> block(blocks_[b]);
+      const folly::atomic_ref<block_type> block(blocks_[b]);
       if ((block.load(std::memory_order_relaxed) & sourceBlock) ==
           sourceBlock) {
         continue;
