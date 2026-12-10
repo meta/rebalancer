@@ -150,6 +150,20 @@ describe('rankFields', () => {
     const one = profileFields(fields, rows.slice(0, 1));
     expect(rankFields(fields, one, 1)).toContain('s2');
   });
+
+  it('orders changed fields by most changed rows first', () => {
+    const changedRows = [
+      row('a', 'x', 'p', 1, 1, 0, 5, 'i1'),
+      row('b', 'y', 'p', 2, 3, 1, 6, 'i2'),
+      row('c', 'x', 'q', 3, 3, 2, 7, 'i3'),
+    ];
+    const cp = profileFields(fields, changedRows);
+    // v changed on 3 rows, u changed on 1 row
+    expect(rankFields(fields, cp, changedRows.length).slice(0, 2)).toEqual([
+      'v',
+      'u',
+    ]);
+  });
 });
 
 describe('fitToWidth', () => {

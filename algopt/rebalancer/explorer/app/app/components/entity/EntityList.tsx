@@ -1,6 +1,6 @@
 'use client';
 
-import {useState, type ReactNode} from 'react';
+import {useMemo, useState, type ReactNode} from 'react';
 
 import {
   Box,
@@ -13,6 +13,7 @@ import {
 import {
   ArrowDown,
   ArrowUp,
+  ChevronRight,
   Filter as FilterIcon,
   Search,
   X,
@@ -43,7 +44,12 @@ import {
   type EntityField,
   type FieldProfile,
 } from '@/lib/entity-fields';
-import {middleTruncate} from '@/lib/entity-names';
+import {
+  disambiguateLabels,
+  formatDistinctPair,
+  formatIdentifierPair,
+  middleTruncate,
+} from '@/lib/entity-names';
 import {formatCompact, formatCount, formatSignedCompact} from '@/lib/format';
 import type {
   ColumnDescription,
@@ -94,8 +100,7 @@ const KIND_CAPTION: Record<EntityField['kind'], string> = {
 };
 
 function caption(field: EntityField): string {
-  const kind = KIND_CAPTION[field.kind];
-  return field.a != null ? `${kind} · initial → final`.trim() : kind;
+  return KIND_CAPTION[field.kind];
 }
 
 const ARROW = (
@@ -126,10 +131,14 @@ function NumberText({value, strong}: {value: number; strong?: boolean}) {
 function TextValue({
   value,
   entity,
-  strong,
+  display,
+  mono = false,
+  strong = false,
 }: {
   value: string | null;
   entity: string | undefined;
+  display?: string;
+  mono?: boolean;
   strong?: boolean;
 }) {
   if (value == null) {
@@ -140,15 +149,27 @@ function TextValue({
     );
   }
   if (entity != null) {
-    return <EntityLink entity={entity} id={value} />;
+    return (
+      <EntityLink
+        entity={entity}
+        id={value}
+        display={display}
+        mono={mono}
+        strong={strong}
+      />
+    );
   }
   return (
     <Box
       component="span"
       data-overflow
       title={value}
-      sx={{...ELLIPSIS_SX, fontWeight: strong ? WEIGHT.semibold : undefined}}>
-      {value}
+      sx={{
+        ...ELLIPSIS_SX,
+        ...(mono ? MONO_TEXT : undefined),
+        fontWeight: strong ? WEIGHT.semibold : undefined,
+      }}>
+      {display ?? value}
     </Box>
   );
 }
@@ -174,33 +195,78 @@ function FieldCell({
     if (field.a == null || x === y) {
       return <NumberText value={y} />;
     }
+    const {aText, bText} = formatDistinctPair(x, y);
     return (
       <Box
         component="span"
         title={`${x} → ${y} (${formatSignedCompact(y - x)})`}
-        sx={{whiteSpace: 'nowrap'}}>
+        sx={{whiteSpace: 'nowrap', ...TABULAR}}>
         <Box component="span" sx={{color: COLOR.textTertiary}}>
-          <NumberText value={x} />
+          {aText}
         </Box>
         {ARROW}
-        <NumberText value={y} strong />
+        <Box component="span" sx={{fontWeight: WEIGHT.semibold}}>
+          {bText}
+        </Box>
       </Box>
     );
   }
   const x = typeof a === 'string' ? a : null;
   const y = typeof b === 'string' ? b : null;
+  const isIdentifier =
+    linkEntity != null || field.kind === 'assignment' || field.kind === 'scope';
   if (field.a == null || x === y) {
-    return <TextValue value={y} entity={linkEntity} />;
+    return (
+      <TextValue
+        value={y}
+        entity={linkEntity}
+        display={y != null && isIdentifier ? middleTruncate(y, 26) : undefined}
+        mono={isIdentifier}
+      />
+    );
   }
+  // Balanced Initial → Final display that strips shared prefixes/suffixes
+  // (e.g. `.facebook.com`) and keeps the differing part visible.
+  const pair =
+    x != null && y != null
+      ? formatIdentifierPair(x, y, 18)
+      : {
+          aDisplay: x != null ? middleTruncate(x, 24) : undefined,
+          bDisplay: y != null ? middleTruncate(y, 24) : undefined,
+        };
   return (
-    <Box sx={{display: 'flex', alignItems: 'center', minWidth: 0}}>
-      {/* The initial name gives way first; the final one matters more. */}
-      <Box sx={{minWidth: 24, flex: '0 1000 auto', color: COLOR.textTertiary}}>
-        <TextValue value={x} entity={linkEntity} />
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        minWidth: 0,
+      }}>
+      <Box
+        sx={{
+          minWidth: 0,
+          flex: x == null ? '0 0 auto' : '0 1 auto',
+          color: COLOR.textTertiary,
+        }}>
+        <TextValue
+          value={x}
+          entity={linkEntity}
+          display={pair.aDisplay}
+          mono={isIdentifier}
+        />
       </Box>
       {ARROW}
-      <Box sx={{minWidth: 0, flex: '0 1 auto'}}>
-        <TextValue value={y} entity={linkEntity} strong />
+      <Box
+        sx={{
+          minWidth: 0,
+          flex: y == null ? '0 0 auto' : '0 1 auto',
+        }}>
+        <TextValue
+          value={y}
+          entity={linkEntity}
+          display={pair.bDisplay}
+          mono={isIdentifier}
+          strong
+        />
       </Box>
     </Box>
   );
@@ -222,27 +288,33 @@ function ChangeCell({
       </Box>
     );
   }
+  const {aText, bText} = formatDistinctPair(top.a, top.b);
   return (
     <Box sx={{minWidth: 0}}>
       <Box
         title={top.field.label}
         sx={{...ELLIPSIS_SX, ...MONO_TEXT, color: COLOR.textSecondary}}>
-        {top.field.label}
+        {middleTruncate(top.field.label, 26)}
       </Box>
       <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
         <BaselineCurrentBars a={top.a} b={top.b} width={48} />
-        <Box component="span" sx={{whiteSpace: 'nowrap'}}>
+        <Box
+          component="span"
+          title={`${top.a} → ${top.b} (${formatSignedCompact(top.b - top.a)})`}
+          sx={{whiteSpace: 'nowrap', ...TABULAR}}>
           <Box component="span" sx={{color: COLOR.textTertiary}}>
-            <NumberText value={top.a} />
+            {aText}
           </Box>
           {ARROW}
-          <NumberText value={top.b} strong />
+          <Box component="span" sx={{fontWeight: WEIGHT.semibold}}>
+            {bText}
+          </Box>
         </Box>
         {top.changed > 1 && (
           <Box
             component="span"
             sx={{color: COLOR.textTertiary, fontSize: TEXT.xs, ...TABULAR}}>
-            +{top.changed - 1} more
+            +{top.changed - 1}
           </Box>
         )}
       </Box>
@@ -297,13 +369,15 @@ function MembersCell({n, max}: {n: number | null | undefined; max: number}) {
   );
 }
 
-/** How many of a group's objects moved: "k of n" over the moved share. */
+/** How many of a group's objects moved: count + % share over a scaled bar. */
 function GroupMovedCell({
   moved,
   members,
+  maxMoved,
 }: {
   moved: number;
   members: number | null;
+  maxMoved: number;
 }) {
   if (moved === 0) {
     return (
@@ -312,26 +386,51 @@ function GroupMovedCell({
       </Box>
     );
   }
+  const pct = members != null && members > 0 ? (100 * moved) / members : null;
+  const pctLabel =
+    pct == null
+      ? null
+      : pct < 0.01
+        ? '<0.01%'
+        : pct < 1
+          ? `${pct.toFixed(2)}%`
+          : pct < 10
+            ? `${pct.toFixed(1)}%`
+            : `${Math.round(pct)}%`;
+  const title =
+    members != null
+      ? `${formatCount(moved)} of ${formatCount(members)} moved${pctLabel != null ? ` (${pctLabel})` : ''}`
+      : `${formatCount(moved)} moved`;
   return (
     <Box
+      title={title}
       sx={{
         display: 'inline-flex',
         flexDirection: 'column',
         alignItems: 'flex-end',
         gap: 0.5,
       }}>
-      <Box component="span" sx={{...TABULAR, whiteSpace: 'nowrap'}}>
-        {members != null
-          ? `${formatCount(moved)} of ${formatCount(members)}`
-          : formatCount(moved)}
+      <Box
+        component="span"
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'baseline',
+          gap: 0.5,
+          ...TABULAR,
+          whiteSpace: 'nowrap',
+        }}>
+        <Box component="b" sx={{color: COLOR.textPrimary}}>
+          {formatCount(moved)}
+        </Box>
+        {pctLabel != null && (
+          <Box
+            component="span"
+            sx={{fontSize: TEXT.xs, color: COLOR.textTertiary}}>
+            {pctLabel}
+          </Box>
+        )}
       </Box>
-      {members != null && members > 0 && (
-        <ShareBar
-          part={moved}
-          whole={members}
-          label={`${formatCount(moved)} of ${formatCount(members)} moved`}
-        />
-      )}
+      <ShareBar part={moved} whole={Math.max(maxMoved, 1)} label={title} />
     </Box>
   );
 }
@@ -574,6 +673,20 @@ export default function EntityList({
   for (const n of groupSizes?.values() ?? []) {
     maxMembers = Math.max(maxMembers, n ?? 0);
   }
+  let maxGroupMoved = 0;
+  for (const n of groupMoved?.values() ?? []) {
+    maxGroupMoved = Math.max(maxGroupMoved, n);
+  }
+  // Disambiguate long sibling column headers so shared prefixes like
+  // `server_multidim_resource_…` or `is_server_subtype_1000…` stay distinct.
+  const columnLabels = useMemo(
+    () =>
+      disambiguateLabels(
+        columns.map(f => f.label),
+        22,
+      ),
+    [columns],
+  );
 
   const linkFor = (field: EntityField): string | undefined =>
     linkEntities[field.columns[field.columns.length - 1]];
@@ -894,6 +1007,10 @@ export default function EntityList({
                 cursor:
                   rowEntity != null || rowGroup != null ? 'pointer' : 'default',
               },
+              '& tbody tr:hover .row-go, & tbody tr:focus-within .row-go': {
+                opacity: 1,
+                transform: 'translateX(2px)',
+              },
               '& tbody tr:last-child td': {borderBottom: 0},
             }}>
             <colgroup>
@@ -968,7 +1085,7 @@ export default function EntityList({
                 )}
                 {columns.map(f => (
                   <th key={f.key} className={f.numeric ? 'num' : undefined}>
-                    {head(f, f.label, f.numeric)}
+                    {head(f, columnLabels.get(f.label) ?? f.label, f.numeric)}
                   </th>
                 ))}
               </tr>
@@ -1054,6 +1171,7 @@ export default function EntityList({
                           <GroupMovedCell
                             moved={groupMoved.get(id) ?? 0}
                             members={groupSizes?.get(id) ?? null}
+                            maxMoved={maxGroupMoved}
                           />
                         </td>
                       </>
@@ -1242,6 +1360,7 @@ function NameCell({
   if (status?.movable != null) {
     fixed = fieldValues(status.movable, row).b === 0;
   }
+  const shownId = middleTruncate(id, 28);
   return (
     <Box sx={{display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0}}>
       <Box
@@ -1253,11 +1372,11 @@ function NameCell({
         onClick={onOpen}
         sx={{
           ...ELLIPSIS_SX,
+          ...MONO_TEXT,
           minWidth: 0,
           p: 0,
           border: 0,
           bgcolor: 'transparent',
-          font: 'inherit',
           fontWeight: WEIGHT.semibold,
           color: COLOR.textPrimary,
           textAlign: 'left',
@@ -1266,7 +1385,7 @@ function NameCell({
           '&:hover': {color: COLOR.action, textDecoration: 'underline'},
           '&:focus-visible': focusRing(),
         }}>
-        {id}
+        {shownId}
       </Box>
       {moved && (
         <Pill
@@ -1278,6 +1397,20 @@ function NameCell({
       {fixed && (
         <Pill title="Not movable: the solver keeps it where it is">fixed</Pill>
       )}
+      <Box
+        className="row-go"
+        component="span"
+        aria-hidden
+        sx={{
+          ml: 'auto',
+          flexShrink: 0,
+          display: 'inline-grid',
+          color: COLOR.textDecorative,
+          opacity: 0,
+          transition: 'opacity 120ms, transform 120ms',
+        }}>
+        <ChevronRight size={13} />
+      </Box>
     </Box>
   );
 }

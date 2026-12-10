@@ -4,6 +4,7 @@ import {
   breakableIdentifier,
   disambiguateLabels,
   formatDistinctPair,
+  formatIdentifierPair,
   middleTruncate,
 } from '@/lib/entity-names';
 
@@ -109,5 +110,39 @@ describe('breakableIdentifier', () => {
     expect(breakableIdentifier('reservation_common_pg_group')).toBe(
       'reservation_\u200bcommon_\u200bpg_\u200bgroup',
     );
+  });
+});
+
+describe('formatIdentifierPair', () => {
+  it('preserves differing parts of hostnames sharing domain suffix and prefix', () => {
+    const {aDisplay, bDisplay} = formatIdentifierPair(
+      'twshared28690.03.hil5.facebook.com',
+      'twshared8522.03.hil3.facebook.com',
+      18,
+    );
+    expect(aDisplay).not.toBe(bDisplay);
+    expect(aDisplay).toContain('28690');
+    expect(bDisplay).toContain('8522');
+  });
+
+  it('keeps short pairs intact', () => {
+    expect(
+      formatIdentifierPair('FB|HIL3|SRFD_18', 'FB|HIL5|SRFD_12', 18),
+    ).toEqual({
+      aDisplay: 'FB|HIL3|SRFD_18',
+      bDisplay: 'FB|HIL5|SRFD_12',
+    });
+  });
+
+  it('never returns an empty display when one value equals the shared suffix', () => {
+    const {aDisplay, bDisplay} = formatIdentifierPair(
+      '/very/long/path/to/shard_x',
+      'prefix/very/long/path/to/shard_x',
+      18,
+    );
+    expect(aDisplay.length).toBeGreaterThan(0);
+    expect(bDisplay.length).toBeGreaterThan(0);
+    expect(aDisplay.length).toBeLessThanOrEqual(18);
+    expect(bDisplay.length).toBeLessThanOrEqual(18);
   });
 });

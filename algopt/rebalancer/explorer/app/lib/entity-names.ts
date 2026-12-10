@@ -286,3 +286,62 @@ export function formatDistinctPair(
 export function breakableIdentifier(name: string): string {
   return name.replace(/([_.:/-])(?=[A-Za-z0-9])/g, '$1\u200b');
 }
+
+/**
+ * Formats an `a → b` pair of identifiers so two values sharing a long prefix
+ * and/or suffix (like `twshared28690.03.hil5.facebook.com` and
+ * `twshared8522.03.hil3.facebook.com`) keep their differing part visible
+ * instead of both collapsing to `twsha…book.com`.
+ */
+export function formatIdentifierPair(
+  a: string,
+  b: string,
+  maxEach: number,
+): {aDisplay: string; bDisplay: string} {
+  if (a.length <= maxEach && b.length <= maxEach) {
+    return {aDisplay: a, bDisplay: b};
+  }
+  const suffixLen = commonSuffixLen(a, b);
+  const rawSuffix = suffixLen >= 5 ? a.slice(a.length - suffixLen) : '';
+  // Snap shared suffix to a separator boundary (e.g. `.facebook.com`),
+  // never consuming the entirety of either identifier.
+  const sepIdx = rawSuffix.search(/[._:/-]/);
+  const candidateSuffixLen =
+    sepIdx >= 0 && rawSuffix.length - sepIdx >= 5
+      ? rawSuffix.length - sepIdx
+      : 0;
+  const trimmedSuffixLen =
+    candidateSuffixLen < Math.min(a.length, b.length) ? candidateSuffixLen : 0;
+
+  const coreA =
+    trimmedSuffixLen > 0 ? a.slice(0, a.length - trimmedSuffixLen) : a;
+  const coreB =
+    trimmedSuffixLen > 0 ? b.slice(0, b.length - trimmedSuffixLen) : b;
+
+  const prefixLen = commonPrefixLen(coreA, coreB);
+  const cutPrefix = prefixLen >= 6 ? snapPrefixToBoundary(coreA, prefixLen) : 0;
+
+  const formatOne = (full: string, core: string) => {
+    if (full.length <= maxEach) {
+      return full;
+    }
+    if (core.length === 0) {
+      return middleTruncate(full, maxEach);
+    }
+    if (core.length <= maxEach) {
+      return core;
+    }
+    if (cutPrefix > 0 && core.length - cutPrefix > 0) {
+      const diff = core.slice(cutPrefix);
+      const shown =
+        diff.length <= maxEach - 1 ? diff : middleTruncate(diff, maxEach - 1);
+      return `…${shown}`;
+    }
+    return middleTruncate(core, maxEach);
+  };
+
+  return {
+    aDisplay: formatOne(a, coreA),
+    bDisplay: formatOne(b, coreB),
+  };
+}

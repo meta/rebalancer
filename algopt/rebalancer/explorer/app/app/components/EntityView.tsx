@@ -192,6 +192,8 @@ export default function EntityView({
   );
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
+  // Optional flow aggregation scope chosen by the user on the objects page.
+  const [pickedFlowScope, setPickedFlowScope] = useState<string | null>(null);
   const {ref: listRef, width: listWidth} = useElementWidth();
 
   useUrlStateSync(() => searchParamsFromViewState(viewState), [viewState]);
@@ -234,9 +236,21 @@ export default function EntityView({
     [moves, partition],
   );
 
-  // Flows between containers (objects and containers) or the scope's items.
+  // Flows between containers (objects and containers), any chosen scope (on
+  // objects), or the scope's own items.
+  const availableFlowScopes = useMemo(() => {
+    if (kind !== 'object' || metadata == null) {
+      return undefined;
+    }
+    return [metadata.containerName, ...metadata.scopeNames];
+  }, [kind, metadata]);
   const flowKey =
-    kind === 'object' ? (metadata?.containerName ?? null) : moveKey;
+    kind === 'object'
+      ? pickedFlowScope != null &&
+        availableFlowScopes?.includes(pickedFlowScope)
+        ? pickedFlowScope
+        : (metadata?.containerName ?? null)
+      : moveKey;
   const flowList = useMemo(
     () =>
       moves?.moved != null && flowKey != null
@@ -940,11 +954,46 @@ export default function EntityView({
               flows={flowList}
               itemEntity={flowKey}
               itemsLabel={
-                kind === 'scope' ? `${flowKey} items` : `${flowKey} rows`
+                flowKey === metadata.containerName
+                  ? `${flowKey} rows`
+                  : `${flowKey} items`
               }
               objectNoun={metadata.objectName}
               onPick={pickFlow}
               isPicked={isPicked}
+              availableScopes={availableFlowScopes}
+              selectedScope={flowKey}
+              onScopeChange={
+                availableFlowScopes != null
+                  ? scope => {
+                      const prevSrc = `src.${flowKey}`;
+                      const prevDst = `dst.${flowKey}`;
+                      setPickedFlowScope(scope);
+                      // Drop only flow filters that referenced the previous scope.
+                      setViewState(prev => {
+                        const nextFilters = prev.filters.filter(
+                          f =>
+                            !(
+                              f.rules.length === 2 &&
+                              f.rules.some(
+                                r =>
+                                  'stringAny' in r &&
+                                  r.stringAny.column === prevSrc,
+                              ) &&
+                              f.rules.some(
+                                r =>
+                                  'stringAny' in r &&
+                                  r.stringAny.column === prevDst,
+                              )
+                            ),
+                        );
+                        return nextFilters.length === prev.filters.length
+                          ? prev
+                          : {...prev, filters: nextFilters, offset: 0};
+                      });
+                    }
+                  : undefined
+              }
             />
           )}
           {result == null ? (

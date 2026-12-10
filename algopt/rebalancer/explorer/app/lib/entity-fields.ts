@@ -291,7 +291,7 @@ export function rankFields(
     .map(({f, p, order}) => ({
       key: f.key,
       rank: PICK_RANK[f.kind],
-      changed: p.changed > 0,
+      changed: p.changed,
       late: demote.has(f.key) || (!f.numeric && isIdLike(p, rowCount)),
       filled: p.filled,
       order,
@@ -300,10 +300,16 @@ export function rankFields(
   const byFullness = (x: Item, y: Item) =>
     y.filled - x.filled || x.order - y.order;
   const changed = items
-    .filter(x => x.changed)
-    .sort((x, y) => x.rank - y.rank || x.order - y.order);
-  const rest = items.filter(x => !x.changed && !x.late);
-  const late = items.filter(x => !x.changed && x.late).sort(byFullness);
+    .filter(x => x.changed > 0)
+    .sort(
+      (x, y) =>
+        y.changed - x.changed ||
+        y.filled - x.filled ||
+        x.rank - y.rank ||
+        x.order - y.order,
+    );
+  const rest = items.filter(x => x.changed === 0 && !x.late);
+  const late = items.filter(x => x.changed === 0 && x.late).sort(byFullness);
   const kinds = Array.from(new Set(rest.map(x => x.rank))).sort(
     (x, y) => x - y,
   );
