@@ -218,7 +218,7 @@ export default function ProblemMap({
           count={scopes.length}
           sub={names(scopes)}
           color={cssColor('cat-3')}
-          href={scopes.length > 0 ? entityHref(scopes[0]) : undefined}
+          href={scopes.length > 0 ? `${basePath}/scopes` : undefined}
         />
         <Edge label="group objects" down />
         <Box className="gap" />
@@ -230,11 +230,7 @@ export default function ProblemMap({
           count={partitions.length}
           sub={names(partitions)}
           color={cssColor('cat-5')}
-          href={
-            partitions.length > 0
-              ? `${basePath}/partition/${encodeURIComponent(partitions[0])}`
-              : undefined
-          }
+          href={partitions.length > 0 ? `${basePath}/partitions` : undefined}
         />
         <Box className="gap" />
         <Node
@@ -251,7 +247,7 @@ export default function ProblemMap({
           color={cssColor('cat-6')}
           href={
             dynamicDimensions.length > 0
-              ? `${basePath}/dynamic-dimensions/${encodeURIComponent(dynamicDimensions[0])}`
+              ? `${basePath}/dynamic-dimensions`
               : undefined
           }
         />

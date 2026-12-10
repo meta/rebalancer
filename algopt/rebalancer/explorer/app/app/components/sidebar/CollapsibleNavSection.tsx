@@ -1,11 +1,10 @@
 'use client';
 
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useState} from 'react';
 import Link from 'next/link';
 import {Box, ListSubheader, Menu, MenuItem, Tooltip} from '@mui/material';
-import {ChevronDown, ChevronRight, Search, X} from 'lucide-react';
+import {ChevronDown, ChevronRight} from 'lucide-react';
 
-import {disambiguateLabels} from '@/lib/entity-names';
 import {COLOR, focusRing, radius, TEXT, WEIGHT} from '@/lib/ui-tokens';
 
 import {NavCount, navItemClassName, SidebarMenuItem} from './SidebarMenuItem';
@@ -20,8 +19,6 @@ export interface NavLink {
 interface CollapsibleNavSectionProps {
   title: string;
   icon: React.ComponentType<{className?: string}>;
-  /** Optional categorical dot color on the group icon. */
-  accentColor?: string;
   items: NavLink[];
   isCollapsed: boolean;
   onNavigate?: () => void;
@@ -30,16 +27,7 @@ interface CollapsibleNavSectionProps {
   /** Active state of `href` when no child matches. */
   isHrefActive?: boolean;
   tooltip?: string;
-  /** Disambiguate long sibling names sharing a prefix instead of end-truncating. */
-  disambiguate?: boolean;
-  /** Placeholder for the inline quick-filter shown when a group is long. */
-  searchPlaceholder?: string;
 }
-
-// Groups with at least this many items get a quick filter and bounded scroll.
-const FILTER_THRESHOLD = 7;
-// Characters that fit comfortably in an icon-free child nav row even when scrolled.
-const CHILD_LABEL_MAX = 20;
 
 /**
  * A nav group: expandable list in the full sidebar, one icon with a flyout
@@ -48,107 +36,23 @@ const CHILD_LABEL_MAX = 20;
 export function CollapsibleNavSection({
   title,
   icon: Icon,
-  accentColor,
   items,
   isCollapsed,
   onNavigate,
   href,
   isHrefActive = false,
   tooltip,
-  disambiguate = false,
-  searchPlaceholder,
 }: CollapsibleNavSectionProps) {
-  const activeItemKey = items.find(item => item.isActive)?.key ?? null;
-  const isActive = isHrefActive || activeItemKey != null;
+  const isActive = isHrefActive || items.some(item => item.isActive);
   const [isExpanded, setIsExpanded] = useState(isActive);
-  const [prevActiveKey, setPrevActiveKey] = useState(activeItemKey);
   const [prevActive, setPrevActive] = useState(isActive);
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const [query, setQuery] = useState('');
   if (isActive !== prevActive) {
     setPrevActive(isActive);
     if (isActive) {
       setIsExpanded(true);
     }
   }
-  if (activeItemKey !== prevActiveKey) {
-    setPrevActiveKey(activeItemKey);
-    if (activeItemKey != null && query !== '') {
-      setQuery('');
-    }
-  }
-
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const activeElRef = useRef<HTMLAnchorElement | null>(null);
-  useEffect(() => {
-    const list = listRef.current;
-    const activeEl = activeElRef.current;
-    if (
-      !isExpanded ||
-      activeItemKey == null ||
-      list == null ||
-      activeEl == null
-    ) {
-      return;
-    }
-    const top = activeEl.offsetTop;
-    const bottom = top + activeEl.offsetHeight;
-    if (top < list.scrollTop) {
-      list.scrollTop = top;
-    } else if (bottom > list.scrollTop + list.clientHeight) {
-      list.scrollTop = bottom - list.clientHeight;
-    }
-  }, [activeItemKey, isExpanded]);
-
-  const labels = useMemo(
-    () =>
-      disambiguate
-        ? disambiguateLabels(
-            items.map(i => i.title),
-            CHILD_LABEL_MAX,
-          )
-        : null,
-    [disambiguate, items],
-  );
-
-  const needle = query.trim().toLowerCase();
-  const visibleItems = useMemo(
-    () =>
-      needle === ''
-        ? items
-        : items.filter(i => i.title.toLowerCase().includes(needle)),
-    [items, needle],
-  );
-
-  const iconWithDot = (activeBg: boolean) => (
-    <Box
-      component="span"
-      sx={{
-        position: 'relative',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-      }}>
-      <Icon className="size-4 shrink-0" />
-      {accentColor != null && (
-        <Box
-          component="span"
-          aria-hidden
-          sx={{
-            position: 'absolute',
-            right: -2,
-            bottom: -2,
-            width: 6,
-            height: 6,
-            borderRadius: '50%',
-            bgcolor: accentColor,
-            boxShadow: `0 0 0 1.5px ${activeBg ? COLOR.actionSubtle : COLOR.bgSurface}`,
-          }}
-        />
-      )}
-    </Box>
-  );
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   if (isCollapsed) {
     return (
@@ -161,7 +65,7 @@ export function CollapsibleNavSection({
             aria-label={title}
             onClick={e => setAnchorEl(e.currentTarget)}
             className={`${navItemClassName(isActive, true)} w-full`}>
-            {iconWithDot(isActive)}
+            <Icon className="size-4 shrink-0" />
           </button>
         </Tooltip>
         <Menu
@@ -205,9 +109,7 @@ export function CollapsibleNavSection({
     <ChevronRight className="size-3.5 shrink-0" />
   );
   const toggleLabel = `${isExpanded ? 'Collapse' : 'Expand'} ${title}`;
-  const activeRowVisible =
-    isExpanded && visibleItems.some(item => item.isActive);
-  const headerActive = isActive && !activeRowVisible;
+  const headerActive = isActive && !isExpanded;
 
   const groupButton = (
     <button
@@ -215,7 +117,7 @@ export function CollapsibleNavSection({
       aria-expanded={isExpanded}
       onClick={() => setIsExpanded(prev => !prev)}
       className={`${navItemClassName(headerActive, false)} w-full`}>
-      {iconWithDot(headerActive)}
+      <Icon className="size-4 shrink-0" />
       <span className="flex-1 truncate text-left">{title}</span>
       <NavCount count={items.length} isActive={headerActive} />
       <span className="text-(--color-text-decorative)">{chevron}</span>
@@ -229,7 +131,6 @@ export function CollapsibleNavSection({
           <SidebarMenuItem
             href={href}
             icon={Icon}
-            accentColor={accentColor}
             title={title}
             isActive={headerActive}
             isCollapsed={false}
@@ -255,8 +156,6 @@ export function CollapsibleNavSection({
       groupButton
     );
 
-  const showFilter = items.length >= FILTER_THRESHOLD;
-
   return (
     <div>
       {header}
@@ -268,187 +167,73 @@ export function CollapsibleNavSection({
             mb: 0.5,
             pl: 1.25,
             borderLeft: `1px solid ${COLOR.borderDefault}`,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '2px',
           }}>
-          {showFilter && (
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.75,
-                height: 26,
-                px: 1,
-                mb: 0.5,
-                borderRadius: radius('sm'),
-                border: `1px solid ${COLOR.borderDefault}`,
-                bgcolor: COLOR.bgSurface2,
-                '&:focus-within': {
-                  borderColor: COLOR.action,
-                  bgcolor: COLOR.bgSurface,
-                },
-              }}>
-              <Search
-                size={12}
-                aria-hidden
-                style={{color: COLOR.textTertiary, flexShrink: 0}}
-              />
+          {items.map(item => (
+            <Tooltip
+              key={item.key}
+              title={item.title.length > 22 ? item.title : ''}
+              placement="right"
+              describeChild
+              disableHoverListener={item.title.length <= 22}>
               <Box
-                component="input"
-                type="text"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder={
-                  searchPlaceholder ?? `Filter ${title.toLowerCase()}…`
-                }
-                aria-label={
-                  searchPlaceholder ?? `Filter ${title.toLowerCase()}`
-                }
+                component={Link}
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={item.isActive ? 'page' : undefined}
                 sx={{
-                  border: 0,
-                  outline: 0,
-                  width: '100%',
-                  minWidth: 0,
-                  bgcolor: 'transparent',
-                  color: COLOR.textPrimary,
-                  font: 'inherit',
-                  fontSize: TEXT.xs,
-                  '&::placeholder': {color: COLOR.textTertiary},
-                }}
-              />
-              {query !== '' && (
-                <Box
-                  component="button"
-                  type="button"
-                  aria-label="Clear filter"
-                  onClick={() => setQuery('')}
-                  sx={{
-                    display: 'grid',
-                    placeItems: 'center',
-                    width: 24,
-                    height: 24,
-                    flexShrink: 0,
-                    p: 0,
-                    border: 0,
-                    borderRadius: radius('xs'),
-                    bgcolor: 'transparent',
-                    color: COLOR.textTertiary,
-                    cursor: 'pointer',
-                    '&:hover': {
-                      bgcolor: COLOR.bgSubtle,
-                      color: COLOR.textPrimary,
-                    },
-                    '&:focus-visible': focusRing(),
-                  }}>
-                  <X size={12} />
-                </Box>
-              )}
-            </Box>
-          )}
-          <Box
-            ref={listRef}
-            sx={{
-              position: 'relative',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '2px',
-              ...(showFilter
-                ? {
-                    maxHeight: 204,
-                    overflowY: 'auto',
-                    scrollbarWidth: 'thin',
-                    pr: 0.25,
-                  }
-                : undefined),
-            }}>
-            {visibleItems.length === 0 ? (
-              <Box
-                sx={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  height: 28,
                   px: 1,
-                  py: 0.75,
+                  borderRadius: radius('sm'),
                   fontSize: TEXT.xs,
-                  color: COLOR.textTertiary,
+                  fontWeight: item.isActive ? WEIGHT.semibold : WEIGHT.medium,
+                  textDecoration: 'none',
+                  color: item.isActive
+                    ? COLOR.actionHover
+                    : COLOR.textSecondary,
+                  bgcolor: item.isActive ? COLOR.actionSubtle : undefined,
+                  transition: 'background-color 120ms, color 120ms',
+                  '&:hover': {
+                    bgcolor: item.isActive
+                      ? COLOR.actionSubtle
+                      : COLOR.bgSubtle,
+                    color: item.isActive
+                      ? COLOR.actionHover
+                      : COLOR.textPrimary,
+                  },
+                  '&:focus-visible': focusRing(-2),
+                  ...(item.isActive && {
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      left: -11,
+                      top: 5,
+                      bottom: 5,
+                      width: 2,
+                      borderRadius: '2px',
+                      bgcolor: COLOR.action,
+                    },
+                  }),
                 }}>
-                No matches
+                <Box
+                  component="span"
+                  sx={{
+                    minWidth: 0,
+                    flex: 1,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}>
+                  {item.title}
+                </Box>
               </Box>
-            ) : (
-              visibleItems.map(item => {
-                const display = labels?.get(item.title) ?? item.title;
-                const needsTooltip =
-                  display !== item.title || item.title.length > CHILD_LABEL_MAX;
-                const link = (
-                  <Box
-                    key={item.key}
-                    ref={item.isActive ? activeElRef : undefined}
-                    component={Link}
-                    href={item.href}
-                    onClick={onNavigate}
-                    aria-current={item.isActive ? 'page' : undefined}
-                    sx={{
-                      position: 'relative',
-                      display: 'flex',
-                      alignItems: 'center',
-                      height: 28,
-                      px: 1,
-                      borderRadius: radius('sm'),
-                      fontSize: TEXT.xs,
-                      fontWeight: item.isActive
-                        ? WEIGHT.semibold
-                        : WEIGHT.medium,
-                      textDecoration: 'none',
-                      color: item.isActive
-                        ? COLOR.actionHover
-                        : COLOR.textSecondary,
-                      bgcolor: item.isActive ? COLOR.actionSubtle : undefined,
-                      transition: 'background-color 120ms, color 120ms',
-                      '&:hover': {
-                        bgcolor: item.isActive
-                          ? COLOR.actionSubtle
-                          : COLOR.bgSubtle,
-                        color: item.isActive
-                          ? COLOR.actionHover
-                          : COLOR.textPrimary,
-                      },
-                      '&:focus-visible': focusRing(-2),
-                      ...(item.isActive && {
-                        '&::before': {
-                          content: '""',
-                          position: 'absolute',
-                          left: -11,
-                          top: 5,
-                          bottom: 5,
-                          width: 2,
-                          borderRadius: '2px',
-                          bgcolor: COLOR.action,
-                        },
-                      }),
-                    }}>
-                    <Box
-                      component="span"
-                      sx={{
-                        minWidth: 0,
-                        flex: 1,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}>
-                      {display}
-                    </Box>
-                  </Box>
-                );
-                return needsTooltip ? (
-                  <Tooltip
-                    key={item.key}
-                    title={item.title}
-                    placement="right"
-                    describeChild
-                    enterDelay={250}>
-                    {link}
-                  </Tooltip>
-                ) : (
-                  link
-                );
-              })
-            )}
-          </Box>
+            </Tooltip>
+          ))}
         </Box>
       )}
     </div>

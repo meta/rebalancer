@@ -4,10 +4,8 @@ import React from 'react';
 import {Archive, Boxes, Circle, Ruler, Shapes} from 'lucide-react';
 
 import {useProblemMetadata} from '@/lib/contexts/ProblemMetadataContext';
-import {ENTITY_KIND_META} from '@/lib/entity-names';
 import {formatCompact, formatCount} from '@/lib/format';
 
-import {CollapsibleNavSection, type NavLink} from './CollapsibleNavSection';
 import {NavSectionLabel, SidebarMenuItem} from './SidebarMenuItem';
 
 interface EntitiesNavSectionProps {
@@ -36,16 +34,14 @@ export function EntitiesNavSection({
   const partitionNames = metadata.partitionNames ?? [];
   const dynamicDimensionNames = metadata.dynamicDimensionNames ?? [];
 
-  const toLinks = (section: string, names: string[]): NavLink[] =>
-    names.map(name => {
-      const segment = `/${section}/${encodeURIComponent(name)}`;
-      return {
-        key: name,
-        title: name,
-        href: basePath + segment,
-        isActive: isItemActive(segment),
-      };
-    });
+  const isScopeActive =
+    isItemActive('/scopes') ||
+    scopeNames.some(name =>
+      isItemActive(`/entity/${encodeURIComponent(name)}`),
+    );
+  const isPartitionActive =
+    isItemActive('/partitions') || isItemActive('/partition/');
+  const isDynamicDimActive = isItemActive('/dynamic-dimensions');
 
   return (
     <div className="space-y-0.5">
@@ -54,7 +50,6 @@ export function EntitiesNavSection({
       <SidebarMenuItem
         href={`${basePath}/entity/${encodeURIComponent(metadata.objectName)}`}
         icon={Circle}
-        accentColor={ENTITY_KIND_META.object.color}
         title={metadata.objectName}
         subLabel={
           metadata.objectName.toLowerCase() === 'object' ? undefined : 'Object'
@@ -70,7 +65,6 @@ export function EntitiesNavSection({
       <SidebarMenuItem
         href={`${basePath}/entity/${encodeURIComponent(metadata.containerName)}`}
         icon={Archive}
-        accentColor={ENTITY_KIND_META.container.color}
         title={metadata.containerName}
         subLabel={
           metadata.containerName.toLowerCase() === 'container'
@@ -87,42 +81,41 @@ export function EntitiesNavSection({
       />
 
       {scopeNames.length > 0 && (
-        <CollapsibleNavSection
-          title="Scopes"
+        <SidebarMenuItem
+          href={`${basePath}/scopes`}
           icon={Boxes}
-          accentColor={ENTITY_KIND_META.scope.color}
-          items={toLinks('entity', scopeNames)}
+          title="Scopes"
+          count={scopeNames.length}
+          isActive={isScopeActive}
           isCollapsed={collapsed}
-          onNavigate={closeMobile}
-          disambiguate
-          searchPlaceholder="Filter scopes…"
+          onClick={closeMobile}
+          tooltip={`Scopes · ${formatCount(scopeNames.length)} grouping levels`}
         />
       )}
 
       {partitionNames.length > 0 && (
-        <CollapsibleNavSection
-          title="Partitions"
+        <SidebarMenuItem
+          href={`${basePath}/partitions`}
           icon={Shapes}
-          accentColor={ENTITY_KIND_META.partition.color}
-          items={toLinks('partition', partitionNames)}
+          title="Partitions"
+          count={partitionNames.length}
+          isActive={isPartitionActive}
           isCollapsed={collapsed}
-          onNavigate={closeMobile}
-          disambiguate
-          searchPlaceholder="Filter partitions…"
+          onClick={closeMobile}
+          tooltip={`Partitions · ${formatCount(partitionNames.length)} object groupings`}
         />
       )}
 
       {dynamicDimensionNames.length > 0 && (
-        <CollapsibleNavSection
-          title="Dynamic dims"
+        <SidebarMenuItem
+          href={`${basePath}/dynamic-dimensions`}
           icon={Ruler}
-          accentColor={ENTITY_KIND_META['dynamic dimension'].color}
-          items={toLinks('dynamic-dimensions', dynamicDimensionNames)}
+          title="Dynamic dims"
+          count={dynamicDimensionNames.length}
+          isActive={isDynamicDimActive}
           isCollapsed={collapsed}
-          onNavigate={closeMobile}
-          tooltip="Dynamic dimensions"
-          disambiguate
-          searchPlaceholder="Filter dynamic dims…"
+          onClick={closeMobile}
+          tooltip={`Dynamic dimensions · ${formatCount(dynamicDimensionNames.length)} lookup tables`}
         />
       )}
     </div>

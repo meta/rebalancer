@@ -14,8 +14,6 @@ interface BaseProps {
   displayTitle?: string;
   /** Quiet 11px role subtitle under the title (e.g. "Object", "Container"). */
   subLabel?: string;
-  /** Categorical accent dot color matching ProblemMap. */
-  accentColor?: string;
   isActive: boolean;
   isCollapsed: boolean;
   tooltip?: string;
@@ -98,30 +96,12 @@ export function NavCount({
   );
 }
 
-/** Small categorical dot aligning the left nav with the model map. */
-export function NavAccentDot({color}: {color: string}) {
-  return (
-    <Box
-      component="span"
-      aria-hidden
-      sx={{
-        width: 6,
-        height: 6,
-        borderRadius: '50%',
-        flexShrink: 0,
-        bgcolor: color,
-      }}
-    />
-  );
-}
-
 export function SidebarMenuItem(props: MenuItemProps) {
   const {
     icon: Icon,
     title,
     displayTitle,
     subLabel,
-    accentColor,
     isActive,
     isCollapsed,
     tooltip,
@@ -139,33 +119,7 @@ export function SidebarMenuItem(props: MenuItemProps) {
 
   const inner = (
     <>
-      <Box
-        component="span"
-        sx={{
-          position: 'relative',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}>
-        <Icon className="size-4 shrink-0" />
-        {accentColor != null && (
-          <Box
-            component="span"
-            aria-hidden
-            sx={{
-              position: 'absolute',
-              right: -2,
-              bottom: -2,
-              width: 6,
-              height: 6,
-              borderRadius: '50%',
-              bgcolor: accentColor,
-              boxShadow: `0 0 0 1.5px ${isActive ? COLOR.actionSubtle : COLOR.bgSurface}`,
-            }}
-          />
-        )}
-      </Box>
+      <Icon className="size-4 shrink-0" />
       {!isCollapsed && (
         <>
           <span className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -208,7 +162,7 @@ export function SidebarMenuItem(props: MenuItemProps) {
         type="button"
         onClick={props.onActivate}
         aria-pressed={isActive}
-        className={`${className} w-full text-left`}>
+        className={`${className} w-full cursor-pointer border-0 bg-transparent text-left`}>
         {inner}
       </button>
     );
