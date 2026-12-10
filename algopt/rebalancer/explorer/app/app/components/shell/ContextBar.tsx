@@ -50,6 +50,8 @@ export default function ContextBar() {
   const onInitialFinalPage =
     subPath === '' ||
     subPath === '/' ||
+    subPath === '/scopes' ||
+    subPath === '/partitions' ||
     subPath.startsWith('/entity/') ||
     subPath.startsWith('/partition/');
   const shown =

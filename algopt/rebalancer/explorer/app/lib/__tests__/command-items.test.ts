@@ -23,6 +23,9 @@ describe('buildCommandItems', () => {
       'Page:Summary',
       'Page:Constraints & Objectives',
       'Page:Local Search',
+      'Page:Scopes',
+      'Page:Partitions',
+      'Page:Dynamic dimensions',
       'Entity:placement',
       'Entity:allotment',
       'Entity:failure_domain',
@@ -71,8 +74,9 @@ describe('filterCommandItems', () => {
 
   it('puts label-prefix matches first', () => {
     const labels = filterCommandItems(items, 's').map(i => i.label);
-    expect(labels.slice(0, 3)).toEqual([
+    expect(labels.slice(0, 4)).toEqual([
       'Summary',
+      'Scopes',
       'server',
       'scope item utilization values',
     ]);

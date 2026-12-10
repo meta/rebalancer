@@ -71,7 +71,9 @@ export default function FlowsCard({
   selectedScope?: string;
   onScopeChange?: (scope: string) => void;
 }) {
-  const [collapsed, setCollapsed] = useState(false);
+  // Collapsed by default so the entity attributes table stays above the fold;
+  // stays open when a flow filter is already active in the URL.
+  const [collapsed, setCollapsed] = useState(() => !flows.some(isPicked));
   const [showAll, setShowAll] = useState(false);
   const [showOneToOne, setShowOneToOne] = useState(false);
   const [query, setQuery] = useState('');

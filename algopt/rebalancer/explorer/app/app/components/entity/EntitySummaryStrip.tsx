@@ -34,6 +34,17 @@ function plural(n: number, one: string, many = `${one}s`): string {
   return `${formatCount(n)} ${n === 1 ? one : many}`;
 }
 
+function formatRatio(num: number, den: number): string {
+  const r = num / den;
+  if (r >= 100) {
+    return formatCompact(Math.round(r));
+  }
+  if (r >= 10) {
+    return r.toFixed(1);
+  }
+  return r.toFixed(2).replace(/\.00$/, '');
+}
+
 function WordKpi({
   value,
   mono = false,
@@ -48,15 +59,17 @@ function WordKpi({
       component="span"
       title={title ?? value}
       sx={{
-        ...(mono ? MONO_TEXT : undefined),
-        fontSize: mono ? TEXT.lg : TEXT['2xl'],
-        fontWeight: WEIGHT.heading,
-        letterSpacing: TRACKING['2xl'],
-        lineHeight: 1.35,
+        display: 'block',
+        mt: 0.75,
+        fontSize: TEXT.xl,
+        fontWeight: WEIGHT.bold,
+        letterSpacing: TRACKING.xl,
+        lineHeight: 1.25,
         color: COLOR.textPrimary,
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
+        ...(mono ? MONO_TEXT : undefined),
         minWidth: 0,
       }}>
       {value}
@@ -65,9 +78,9 @@ function WordKpi({
 }
 
 /**
- * Four-card KPI overview at the top of every entity page ("Overview first,
- * details on demand"). Every number comes directly from the run's metadata,
- * moves, or loaded table.
+ * Four-card model composition overview at the top of every entity page.
+ * Focuses on entity structure, dimensions, and groupings; the final card acts
+ * as an optional filter to narrow the table to moved/touched rows.
  */
 export default function EntitySummaryStrip({
   kind,
@@ -77,13 +90,11 @@ export default function EntitySummaryStrip({
   metadata,
   moves,
   total,
-  flows,
   itemMoves,
   groupMoved,
   fields,
   movedOnly,
   onToggleMoved,
-  onOpenTopGroup,
 }: {
   kind: EntityKind;
   entityName: string;
@@ -92,7 +103,7 @@ export default function EntitySummaryStrip({
   metadata: ProblemMetadata;
   moves: RunMoves | null;
   total: number | null;
-  flows: readonly Flow[];
+  flows?: readonly Flow[];
   itemMoves: ReadonlyMap<string, ItemMoves> | null;
   groupMoved: ReadonlyMap<string, number> | null;
   fields: readonly EntityField[];
@@ -113,16 +124,11 @@ export default function EntitySummaryStrip({
 
   if (kind === 'object') {
     const movedCount = moves?.count ?? null;
-    const touchedContainers =
-      moves?.moved != null
-        ? new Set(
-            Array.from(moves.moved.values()).flatMap(m =>
-              [m.src, m.dst].filter(x => x !== ''),
-            ),
-          ).size
-        : null;
     const movedShare =
       movedCount != null ? shareLabel(movedCount, metadata.numObjects) : '';
+    const dimCount = fields.filter(f => f.kind === 'dimension').length;
+    const partCount = metadata.partitionNames.length;
+    const scopeCount = metadata.scopeNames.length;
 
     return (
       <Box sx={gridSx}>
@@ -135,9 +141,26 @@ export default function EntitySummaryStrip({
           sub={`assigned across ${plural(metadata.numContainers, metadata.containerName)}`}>
           <KpiValue>{formatCount(metadata.numObjects)}</KpiValue>
         </KpiCard>
+        <KpiCard label="Dimensions" sub={`measured per ${metadata.objectName}`}>
+          <KpiValue>
+            {dimCount > 0
+              ? formatCount(dimCount)
+              : formatCount(metadata.numDimensions)}
+          </KpiValue>
+        </KpiCard>
         <KpiCard
-          label="Moved"
-          hint={`${metadata.objectName} rows whose ${metadata.containerName} differs between Initial and Final.`}
+          label="Partitions"
+          href={partCount > 0 ? `${basePath}/partitions` : undefined}
+          sub={
+            scopeCount > 0
+              ? `${plural(scopeCount, 'scope')} on ${metadata.containerName}`
+              : 'object groupings'
+          }>
+          <KpiValue>{formatCount(partCount)}</KpiValue>
+        </KpiCard>
+        <KpiCard
+          label="Moved filter"
+          hint={`${metadata.objectName} rows whose ${metadata.containerName} changed between Initial and Final. Click to filter the table.`}
           onClick={
             onToggleMoved != null && movedCount != null && movedCount > 0
               ? () => onToggleMoved(true)
@@ -147,7 +170,7 @@ export default function EntitySummaryStrip({
           sub={
             movedCount == null
               ? metadata.hasFinalAssignment
-                ? 'loading moves…'
+                ? 'loading…'
                 : 'no final assignment'
               : movedCount === 0
                 ? 'assignment unchanged'
@@ -156,25 +179,6 @@ export default function EntitySummaryStrip({
           <KpiValue>
             {movedCount != null ? formatCount(movedCount) : '—'}
           </KpiValue>
-        </KpiCard>
-        <KpiCard
-          label={`${metadata.containerName} touched`}
-          href={`${basePath}/entity/${encodeURIComponent(metadata.containerName)}`}
-          sub={
-            flows.length > 0
-              ? `${plural(flows.length, 'flow')} between ${metadata.containerName}s`
-              : touchedContainers === 0
-                ? 'no moves between containers'
-                : `of ${formatCount(metadata.numContainers)} total`
-          }>
-          <KpiValue>
-            {touchedContainers != null ? formatCount(touchedContainers) : '—'}
-          </KpiValue>
-        </KpiCard>
-        <KpiCard
-          label="Model schema"
-          sub={`${plural(metadata.scopeNames.length, 'scope')} · ${plural(metadata.partitionNames.length, 'partition')}`}>
-          <KpiValue unit="dims">{formatCount(metadata.numDimensions)}</KpiValue>
         </KpiCard>
       </Box>
     );
@@ -186,16 +190,8 @@ export default function EntitySummaryStrip({
       touchedCount != null
         ? shareLabel(touchedCount, metadata.numContainers)
         : '';
-    let busiest: {name: string; traffic: number} | null = null;
-    if (itemMoves != null) {
-      for (const [name, m] of itemMoves) {
-        const traffic = m.out + m.in;
-        if (busiest == null || traffic > busiest.traffic) {
-          busiest = {name, traffic};
-        }
-      }
-    }
     const utilCount = fields.filter(f => f.kind === 'utilization').length;
+    const scopeCount = metadata.scopeNames.length;
 
     return (
       <Box sx={gridSx}>
@@ -209,8 +205,29 @@ export default function EntitySummaryStrip({
           <KpiValue>{formatCount(metadata.numContainers)}</KpiValue>
         </KpiCard>
         <KpiCard
-          label="Touched by moves"
-          hint={`${metadata.containerName} rows that at least one moved ${metadata.objectName} left or entered.`}
+          label="Utilization dims"
+          sub={`summed from assigned ${metadata.objectName}s`}>
+          <KpiValue>
+            {utilCount > 0
+              ? formatCount(utilCount)
+              : formatCount(metadata.numDimensions)}
+          </KpiValue>
+        </KpiCard>
+        <KpiCard
+          label="Grouped by"
+          href={scopeCount > 0 ? `${basePath}/scopes` : undefined}
+          sub={
+            scopeCount > 0
+              ? 'coarser container levels'
+              : 'no parent scopes defined'
+          }>
+          <KpiValue unit={scopeCount === 1 ? 'scope' : 'scopes'}>
+            {formatCount(scopeCount)}
+          </KpiValue>
+        </KpiCard>
+        <KpiCard
+          label="Touched filter"
+          hint={`${metadata.containerName} rows that moved ${metadata.objectName}s entered or left. Click to filter the table.`}
           onClick={
             onToggleMoved != null && touchedCount != null && touchedCount > 0
               ? () => onToggleMoved(true)
@@ -219,34 +236,13 @@ export default function EntitySummaryStrip({
           active={onToggleMoved != null && movedOnly}
           sub={
             touchedCount == null
-              ? 'loading moves…'
+              ? 'loading…'
               : touchedCount === 0
                 ? 'no containers changed'
                 : `${touchedShare} of ${formatCount(metadata.numContainers)}`
           }>
           <KpiValue>
             {touchedCount != null ? formatCount(touchedCount) : '—'}
-          </KpiValue>
-        </KpiCard>
-        <KpiCard
-          label="Objects moved"
-          href={`${basePath}/entity/${encodeURIComponent(metadata.objectName)}`}
-          sub={
-            busiest != null
-              ? `busiest: ${middleTruncate(busiest.name, 20)} (${formatCount(busiest.traffic)})`
-              : flows.length > 0
-                ? plural(flows.length, 'flow')
-                : 'Initial → Final'
-          }>
-          <KpiValue>{moves != null ? formatCount(moves.count) : '—'}</KpiValue>
-        </KpiCard>
-        <KpiCard
-          label="Utilization dims"
-          sub={`across ${plural(metadata.scopeNames.length, 'scope')}`}>
-          <KpiValue>
-            {utilCount > 0
-              ? formatCount(utilCount)
-              : formatCount(metadata.numDimensions)}
           </KpiValue>
         </KpiCard>
       </Box>
@@ -257,10 +253,11 @@ export default function EntitySummaryStrip({
     const touchedCount = itemMoves?.size ?? null;
     const touchedShare =
       touchedCount != null ? shareLabel(touchedCount, total) : '';
-    const crossMoves = flows.reduce((s, f) => s + f.count, 0);
-    const stayedInside =
-      moves != null && moves.count >= crossMoves ? moves.count - crossMoves : 0;
     const utilCount = fields.filter(f => f.kind === 'utilization').length;
+    const avgContainers =
+      total != null && total > 0 && metadata.numContainers > 0
+        ? formatRatio(metadata.numContainers, total)
+        : null;
 
     return (
       <Box sx={gridSx}>
@@ -274,8 +271,26 @@ export default function EntitySummaryStrip({
           <KpiValue>{total != null ? formatCount(total) : '—'}</KpiValue>
         </KpiCard>
         <KpiCard
-          label="Touched by moves"
-          hint={`Items of ${entityName} that ${metadata.objectName} rows moved into or out of.`}
+          label={`Avg ${metadata.containerName} / item`}
+          sub={
+            total != null
+              ? `${formatCompact(metadata.numContainers)} across ${formatCount(total)} items`
+              : `per ${entityName} item`
+          }>
+          <KpiValue>{avgContainers ?? '—'}</KpiValue>
+        </KpiCard>
+        <KpiCard
+          label="Utilization dims"
+          sub={`aggregated per ${entityName} item`}>
+          <KpiValue>
+            {utilCount > 0
+              ? formatCount(utilCount)
+              : formatCount(metadata.numDimensions)}
+          </KpiValue>
+        </KpiCard>
+        <KpiCard
+          label="Touched filter"
+          hint={`Items of ${entityName} that moved ${metadata.objectName}s entered or left. Click to filter the table.`}
           onClick={
             onToggleMoved != null && touchedCount != null && touchedCount > 0
               ? () => onToggleMoved(true)
@@ -284,9 +299,9 @@ export default function EntitySummaryStrip({
           active={onToggleMoved != null && movedOnly}
           sub={
             touchedCount == null
-              ? 'loading moves…'
+              ? 'loading…'
               : touchedCount === 0
-                ? 'all moves stayed within items'
+                ? 'all moves stayed inside items'
                 : touchedShare !== ''
                   ? `${touchedShare} of ${formatCount(total!)}`
                   : `${plural(touchedCount, 'item')} affected`
@@ -295,41 +310,19 @@ export default function EntitySummaryStrip({
             {touchedCount != null ? formatCount(touchedCount) : '—'}
           </KpiValue>
         </KpiCard>
-        <KpiCard
-          label="Cross-item moves"
-          sub={
-            flows.length > 0
-              ? stayedInside > 0
-                ? `${plural(flows.length, 'flow')} · ${formatCount(stayedInside)} stayed inside`
-                : plural(flows.length, 'flow')
-              : moves != null && moves.count > 0
-                ? `${formatCount(moves.count)} moved inside same item`
-                : 'no moves'
-          }>
-          <KpiValue>{moves != null ? formatCount(crossMoves) : '—'}</KpiValue>
-        </KpiCard>
-        <KpiCard label="Utilization dims" sub="tracked Initial → Final">
-          <KpiValue>
-            {utilCount > 0
-              ? formatCount(utilCount)
-              : formatCount(metadata.numDimensions)}
-          </KpiValue>
-        </KpiCard>
       </Box>
     );
   }
 
   if (kind === 'partition') {
     const movedGroupsCount = groupMoved?.size ?? null;
-    let topGroup: {name: string; moved: number} | null = null;
-    if (groupMoved != null) {
-      for (const [name, count] of groupMoved) {
-        if (topGroup == null || count > topGroup.moved) {
-          topGroup = {name, moved: count};
-        }
-      }
-    }
+    const movedShare =
+      movedGroupsCount != null ? shareLabel(movedGroupsCount, total) : '';
     const dimCount = fields.filter(f => f.kind === 'dimension').length;
+    const avgObjects =
+      total != null && total > 0 && metadata.numObjects > 0
+        ? formatRatio(metadata.numObjects, total)
+        : null;
 
     return (
       <Box sx={gridSx}>
@@ -343,8 +336,24 @@ export default function EntitySummaryStrip({
           <KpiValue>{total != null ? formatCount(total) : '—'}</KpiValue>
         </KpiCard>
         <KpiCard
-          label="Groups with moves"
-          hint={`${partition ?? entityName} groups containing at least one moved ${metadata.objectName}.`}
+          label={`Avg ${metadata.objectName} / group`}
+          sub={
+            total != null
+              ? `${formatCompact(metadata.numObjects)} across ${formatCount(total)} groups`
+              : `per ${partition ?? entityName} group`
+          }>
+          <KpiValue>{avgObjects ?? '—'}</KpiValue>
+        </KpiCard>
+        <KpiCard label="Summed dims" sub="aggregated per group">
+          <KpiValue>
+            {dimCount > 0
+              ? formatCount(dimCount)
+              : formatCount(metadata.numDimensions)}
+          </KpiValue>
+        </KpiCard>
+        <KpiCard
+          label="With moves filter"
+          hint={`${partition ?? entityName} groups containing at least one moved ${metadata.objectName}. Click to filter the table.`}
           onClick={
             onToggleMoved != null &&
             movedGroupsCount != null &&
@@ -354,41 +363,16 @@ export default function EntitySummaryStrip({
           }
           active={onToggleMoved != null && movedOnly}
           sub={
-            moves != null
-              ? `${plural(moves.count, metadata.objectName)} moved total`
-              : 'loading moves…'
+            movedGroupsCount == null
+              ? 'loading…'
+              : movedGroupsCount === 0
+                ? 'no groups had moves'
+                : movedShare !== ''
+                  ? `${movedShare} of ${formatCount(total!)}`
+                  : `${plural(moves?.count ?? 0, metadata.objectName)} moved`
           }>
           <KpiValue>
             {movedGroupsCount != null ? formatCount(movedGroupsCount) : '—'}
-          </KpiValue>
-        </KpiCard>
-        <KpiCard
-          label="Most active group"
-          onClick={
-            topGroup != null && onOpenTopGroup != null
-              ? () => onOpenTopGroup(topGroup.name)
-              : undefined
-          }
-          sub={
-            topGroup != null
-              ? `${formatCount(topGroup.moved)} moved · click for details`
-              : 'no group had moved rows'
-          }>
-          {topGroup != null ? (
-            <WordKpi
-              value={middleTruncate(topGroup.name, 22)}
-              title={topGroup.name}
-              mono
-            />
-          ) : (
-            <KpiValue>—</KpiValue>
-          )}
-        </KpiCard>
-        <KpiCard label="Summed dims" sub="aggregated per group">
-          <KpiValue>
-            {dimCount > 0
-              ? formatCount(dimCount)
-              : formatCount(metadata.numDimensions)}
           </KpiValue>
         </KpiCard>
       </Box>
@@ -425,6 +409,7 @@ export default function EntitySummaryStrip({
       </KpiCard>
       <KpiCard
         label="Dynamic dims"
+        href={`${basePath}/dynamic-dimensions`}
         sub={`in ${metadata.serviceName || 'this run'}`}>
         <KpiValue>
           {formatCount(metadata.dynamicDimensionNames.length)}

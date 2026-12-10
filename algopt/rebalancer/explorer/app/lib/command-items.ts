@@ -38,6 +38,23 @@ export function buildCommandItems(
       href: `${basePath}/local-search-profiling`,
     },
   ];
+  if ((metadata.scopeNames ?? []).length > 0) {
+    items.push({group: 'Page', label: 'Scopes', href: `${basePath}/scopes`});
+  }
+  if ((metadata.partitionNames ?? []).length > 0) {
+    items.push({
+      group: 'Page',
+      label: 'Partitions',
+      href: `${basePath}/partitions`,
+    });
+  }
+  if ((metadata.dynamicDimensionNames ?? []).length > 0) {
+    items.push({
+      group: 'Page',
+      label: 'Dynamic dimensions',
+      href: `${basePath}/dynamic-dimensions`,
+    });
+  }
   const entity = (name: string, detail: string) =>
     items.push({
       group: 'Entity',

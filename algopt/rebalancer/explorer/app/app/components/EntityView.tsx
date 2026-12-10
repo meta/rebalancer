@@ -3,6 +3,8 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
 import {Box, Skeleton, Tab, Tabs} from '@mui/material';
+import {ArrowLeft} from 'lucide-react';
+import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
 
 import {useDetailPane} from '@/app/components/detail-pane/DetailPaneContext';
@@ -56,6 +58,7 @@ import {
 import {encodeRunId} from '@/lib/run-id';
 import {flows, itemMoves, movedPerGroup, type Flow} from '@/lib/run-changes';
 import {useUrlStateSync} from '@/lib/url-state';
+import {COLOR, focusRing, radius, TEXT, WEIGHT} from '@/lib/ui-tokens';
 
 import MetricDistributionSection from './MetricDistributionSection';
 
@@ -889,8 +892,48 @@ export default function EntityView({
       />
     ) : null;
 
+  const parentCollection =
+    kind === 'scope'
+      ? {label: 'Scopes', href: `${basePath}/scopes`}
+      : kind === 'partition'
+        ? {label: 'Partitions', href: `${basePath}/partitions`}
+        : kind === 'dynamic dimension'
+          ? {
+              label: 'Dynamic dimensions',
+              href: `${basePath}/dynamic-dimensions`,
+            }
+          : null;
+
   return (
     <PageContainer>
+      {parentCollection != null && (
+        <Box sx={{mb: -1}}>
+          <Box
+            component={Link}
+            href={parentCollection.href}
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.5,
+              px: 0.75,
+              py: 0.25,
+              ml: -0.75,
+              borderRadius: radius('sm'),
+              color: COLOR.textTertiary,
+              fontSize: TEXT.xs,
+              fontWeight: WEIGHT.medium,
+              textDecoration: 'none',
+              '&:hover': {
+                bgcolor: COLOR.bgSubtle,
+                color: COLOR.textPrimary,
+              },
+              '&:focus-visible': focusRing(),
+            }}>
+            <ArrowLeft size={13} aria-hidden />
+            <span>All {parentCollection.label.toLowerCase()}</span>
+          </Box>
+        </Box>
+      )}
       <PageHead
         title={partition ?? entityName}
         sub={

@@ -48,10 +48,15 @@ export function runPageTitle(
       const slug = name == null ? '' : safeDecode(name);
       return findMetricNameBySlug(slug, metricCollectionNames) ?? slug;
     }
+    case 'scopes':
+      return 'Scopes';
+    case 'partitions':
+      return 'Partitions';
     case 'entity':
     case 'partition':
-    case 'dynamic-dimensions':
       return name == null ? section : safeDecode(name);
+    case 'dynamic-dimensions':
+      return name == null ? 'Dynamic dimensions' : safeDecode(name);
     default:
       return safeDecode(section);
   }
