@@ -465,3 +465,103 @@ export interface LocalSearchProfile {
 export interface LocalSearchProfilesResponse {
   profiles: LocalSearchProfile[];
 }
+
+// algopt/rebalancer/interface/thrift/Types.thrift SolverMoveStats.
+export interface SolverMoveStats {
+  durationSecs: number;
+  numMoves: number;
+  // Moves per time bucket of the stage, from its start.
+  movesHistogram: number[];
+  applyDurationSecs: number;
+  moveTypes: string[];
+}
+
+export interface EvalReasonBreakdown {
+  constraintToNumInvalidEvals: Record<string, number>;
+  objectiveToNumWorseEvals: Record<string, number>;
+}
+
+// Types.thrift SolverEvalStats; the *Pct fields are percentages (0–100).
+export interface SolverEvalStats {
+  avgEvalSpeed: number;
+  numEvals: number;
+  invalidEvalsPct: number;
+  worseEvalsPct: number;
+  neutralEvalsPct: number;
+  betterEvalsPct: number;
+  numEvalTimeouts: number;
+  evalDurationSecs: number;
+  findWorstDurationSecs: number;
+  numCycles: number;
+  numPrunedEvals: number;
+  evalReasonBreakdown?: EvalReasonBreakdown;
+}
+
+// Types.thrift FinalEvaluationStats: evaluations after the stage's last move.
+export interface FinalEvaluationStats {
+  totalCount: number;
+  // Invalid evaluations by the first constraint they broke.
+  brokenConstraints: Record<string, number>;
+  // Worse evaluations by the objective that got worse the most.
+  worstObjectives: Record<string, number>;
+  nonAcceptingContainersCount?: number;
+  fixedContainersCount?: number;
+  fixedObjectsCount?: number;
+}
+
+export interface StageSummary {
+  name?: string;
+  duration: number;
+  // EndReason enum value; LocalSearchStage.endReason has its name.
+  endReason: number;
+  moveStats?: SolverMoveStats;
+  finalEvaluationSummary: {globalStats: FinalEvaluationStats};
+  evalStats?: SolverEvalStats;
+  auxEndInfo: string;
+}
+
+export interface LocalSearchStage {
+  // getMoveSets reports it as Stage Id.
+  stageId: number;
+  // The stage's name in the solver spec; empty when it has none.
+  label: string;
+  // The objective tuple positions it improves, [tupleBegin, tupleEnd).
+  tupleBegin?: number;
+  tupleEnd?: number;
+  // Its move sets, [moveSetBegin, moveSetEnd), 0-based in solver order.
+  moveSetBegin?: number;
+  moveSetEnd?: number;
+  summary: StageSummary;
+  endReason: string;
+}
+
+export interface LocalSearchStagesResponse {
+  stages: LocalSearchStage[];
+}
+
+export interface TrajectoryRequest {
+  moveSetBegin?: number;
+  moveSetEnd?: number;
+  maxPoints: number;
+}
+
+export interface TupleTrajectoryResponse {
+  // Move sets applied at each point; 0 is the initial assignment.
+  steps: number[];
+  // tupleValues[t][i]: tuple position t's total at steps[i].
+  tupleValues: number[][];
+}
+
+export interface ObjectiveTrajectory {
+  name: string;
+  tupleIndex: number;
+  // The objective's value at each of the response's steps.
+  values: number[];
+}
+
+export interface ObjectiveTrajectoryResponse {
+  steps: number[];
+  // The objectives some move set in the range changed, by tuple position and
+  // then name.
+  objectives: ObjectiveTrajectory[];
+}

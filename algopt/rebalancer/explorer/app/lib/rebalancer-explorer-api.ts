@@ -24,6 +24,7 @@ import type {
   Handle,
   HandleResponse,
   LocalSearchProfilesResponse,
+  LocalSearchStagesResponse,
   MetricDistributionRequest,
   MetricDistributionResponse,
   MovesBetweenAssignmentsResponse,
@@ -36,6 +37,9 @@ import type {
   TreeNodeRequest,
   TreeNodeResponse,
   TypeaheadResponse,
+  ObjectiveTrajectoryResponse,
+  TrajectoryRequest,
+  TupleTrajectoryResponse,
 } from './rebalancer-explorer-types';
 
 export const DEFAULT_EXPIRATION_DAYS = 90;
@@ -386,6 +390,62 @@ export async function fetchLocalSearchProfiles(
   if (!response.ok) {
     const body = await response.json();
     throw new Error(body.error ?? 'Failed to fetch local search profiles');
+  }
+
+  return response.json();
+}
+
+export async function fetchLocalSearchStages(
+  handle: Handle,
+): Promise<LocalSearchStagesResponse> {
+  const response = await fetch('/api/rebalancer/local-search-stages', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    credentials: 'include',
+    body: JSON.stringify({handle}),
+  });
+
+  if (!response.ok) {
+    const body = await response.json();
+    throw new Error(body.error ?? 'Failed to fetch local search stages');
+  }
+
+  return response.json();
+}
+
+export async function fetchTupleTrajectory(
+  handle: Handle,
+  request: TrajectoryRequest,
+): Promise<TupleTrajectoryResponse> {
+  const response = await fetch('/api/rebalancer/tuple-trajectory', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    credentials: 'include',
+    body: JSON.stringify({handle, request}),
+  });
+
+  if (!response.ok) {
+    const body = await response.json();
+    throw new Error(body.error ?? 'Failed to fetch the priority totals');
+  }
+
+  return response.json();
+}
+
+export async function fetchObjectiveTrajectory(
+  handle: Handle,
+  request: TrajectoryRequest,
+): Promise<ObjectiveTrajectoryResponse> {
+  const response = await fetch('/api/rebalancer/objective-trajectory', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    credentials: 'include',
+    body: JSON.stringify({handle, request}),
+  });
+
+  if (!response.ok) {
+    const body = await response.json();
+    throw new Error(body.error ?? 'Failed to fetch the objective values');
   }
 
   return response.json();
