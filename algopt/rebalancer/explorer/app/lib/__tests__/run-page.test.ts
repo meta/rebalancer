@@ -28,6 +28,7 @@ describe('runPageTitle', () => {
     ['/local-search-profiling', 'Local Search'],
     ['/entity/placement', 'placement'],
     ['/entity/scope%3Aserver', 'scope:server'],
+    ['/partition/datacenter_partition', 'datacenter_partition'],
     ['/dynamic-dimensions/ram_bytes', 'ram_bytes'],
     ['/metrics/Scope-Item-Utilization-Values', 'Scope Item Utilization Values'],
     ['/metrics/unknown-slug', 'unknown-slug'],

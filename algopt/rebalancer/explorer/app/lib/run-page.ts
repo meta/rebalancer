@@ -49,6 +49,7 @@ export function runPageTitle(
       return findMetricNameBySlug(slug, metricCollectionNames) ?? slug;
     }
     case 'entity':
+    case 'partition':
     case 'dynamic-dimensions':
       return name == null ? section : safeDecode(name);
     default:

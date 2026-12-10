@@ -10,10 +10,16 @@ import {COLOR, radius, TABULAR, TEXT} from '@/lib/ui-tokens';
 interface BaseProps {
   icon: React.ComponentType<{className?: string}>;
   title: string;
+  /** Optional shortened display text; full `title` is kept in tooltip. */
+  displayTitle?: string;
+  /** Quiet 11px role subtitle under the title (e.g. "Object", "Container"). */
+  subLabel?: string;
+  /** Categorical accent dot color matching ProblemMap. */
+  accentColor?: string;
   isActive: boolean;
   isCollapsed: boolean;
   tooltip?: string;
-  count?: number;
+  count?: number | string;
 }
 
 interface LinkProps extends BaseProps {
@@ -37,9 +43,14 @@ type MenuItemProps = LinkProps | ButtonProps;
  * medium secondary text; hover subtle; active is the action tint with
  * action-hover text.
  */
-export function navItemClassName(isActive: boolean, isCollapsed: boolean) {
+export function navItemClassName(
+  isActive: boolean,
+  isCollapsed: boolean,
+  tall = false,
+) {
   return [
-    'relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium no-underline transition-colors duration-[120ms]',
+    'relative flex items-center gap-2.5 rounded-md px-2.5 text-sm font-medium no-underline transition-colors duration-[120ms]',
+    tall ? 'min-h-10 py-1.5' : 'h-8',
     isActive
       ? 'bg-(--color-action-subtle) text-(--color-action-hover)'
       : 'text-(--color-text-secondary) hover:bg-(--color-bg-subtle) hover:text-(--color-text-primary)',
@@ -65,7 +76,7 @@ export function NavCount({
   count,
   isActive,
 }: {
-  count: number;
+  count: number | string;
   isActive: boolean;
 }) {
   return (
@@ -87,17 +98,88 @@ export function NavCount({
   );
 }
 
+/** Small categorical dot aligning the left nav with the model map. */
+export function NavAccentDot({color}: {color: string}) {
+  return (
+    <Box
+      component="span"
+      aria-hidden
+      sx={{
+        width: 6,
+        height: 6,
+        borderRadius: '50%',
+        flexShrink: 0,
+        bgcolor: color,
+      }}
+    />
+  );
+}
+
 export function SidebarMenuItem(props: MenuItemProps) {
-  const {icon: Icon, title, isActive, isCollapsed, tooltip, count} = props;
+  const {
+    icon: Icon,
+    title,
+    displayTitle,
+    subLabel,
+    accentColor,
+    isActive,
+    isCollapsed,
+    tooltip,
+    count,
+  } = props;
   const isExternal = props.target === '_blank';
-  const className = navItemClassName(isActive, isCollapsed);
+  const showSub = !isCollapsed && subLabel != null;
+  const className = navItemClassName(isActive, isCollapsed, showSub);
+  const visibleTitle = displayTitle ?? title;
+  const effectiveTooltip =
+    tooltip ??
+    (isCollapsed || (displayTitle != null && displayTitle !== title)
+      ? title
+      : undefined);
 
   const inner = (
     <>
-      <Icon className="size-4 shrink-0" />
+      <Box
+        component="span"
+        sx={{
+          position: 'relative',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}>
+        <Icon className="size-4 shrink-0" />
+        {accentColor != null && (
+          <Box
+            component="span"
+            aria-hidden
+            sx={{
+              position: 'absolute',
+              right: -2,
+              bottom: -2,
+              width: 6,
+              height: 6,
+              borderRadius: '50%',
+              bgcolor: accentColor,
+              boxShadow: `0 0 0 1.5px ${isActive ? COLOR.actionSubtle : COLOR.bgSurface}`,
+            }}
+          />
+        )}
+      </Box>
       {!isCollapsed && (
         <>
-          <span className="min-w-0 flex-1 truncate">{title}</span>
+          <span className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="truncate">{visibleTitle}</span>
+            {subLabel != null && (
+              <span
+                className="truncate text-[11px] font-normal"
+                style={{
+                  color: isActive ? COLOR.actionHover : COLOR.textTertiary,
+                }}>
+                {subLabel}
+              </span>
+            )}
+          </span>
           {count != null && <NavCount count={count} isActive={isActive} />}
           {isExternal && (
             <ExternalLink
@@ -131,9 +213,12 @@ export function SidebarMenuItem(props: MenuItemProps) {
       </button>
     );
 
-  if (isCollapsed || tooltip) {
+  if (effectiveTooltip != null) {
     return (
-      <Tooltip title={tooltip ?? title} placement="right">
+      <Tooltip
+        title={effectiveTooltip}
+        placement="right"
+        describeChild={!isCollapsed}>
         {content}
       </Tooltip>
     );
