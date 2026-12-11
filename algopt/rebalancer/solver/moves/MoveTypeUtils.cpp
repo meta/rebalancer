@@ -159,13 +159,13 @@ std::vector<SwapCandidateImplicit> generateDimensionBasedSwapCandidates(
     const entities::Universe& universe,
     const ObjectStore* FOLLY_NULLABLE hotObjectsInEquivSet,
     entities::ObjectId hotObject,
-    const EquivSetToObjects& equivSetToColdObjects,
+    const ObjectsPerEquivSet& coldObjectsPerEquivSet,
     const std::optional<std::string>& dimensionName,
     std::optional<entities::ScopeItemId> dimensionScopeItemId) {
   if (!dimensionName.has_value()) {
     std::vector<ObjectBundle> coldObjectBundles;
-    coldObjectBundles.reserve(equivSetToColdObjects.size());
-    for (const auto& [_, coldObjectsInEquivSet] : equivSetToColdObjects) {
+    coldObjectBundles.reserve(coldObjectsPerEquivSet.size());
+    for (const ObjectStore& coldObjectsInEquivSet : coldObjectsPerEquivSet) {
       assert(!coldObjectsInEquivSet.empty());
       coldObjectBundles.emplace_back(
           ObjectBundle({*coldObjectsInEquivSet.begin()}));
@@ -209,7 +209,7 @@ std::vector<SwapCandidateImplicit> generateDimensionBasedSwapCandidates(
             coldObjectsInEquivSet, coldObject, coldBundleSize));
       };
 
-  for (const auto& [_, coldObjectsInEquivSet] : equivSetToColdObjects) {
+  for (const ObjectStore& coldObjectsInEquivSet : coldObjectsPerEquivSet) {
     assert(!coldObjectsInEquivSet.empty());
 
     const auto coldObject = *coldObjectsInEquivSet.begin();

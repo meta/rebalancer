@@ -24,6 +24,7 @@
 #include <folly/container/irange.h>
 #include <folly/CppAttributes.h>
 
+#include <functional>
 #include <optional>
 #include <tuple>
 #include <utility>
@@ -39,6 +40,9 @@ using SwapCandidateImplicit =
     std::tuple<ObjectBundle, std::vector<ObjectBundle>>;
 
 using EquivSetToObjects = PackerMap<entities::EquivalenceSetId, ObjectStore>;
+
+using ObjectsPerEquivSet =
+    std::vector<std::reference_wrapper<const ObjectStore>>;
 
 std::function<bool(entities::ContainerId)> getAcceptingContainersCheckFunc(
     const Problem& problem,
@@ -241,7 +245,7 @@ std::vector<SwapCandidateImplicit> generateDimensionBasedSwapCandidates(
     const entities::Universe& universe,
     const ObjectStore* FOLLY_NULLABLE hotObjectsInEquivSet,
     entities::ObjectId hotObject,
-    const EquivSetToObjects& equivSetToColdObjects,
+    const ObjectsPerEquivSet& coldObjectsPerEquivSet,
     const std::optional<std::string>& dimensionName,
     std::optional<entities::ScopeItemId> dimensionScopeItemId = std::nullopt);
 

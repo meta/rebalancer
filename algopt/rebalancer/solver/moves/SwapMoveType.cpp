@@ -27,6 +27,8 @@
 #include "algopt/rebalancer/solver/utils/ObjectStore.h"
 
 #include <fmt/core.h>
+#include <folly/container/F14Map.h>
+#include <folly/synchronization/DelayedInit.h>
 
 #include <limits>
 
@@ -50,6 +52,26 @@ EquivSetToObjects getEquivSetToObjects(
     }
   }
   return equivSetToObjects;
+}
+
+ObjectsPerEquivSet getColdObjectsPerEquivSetMovableTo(
+    const entities::ContainerId hotContainer,
+    const Problem& problem,
+    const EquivSetToObjects& equivSetToColdObjects,
+    MoveStatsAggregator& stats) {
+  const auto& filter = problem.getInvalidMoveFilter();
+  ObjectsPerEquivSet coldObjectsPerEquivSet;
+  coldObjectsPerEquivSet.reserve(equivSetToColdObjects.size());
+  for (const auto& [_, coldObjects] : equivSetToColdObjects) {
+    // Every cold bundle from a set includes its first object, so checking that
+    // object is enough.
+    const auto coldObject = *coldObjects.begin();
+    if (!problem.fixed_objects.contains(coldObject) &&
+        !isMoveInvalid(filter, coldObject, hotContainer, stats)) {
+      coldObjectsPerEquivSet.emplace_back(coldObjects);
+    }
+  }
+  return coldObjectsPerEquivSet;
 }
 
 folly::Random::DefaultGenerator& getRng() {
@@ -155,7 +177,8 @@ MoveResult SwapMoveType::exploreSwappingHotObjectWithObjectsInColdContainer(
       hotObject,
       coldContainer,
       dynamicObjects,
-      equivSetToColdObjects,
+      getColdObjectsPerEquivSetMovableTo(
+          hotContainer, problem, equivSetToColdObjects, stats),
       stats,
       shouldParallelizeWithinColdContainer,
       timeLimit);
@@ -167,7 +190,7 @@ MoveResult SwapMoveType::exploreAllAndGetBestResult(
     entities::ObjectId hotObject,
     entities::ContainerId coldContainer,
     const ObjectStore& dynamicObjects,
-    const EquivSetToObjects& equivSetToColdObjects,
+    const ObjectsPerEquivSet& coldObjectsPerEquivSet,
     MoveStatsAggregator& stats,
     bool shouldParallelizeWithinColdContainer,
     std::optional<double> timeLimit) {
@@ -208,7 +231,7 @@ MoveResult SwapMoveType::exploreAllAndGetBestResult(
       universe,
       hotObjectsInEquivSet,
       hotObject,
-      equivSetToColdObjects,
+      coldObjectsPerEquivSet,
       dimensionName,
       dimensionScopeItemId);
 
@@ -473,6 +496,60 @@ MoveResult SwapMoveType::findBestMove(
     return bestResult;
   }
 
+  // Without object groups, the movable cold sets do not depend on the hot
+  // object. So the first task that explores a cold container finds them, and
+  // the tasks for later hot objects reuse them.
+  const auto exploresWithinObjectGroups =
+      config_.partitionNameToExploreSwapsWithinObjectGroup().has_value();
+  folly::
+      F14NodeMap<entities::ContainerId, folly::DelayedInit<ObjectsPerEquivSet>>
+          coldContainerToMovableColdObjectsPerEquivSet;
+  if (!exploresWithinObjectGroups) {
+    for (const auto coldContainer : coldContainers) {
+      coldContainerToMovableColdObjectsPerEquivSet.try_emplace(coldContainer);
+    }
+  }
+
+  const auto exploreSwaps = [&](const entities::ObjectId hotObject,
+                                const entities::ContainerId coldContainer,
+                                const bool shouldParallelizeWithinColdContainer,
+                                const std::optional<double> remainingTime) {
+    if (exploresWithinObjectGroups) {
+      return exploreSwappingHotObjectWithObjectsInColdContainer(
+          evaluator,
+          hotContainer,
+          hotObject,
+          coldContainer,
+          stats,
+          shouldParallelizeWithinColdContainer,
+          remainingTime);
+    }
+
+    const auto& movableColdObjectsPerEquivSet =
+        coldContainerToMovableColdObjectsPerEquivSet.at(coldContainer)
+            .try_emplace_with([&] {
+              return getColdObjectsPerEquivSetMovableTo(
+                  hotContainer,
+                  problem,
+                  problem.assignment
+                      .getObjectsIndexedByEquivSets(
+                          problem.getEquivalenceSets())
+                      .getContainerObjects(coldContainer),
+                  stats);
+            });
+
+    return exploreAllAndGetBestResult(
+        evaluator,
+        hotContainer,
+        hotObject,
+        coldContainer,
+        evaluator.getDynamicObjects(coldContainer),
+        movableColdObjectsPerEquivSet,
+        stats,
+        shouldParallelizeWithinColdContainer,
+        remainingTime);
+  };
+
   const algopt::Timer timer(true);
   for (const auto hotObject : hotObjects) {
     if (timer.getSeconds() >= timeLimit) {
@@ -486,12 +563,9 @@ MoveResult SwapMoveType::findBestMove(
       // cannot parallelize on hot objects), but we are not greedy on dst (so we
       // can parallelize on cold objects) within the only cold container
       const bool shouldParallelizeWithinColdContainer = !*config_.greedyOnDst();
-      result = exploreSwappingHotObjectWithObjectsInColdContainer(
-          evaluator,
-          hotContainer,
+      result = exploreSwaps(
           hotObject,
           *coldContainers.begin(),
-          stats,
           shouldParallelizeWithinColdContainer,
           timeLimit - timer.getSeconds());
     } else {
@@ -499,12 +573,9 @@ MoveResult SwapMoveType::findBestMove(
       // containers in parallel
       const std::function<MoveResult(entities::ContainerId)> evaluate =
           [&, hotObject](auto coldContainer) {
-            return exploreSwappingHotObjectWithObjectsInColdContainer(
-                evaluator,
-                hotContainer,
+            return exploreSwaps(
                 hotObject,
                 coldContainer,
-                stats,
                 /*shouldParallelizeWithinColdContainer=*/false,
                 timeLimit - timer.getSeconds());
           };
