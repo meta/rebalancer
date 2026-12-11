@@ -227,26 +227,28 @@ MoveResult SwapMoveType::exploreAllAndGetBestResult(
     }
   }
 
+  std::optional<ObjectsPerEquivSet> sampledColdObjectsPerEquivSet;
+  if (auto sampleSize = config_.sampleSize()) {
+    sampledColdObjectsPerEquivSet = MoveHelper::sampleEachWithProb(
+        coldObjectsPerEquivSet,
+        static_cast<double>(*sampleSize->defaultSampleSize()) /
+            dynamicObjects.size(),
+        getRng());
+  }
+
   auto implicitCandidates = generateDimensionBasedSwapCandidates(
       universe,
       hotObjectsInEquivSet,
       hotObject,
-      coldObjectsPerEquivSet,
+      sampledColdObjectsPerEquivSet ? *sampledColdObjectsPerEquivSet
+                                    : coldObjectsPerEquivSet,
       dimensionName,
       dimensionScopeItemId);
 
-  const auto numColdObjects = static_cast<int>(dynamicObjects.size());
   const auto& filter = problem.getInvalidMoveFilter();
   const auto shouldTryColdObjectBundle =
-      [this, &evaluator, numColdObjects, &filter, &stats, hotContainer](
-          const ObjectBundle& bundle) {
-        assert(!bundle.empty());
-        // since all objects in the bundle are equivalent,
-        // it is sufficient to do this check with any object
-        const auto representativeObj = *bundle.begin();
-        return attemptMoveWithThisObject(
-                   evaluator, representativeObj, numColdObjects) &&
-            !anyMoveInvalid(filter, bundle, hotContainer, stats);
+      [&filter, &stats, hotContainer](const ObjectBundle& bundle) {
+        return !anyMoveInvalid(filter, bundle, hotContainer, stats);
       };
 
   const auto evaluate = [&evaluator, &stats, hotContainer, coldContainer](
