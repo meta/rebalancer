@@ -46,8 +46,8 @@ bool BottomToTopEvaluator::isPositive(
   return expr->getPrecision().isStrictlyGtZero(evaluate(expr, changes));
 }
 
-const folly::F14FastSet<Expression*>& BottomToTopEvaluator::getChangedChildren(
-    const Expression* const expr) const {
+const folly::F14VectorSet<Expression*>&
+BottomToTopEvaluator::getChangedChildren(const Expression* const expr) const {
   return context_.changedChildren()[expr];
 }
 

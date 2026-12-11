@@ -30,7 +30,7 @@ class TopToBottomEvaluator : public Evaluator {
   virtual bool isPositive(const Expression* expr, const ChangeSet& changes)
       const override;
 
-  virtual const folly::F14FastSet<Expression*>& getChangedChildren(
+  virtual const folly::F14VectorSet<Expression*>& getChangedChildren(
       const Expression* const expr) const override;
 
   virtual Context& getContext() const override;

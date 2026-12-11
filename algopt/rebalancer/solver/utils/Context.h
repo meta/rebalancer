@@ -123,7 +123,7 @@ class Context {
     return isPositive_;
   }
 
-  virtual PackerMap<const Expression*, folly::F14FastSet<Expression*>>&
+  virtual PackerMap<const Expression*, folly::F14VectorSet<Expression*>>&
   changedChildren() {
     return changedChildren_;
   }
@@ -163,7 +163,10 @@ class Context {
   Cache<double> val_;
   Cache<double> apply_;
   Cache<bool> isPositive_;
-  PackerMap<const Expression*, folly::F14FastSet<Expression*>> changedChildren_;
+  // F14VectorSet to make sure the iteration order is independent of
+  // Expression*.
+  PackerMap<const Expression*, folly::F14VectorSet<Expression*>>
+      changedChildren_;
   folly::Optional<ChangeSet> changes_;
   BucketedPriorityQueue readyNodes_;
 
@@ -250,7 +253,7 @@ class LpContext : public Context {
     throw std::runtime_error("isPositive() cannot be used with LpContext");
   }
 
-  virtual PackerMap<const Expression*, folly::F14FastSet<Expression*>>&
+  virtual PackerMap<const Expression*, folly::F14VectorSet<Expression*>>&
   changedChildren() override {
     throw std::runtime_error("changedChildren() cannot be used with LpContext");
   }

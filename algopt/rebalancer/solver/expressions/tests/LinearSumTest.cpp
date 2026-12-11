@@ -16,6 +16,7 @@
 #include "algopt/rebalancer/solver/expressions/Operators.h"
 #include "algopt/rebalancer/solver/expressions/tests/ExpressionTestsBase.h"
 #include "algopt/rebalancer/solver/expressions/tests/ExpressionUtils.h"
+#include "algopt/rebalancer/solver/expressions/Variable.h"
 #include "algopt/rebalancer/solver/iterators/ExpressionContainersIterator.h"
 #include "algopt/rebalancer/solver/utils/GlobalObjective.h"
 
@@ -23,14 +24,16 @@
 #include <folly/container/irange.h>
 #include <gtest/gtest.h>
 
+#include <array>
+#include <optional>
+
 namespace facebook::rebalancer::packer::tests {
 
 class LinearSumTest : public ExpressionTestsBase {
  protected:
-  void setUpDefaultAssignment() {
-    constexpr int kNumContainers = 20;
+  void setUpDefaultAssignment(int numContainers = 20) {
     entities::Map<std::string, std::vector<std::string>> initialAssignment;
-    for (const auto i : folly::irange(kNumContainers)) {
+    for (const auto i : folly::irange(numContainers)) {
       initialAssignment[fmt::format("container{}", i)] = {
           fmt::format("object{}", i)};
     }
@@ -482,6 +485,72 @@ TEST_F(LinearSumTest, InplaceAddInitialValue) {
   // Zero-valued child: 2 + 5*0 = 2
   inplace_add(expr, v0_other, 5);
   EXPECT_NEAR(2.0, expr->getInitialValue(), kEps);
+}
+
+// A LinearSum's value must not depend on its children's addresses, because
+// addresses change from one process to the next.
+TEST_F(LinearSumTest, SameResultWhenOnlyChildAddressesDiffer) {
+#ifdef REBALANCER_OSS_BUILD
+  // In the OSS build, PackerMap and PackerSet are F14 hash containers, so
+  // LinearSum adds its children in an order set by their addresses.
+  GTEST_SKIP() << "LinearSum order depends on addresses in the OSS build";
+#endif
+
+  // More than 14 children change, because a folly F14 hash set keeps up to 14
+  // values (one chunk) in insertion order and orders more of them by hash.
+  constexpr int kNumVariables = 100;
+  constexpr int kNumMoved = kNumVariables / 2;
+  setUpDefaultAssignment(kNumVariables);
+  buildUniverse();
+  const auto& universe = getUniverse();
+  const Assignment assignment(universe.getContainers().getInitialAssignment());
+
+  // Builds the sum of ci * xi twice, with ci = 0.1, 0.2, 0.3, 0.1, ... Each xi
+  // is 1, because setUpDefaultAssignment() puts object(i) in container(i).
+  // Both copies create x0, x1, ... in that order, so their ids are in the same
+  // order. Only their addresses differ: `reversedSlots` stores them in reverse.
+  std::array<std::optional<Variable>, kNumVariables> forwardSlots;
+  std::array<std::optional<Variable>, kNumVariables> reversedSlots;
+
+  // Constructs xi in `slot`, so that the test chooses its address. `slot` owns
+  // xi, so the returned pointer has an empty deleter and never deletes it.
+  const auto makeVariableIn = [&](std::optional<Variable>& slot, int i) {
+    auto& variable =
+        slot.emplace(object(i), container(i), universe, assignment);
+    return ExprPtr(&variable, [](Expression*) {});
+  };
+
+  // In double, (0.1 + 0.2) + 0.3 != 0.1 + (0.2 + 0.3), so the order of
+  // addition changes the sum.
+  constexpr std::array kCoefficients{0.1, 0.2, 0.3};
+  PackerMap<ExprPtr, double> forwardTerms;
+  PackerMap<ExprPtr, double> reversedTerms;
+  for (const auto i : folly::irange(kNumVariables)) {
+    const double coefficient = kCoefficients[i % kCoefficients.size()];
+    forwardTerms.emplace(makeVariableIn(forwardSlots[i], i), coefficient);
+    reversedTerms.emplace(
+        makeVariableIn(reversedSlots[kNumVariables - 1 - i], i), coefficient);
+  }
+  const auto forwardSum =
+      std::make_shared<LinearSum>(universe, 0, forwardTerms);
+  const auto reversedSum =
+      std::make_shared<LinearSum>(universe, 0, reversedTerms);
+
+  // EXPECT_EQ, not EXPECT_DOUBLE_EQ, on purpose: the two sums must match in
+  // every bit, because a one-bit difference can change which move wins a tie.
+  EXPECT_EQ(forwardSum->getInitialValue(), reversedSum->getInitialValue());
+  EXPECT_EQ(apply(forwardSum, assignment), apply(reversedSum, assignment));
+
+  // Moving object(i) out of container(i) sets xi to 0, for each of the first
+  // kNumMoved objects. evaluate() adds these changes to the value that apply()
+  // set above.
+  ObjectToNewContainer move;
+  for (const auto i : folly::irange(kNumMoved)) {
+    move.emplace_back(object(i), container(kNumMoved + i));
+  }
+  EXPECT_EQ(
+      evaluate(forwardSum, move, assignment),
+      evaluate(reversedSum, move, assignment));
 }
 
 } // namespace facebook::rebalancer::packer::tests

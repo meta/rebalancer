@@ -43,7 +43,8 @@ bool TopToBottomEvaluator::isPositive(
       "isPositive with changes cannot be called with TopToBottomEvaluator");
 }
 
-const folly::F14FastSet<Expression*>& TopToBottomEvaluator::getChangedChildren(
+const folly::F14VectorSet<Expression*>&
+TopToBottomEvaluator::getChangedChildren(
     const Expression* const /*expr*/) const {
   throw std::runtime_error(
       "getChangedChildren cannot be called with TopToBottomEvaluator");

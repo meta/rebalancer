@@ -75,7 +75,7 @@ class LinearSum : public Expression {
 
   double constant_;
 
-  algopt::SumMap<Expression*, double> collection;
+  algopt::SumMap<ExprId, double> collection;
   PackerMap<Expression*, double> coefficients_;
   bool allCoeffsOne_ = true;
 

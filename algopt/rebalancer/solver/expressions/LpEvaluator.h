@@ -115,7 +115,7 @@ class LpEvaluator : public Evaluator {
         "apply cannot be used with object of type LpEvaluator");
   }
 
-  virtual const folly::F14FastSet<Expression*>& getChangedChildren(
+  virtual const folly::F14VectorSet<Expression*>& getChangedChildren(
       const Expression* const) const override {
     throw std::runtime_error(
         "getChangedChildren cannot be used with object of type LpEvaluator");

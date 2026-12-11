@@ -67,7 +67,7 @@ void LinearSum::rebuildInitialValueFrom(
     const PackerSet<std::shared_ptr<Expression>>& exprs) {
   for (const auto& child : exprs) {
     collection.update(
-        child.get(),
+        child->getId(),
         child->getInitialValue() * getChildCoefficient(child.get()));
   }
   setInitialValue(computeValue());
@@ -116,7 +116,7 @@ double LinearSum::innerFullApply(
   for (const auto& child : children()) {
     const auto coefficient = getChildCoefficient(child.get());
     collection.update(
-        child.get(), evaluator.apply(child.get(), assignment) * coefficient);
+        child->getId(), evaluator.apply(child.get(), assignment) * coefficient);
   }
   value = computeValue();
   return value;
@@ -129,7 +129,8 @@ double LinearSum::innerPartialApply(
   auto& changedChildren = evaluator.getChangedChildren((Expression*)this);
   for (auto expr : changedChildren) {
     collection.update(
-        expr, evaluator.apply(expr, assignment) * getChildCoefficient(expr));
+        expr->getId(),
+        evaluator.apply(expr, assignment) * getChildCoefficient(expr));
   }
   value = computeValue();
   return value;
@@ -357,7 +358,7 @@ void LinearSum::add(std::shared_ptr<Expression> expr, double coef) {
   if (coef != 1.0) {
     allCoeffsOne_ = false;
   }
-  collection.update(expr.get(), expr->getInitialValue() * coef);
+  collection.update(expr->getId(), expr->getInitialValue() * coef);
   setInitialValue(computeValue());
 }
 

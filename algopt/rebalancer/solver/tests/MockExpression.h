@@ -31,7 +31,7 @@ namespace facebook::rebalancer {
 // used for saving context of graph built by MockExpression
 struct TestContext {
   PackerSet<Expression*> alreadyEvaluated;
-  PackerMap<Expression*, folly::F14FastSet<Expression*>>
+  PackerMap<Expression*, folly::F14VectorSet<Expression*>>
       expectedChangedChildren;
   PackerMap<Expression*, PackerSet<Expression*>>
       expectedChangedChildrenByContainers;

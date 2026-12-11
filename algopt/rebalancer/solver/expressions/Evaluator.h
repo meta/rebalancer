@@ -28,7 +28,7 @@ class Evaluator {
   virtual double apply(Expression* expr, const Assignment& assignment)
       const = 0;
 
-  virtual const folly::F14FastSet<Expression*>& getChangedChildren(
+  virtual const folly::F14VectorSet<Expression*>& getChangedChildren(
       const Expression* const expr) const = 0;
 
   virtual bool isPositive(const Expression* expr, const ChangeSet& changes)

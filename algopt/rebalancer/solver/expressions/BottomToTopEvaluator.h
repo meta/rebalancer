@@ -33,7 +33,7 @@ class BottomToTopEvaluator : public Evaluator {
 
   // used by apply and evaluate function in Expression,
   // to_check gets expr's children which changed value
-  virtual const folly::F14FastSet<Expression*>& getChangedChildren(
+  virtual const folly::F14VectorSet<Expression*>& getChangedChildren(
       const Expression* const expr) const override;
 
   virtual Context& getContext() const override;
