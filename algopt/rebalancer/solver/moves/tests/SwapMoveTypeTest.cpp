@@ -53,7 +53,13 @@ class MockSwapMoveType : public SwapMoveType {
     problem.assignment.buildAllIndexesByEquivalentSets(
         problem.getUniverse(), problem.getEquivalenceSets());
     return SwapMoveType::exploreSwappingHotObjectWithObjectsInColdContainer(
-        evaluator, hotContainer, hotObject, coldContainer, stats);
+        evaluator,
+        hotContainer,
+        hotObject,
+        coldContainer,
+        stats,
+        /*shouldParallelizeWithinColdContainer=*/false,
+        /*timeLimit=*/std::nullopt);
   }
 };
 

@@ -28,6 +28,8 @@
 
 #include <fmt/core.h>
 
+#include <limits>
+
 namespace facebook::rebalancer {
 
 namespace {
@@ -89,7 +91,13 @@ MoveResult SwapMoveType::exploreFromAllSingleMoves(
     entities::ContainerId coldContainer,
     MoveStatsAggregator& stats) {
   return exploreSwappingHotObjectWithObjectsInColdContainer(
-      evaluator, hotContainer, hotObject, coldContainer, stats);
+      evaluator,
+      hotContainer,
+      hotObject,
+      coldContainer,
+      stats,
+      /*shouldParallelizeWithinColdContainer=*/false,
+      /*timeLimit=*/std::nullopt);
 }
 
 MoveResult SwapMoveType::exploreSwappingHotObjectWithObjectsInColdContainer(
@@ -235,16 +243,20 @@ MoveResult SwapMoveType::exploreAllAndGetBestResult(
     return result;
   };
 
+  const algopt::Timer timer(true);
+  const auto getRemainingTime = [&timer, timeLimit] {
+    return timeLimit.value_or(std::numeric_limits<double>::max()) -
+        timer.getSeconds();
+  };
+
   auto bestResult = MoveResult::makeEmpty();
   if (shouldParallelizeWithinColdContainer) {
-    assert(timeLimit.has_value());
-    const algopt::Timer timer(true);
     for (const auto& [hotObjectBundle, coldObjectBundles] :
          implicitCandidates) {
-      const auto remainingTime = timeLimit.value() - timer.getSeconds();
-      if (remainingTime <= 0) {
+      if (getRemainingTime() <= 0) {
         break;
       }
+
       if (anyMoveInvalid(filter, hotObjectBundle, coldContainer, stats)) {
         continue;
       }
@@ -258,7 +270,7 @@ MoveResult SwapMoveType::exploreAllAndGetBestResult(
           problem.configs.threadPool.get(),
           candidatesToEvaluate,
           std::function<MoveResult(SwapCandidate)>(evaluate),
-          remainingTime,
+          getRemainingTime(),
           parallelExecutionSelector(),
           name());
       bestResult.aggregate(std::move(result));
@@ -277,6 +289,10 @@ MoveResult SwapMoveType::exploreAllAndGetBestResult(
       auto candidatesToEvaluate =
           CartesianProduct(hotObjectBundles, filteredColdObjectBundles);
       for (const auto& candidate : candidatesToEvaluate) {
+        if (getRemainingTime() <= 0) {
+          return bestResult;
+        }
+
         auto result = evaluate(candidate);
         bestResult.aggregate(std::move(result));
         if (*config_.greedyOnDst() && bestResult.isBetter(precision)) {
@@ -482,10 +498,15 @@ MoveResult SwapMoveType::findBestMove(
       // We have more than one cold container, so we can evaluate cold
       // containers in parallel
       const std::function<MoveResult(entities::ContainerId)> evaluate =
-          [this, &evaluator, &stats, hotContainer, hotObject](
-              auto coldContainer) {
+          [&, hotObject](auto coldContainer) {
             return exploreSwappingHotObjectWithObjectsInColdContainer(
-                evaluator, hotContainer, hotObject, coldContainer, stats);
+                evaluator,
+                hotContainer,
+                hotObject,
+                coldContainer,
+                stats,
+                /*shouldParallelizeWithinColdContainer=*/false,
+                timeLimit - timer.getSeconds());
           };
       result = MoveHelper::findBest(
           evaluator.getProblem().configs.threadPool.get(),

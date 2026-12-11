@@ -72,8 +72,8 @@ class SwapMoveType : public AsyncSingleMovesMoveType {
       entities::ObjectId hotObject,
       entities::ContainerId coldContainer,
       MoveStatsAggregator& stats,
-      bool shouldParallelizeWithinColdContainer = false,
-      std::optional<double> timeLimit = std::nullopt);
+      bool shouldParallelizeWithinColdContainer,
+      std::optional<double> timeLimit);
 
   bool attemptMoveWithThisObject(
       const MovesEvaluator& evaluator,
