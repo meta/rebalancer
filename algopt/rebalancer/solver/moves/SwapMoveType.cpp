@@ -205,21 +205,17 @@ MoveResult SwapMoveType::exploreAllAndGetBestResult(
       dimensionScopeItemId);
 
   const auto numColdObjects = static_cast<int>(dynamicObjects.size());
+  const auto& filter = problem.getInvalidMoveFilter();
   const auto shouldTryColdObjectBundle =
-      [this, &evaluator, numColdObjects](const ObjectBundle& bundle) {
+      [this, &evaluator, numColdObjects, &filter, &stats, hotContainer](
+          const ObjectBundle& bundle) {
         assert(!bundle.empty());
         // since all objects in the bundle are equivalent,
         // it is sufficient to do this check with any object
         const auto representativeObj = *bundle.begin();
         return attemptMoveWithThisObject(
-            evaluator, representativeObj, numColdObjects);
-      };
-  const auto& filter = problem.getInvalidMoveFilter();
-  const auto shouldKeepCandidate =
-      [&filter, &stats, hotContainer, coldContainer](
-          const SwapCandidate& candidate) {
-        return !anyMoveInvalid(filter, candidate.first, coldContainer, stats) &&
-            !anyMoveInvalid(filter, candidate.second, hotContainer, stats);
+                   evaluator, representativeObj, numColdObjects) &&
+            !anyMoveInvalid(filter, bundle, hotContainer, stats);
       };
 
   const auto evaluate = [&evaluator, &stats, hotContainer, coldContainer](
@@ -249,6 +245,9 @@ MoveResult SwapMoveType::exploreAllAndGetBestResult(
       if (remainingTime <= 0) {
         break;
       }
+      if (anyMoveInvalid(filter, hotObjectBundle, coldContainer, stats)) {
+        continue;
+      }
 
       auto filteredColdObjectBundles =
           Filter(coldObjectBundles, shouldTryColdObjectBundle);
@@ -257,7 +256,7 @@ MoveResult SwapMoveType::exploreAllAndGetBestResult(
           CartesianProduct(hotObjectBundles, filteredColdObjectBundles);
       auto result = MoveHelper::findBest(
           problem.configs.threadPool.get(),
-          Filter(candidatesToEvaluate, shouldKeepCandidate),
+          candidatesToEvaluate,
           std::function<MoveResult(SwapCandidate)>(evaluate),
           remainingTime,
           parallelExecutionSelector(),
@@ -268,13 +267,16 @@ MoveResult SwapMoveType::exploreAllAndGetBestResult(
     const auto& precision = universe.getPrecision();
     for (const auto& [hotObjectBundle, coldObjectBundles] :
          implicitCandidates) {
+      if (anyMoveInvalid(filter, hotObjectBundle, coldContainer, stats)) {
+        continue;
+      }
+
       auto filteredColdObjectBundles =
           Filter(coldObjectBundles, shouldTryColdObjectBundle);
       const std::vector<ObjectBundle> hotObjectBundles{hotObjectBundle};
       auto candidatesToEvaluate =
           CartesianProduct(hotObjectBundles, filteredColdObjectBundles);
-      for (const auto& candidate :
-           Filter(candidatesToEvaluate, shouldKeepCandidate)) {
+      for (const auto& candidate : candidatesToEvaluate) {
         auto result = evaluate(candidate);
         bestResult.aggregate(std::move(result));
         if (*config_.greedyOnDst() && bestResult.isBetter(precision)) {
