@@ -888,7 +888,7 @@ struct ColocateGroupsMoveTypeSpec {
 // batch; without the fourth column, all rows form one batch. A move set ends
 // with its batch, so its value only needs to be unique within its batch. The
 // move type evaluates one batch at a time, and stops after the first batch that
-// holds an improving move set.
+// holds an improving move set, or after maxImprovingBatches of them.
 //
 // For example, this tries each task of the hot host on every other host:
 //   SELECT t.task, h.host
@@ -901,4 +901,7 @@ struct ColocateGroupsMoveTypeSpec {
 //   ORDER BY other_rack
 struct SqlMoveTypeSpec {
   1: string query;
+  // How many batches with an improving move set the move type accumulates into
+  // the one move set it returns.
+  2: i32 maxImprovingBatches = 1;
 }

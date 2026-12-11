@@ -33,6 +33,7 @@
 
 #include <limits>
 #include <memory>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -82,8 +83,10 @@ class SqlMoveTypeTest : public MoveTestBase {
   }
 
   // Like createProblem(), but with an empty host4, the only host whose tasks
-  // the objective doesn't add up.
-  folly::coro::Task<void> createProblemWithAnEmptyHost() {
+  // the objective doesn't add up. With `host4Capacity`, a constraint keeps the
+  // values of host4's tasks within it.
+  folly::coro::Task<void> createProblemWithAnEmptyHost(
+      std::optional<double> host4Capacity = std::nullopt) {
     setInitialAssignment(
         entities::Map<std::string, std::vector<std::string>>{
             {"host1", {"task1", "task2"}},
@@ -91,20 +94,29 @@ class SqlMoveTypeTest : public MoveTestBase {
             {"host3", {"task4"}},
             {"host4", {}}});
     const auto universe = buildUniverse();
+    auto constraint = const_expr(0, *universe);
+    if (host4Capacity.has_value()) {
+      constraint =
+          max(makeObjectLookup(makeAllUnequalObjectVector(4), {container(4)}) -
+                  *host4Capacity,
+              0.0);
+    }
     MoveTestBase::createProblem(
         /*objectiveTuple=*/{makeObjectLookup(
             makeAllUnequalObjectVector(4),
             {container(1), container(2), container(3)})},
-        /*constraint=*/const_expr(0, *universe));
+        std::move(constraint));
     co_return;
   }
 
   MoveResult findBestMove(
       std::string_view query,
       int hotContainer,
-      double timeLimit = std::numeric_limits<double>::max()) {
+      double timeLimit = std::numeric_limits<double>::max(),
+      int maxImprovingBatches = 1) {
     interface::SqlMoveTypeSpec spec;
     spec.query() = query;
+    spec.maxImprovingBatches() = maxImprovingBatches;
     SqlMoveType moveType(
         interface::LocalSearchSolverSpec(), spec, getProblem());
     return moveType.findBestMove(
@@ -289,6 +301,74 @@ CO_TEST_F(SqlMoveTypeTest, ReturnsTheBestMoveSetWhenNoBatchImproves) {
   EXPECT_FALSE(isBetter(result));
   REBALANCER_EXPECT_EQ_MOVESETS(
       {Move(object(1), container(1), container(3))}, result.getMoveSet());
+}
+
+CO_TEST_F(SqlMoveTypeTest, AccumulatesImprovingBatches) {
+  co_await createProblem();
+  // Every batch improves the sum. The first two are accumulated, and the second
+  // row of the third, whose unknown task would throw, isn't read.
+  const auto result = findBestMove(
+      "SELECT * FROM (VALUES "
+      "('task1', 'host3', NULL, 1), ('task2', 'host3', NULL, 2), "
+      "('task3', 'host3', NULL, 3), ('task9', 'host3', NULL, 3))",
+      /*hotContainer=*/1,
+      /*timeLimit=*/std::numeric_limits<double>::max(),
+      /*maxImprovingBatches=*/2);
+  REBALANCER_EXPECT_EQ_MOVESETS(
+      (std::vector<Move>{
+          Move(object(1), container(1), container(3)),
+          Move(object(2), container(1), container(3))}),
+      result.getMoveSet());
+}
+
+CO_TEST_F(SqlMoveTypeTest, SkipsMoveSetsThatMoveAnObjectAgain) {
+  co_await createProblem();
+  // In the second batch, the swap would improve the sum most, but it moves
+  // task1 again.
+  const auto result = findBestMove(
+      "SELECT * FROM (VALUES "
+      "('task1', 'host3', NULL, 1), "
+      "('task1', 'host2', 'swap', 2), ('task3', 'host3', 'swap', 2), "
+      "('task2', 'host3', 'single', 2))",
+      /*hotContainer=*/1,
+      /*timeLimit=*/std::numeric_limits<double>::max(),
+      /*maxImprovingBatches=*/2);
+  REBALANCER_EXPECT_EQ_MOVESETS(
+      (std::vector<Move>{
+          Move(object(1), container(1), container(3)),
+          Move(object(2), container(1), container(3))}),
+      result.getMoveSet());
+}
+
+CO_TEST_F(SqlMoveTypeTest, AccumulatesOnlyWhatImprovesTogether) {
+  co_await createProblemWithAnEmptyHost(/*host4Capacity=*/3);
+  // Alone, task3 fits on host4, but not with task2. task1 does.
+  const auto result = findBestMove(
+      "SELECT * FROM (VALUES "
+      "('task2', 'host4', NULL, 1), ('task3', 'host4', NULL, 2), "
+      "('task1', 'host4', NULL, 3))",
+      /*hotContainer=*/1,
+      /*timeLimit=*/std::numeric_limits<double>::max(),
+      /*maxImprovingBatches=*/3);
+  REBALANCER_EXPECT_EQ_MOVESETS(
+      (std::vector<Move>{
+          Move(object(2), container(1), container(4)),
+          Move(object(1), container(1), container(4))}),
+      result.getMoveSet());
+}
+
+CO_TEST_F(SqlMoveTypeTest, NeedsAtLeastOneImprovingBatch) {
+  co_await createProblem();
+  EXPECT_THAT(
+      [&] {
+        findBestMove(
+            kSingleMovesQuery,
+            /*hotContainer=*/1,
+            /*timeLimit=*/std::numeric_limits<double>::max(),
+            /*maxImprovingBatches=*/0);
+      },
+      testing::ThrowsMessage<std::invalid_argument>(
+          testing::HasSubstr("at least 1")));
 }
 
 CO_TEST_F(SqlMoveTypeTest, LeavesFixedObjects) {

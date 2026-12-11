@@ -37,14 +37,16 @@ constexpr inline std::string_view kSqlMoveTypeName = "SQL";
  * doesn't allow, such as moves of fixed objects, and evaluates the rest of the
  * batch in parallel. It returns as soon as a batch holds an improving move set,
  * without reading the next batches, and otherwise returns the best move set of
- * all batches.
+ * all batches. With SqlMoveTypeSpec.maxImprovingBatches, it reads on and
+ * returns the improving move sets of up to that many batches as one.
  */
 class SqlMoveType : public MoveType {
  public:
   // Prepares the spec's query on `problem.getSqlDatabase()`, and builds the
   // indexes it requests. Throws std::invalid_argument if the query is invalid,
   // uses a parameter other than `:hot_<container type>`, or doesn't return 2
-  // to 4 columns. `problem` must outlive the move type.
+  // to 4 columns, or if maxImprovingBatches is below 1. `problem` must outlive
+  // the move type.
   SqlMoveType(
       const interface::LocalSearchSolverSpec& solverConfigs,
       const interface::SqlMoveTypeSpec& spec,
@@ -63,6 +65,7 @@ class SqlMoveType : public MoveType {
   std::string hotContainerParameter_;
   std::function<entities::ContainerId(entities::ObjectId)> getContainer_;
   SqlQuery query_;
+  int maxImprovingBatches_;
 };
 
 } // namespace facebook::rebalancer
