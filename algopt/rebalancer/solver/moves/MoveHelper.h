@@ -22,6 +22,7 @@
 #include <folly/Random.h>
 
 #include <string_view>
+#include <vector>
 
 namespace facebook::rebalancer {
 
@@ -53,6 +54,15 @@ class MoveHelper {
   // Returns true with probability sampleSize / setSize.
   template <typename RNG = folly::Random::DefaultGenerator>
   static inline bool sampleWithProb(int sampleSize, int setSize, RNG& rng);
+
+  // Returns true with probability `prob`.
+  template <typename RNG = folly::Random::DefaultGenerator>
+  static inline bool sampleWithProb(double prob, RNG& rng);
+
+  // Returns each item with probability `prob`, in the order of `items`.
+  template <typename T, typename RNG = folly::Random::DefaultGenerator>
+  static std::vector<T>
+  sampleEachWithProb(const std::vector<T>& items, double prob, RNG& rng);
 
  private:
   template <

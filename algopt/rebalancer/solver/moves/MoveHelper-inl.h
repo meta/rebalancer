@@ -18,7 +18,10 @@
 #include "algopt/rebalancer/solver/iterators/Timeout.h"
 #include "algopt/rebalancer/solver/utils/ParallelExecution.h"
 
+#include <algorithm>
 #include <functional>
+#include <iterator>
+#include <random>
 #include <stdexcept>
 #include <type_traits>
 
@@ -130,8 +133,51 @@ MoveHelper::sampleWithProb(const int sampleSize, const int setSize, RNG& rng) {
   if (sampleSize > setSize) {
     return true;
   }
-  const auto prob = static_cast<double>(sampleSize) / setSize;
+  return sampleWithProb(static_cast<double>(sampleSize) / setSize, rng);
+}
+
+template <typename RNG>
+inline bool MoveHelper::sampleWithProb(const double prob, RNG& rng) {
   return folly::Random::randBool(prob, rng);
+}
+
+template <typename T, typename RNG>
+std::vector<T> MoveHelper::sampleEachWithProb(
+    const std::vector<T>& items,
+    const double prob,
+    RNG& rng) {
+  if (prob >= 1) {
+    return items;
+  }
+  if (prob <= 0) {
+    return {};
+  }
+
+  std::vector<T> sampledItems;
+  // Above this probability, one draw for each item is faster than drawing how
+  // many items to skip.
+  constexpr double kMaxProbToDrawGaps = 0.2;
+  if (prob > kMaxProbToDrawGaps) {
+    std::ranges::copy_if(
+        items, std::back_inserter(sampledItems), [&](const T& /*item*/) {
+          return sampleWithProb(prob, rng);
+        });
+    return sampledItems;
+  }
+
+  // The number of items to skip before the next sampled item follows a
+  // geometric distribution, so we draw it and jump over those items. See
+  // https://en.wikipedia.org/wiki/Geometric_distribution.
+  // NOLINTNEXTLINE(misc-const-correctness): each draw changes its state.
+  std::geometric_distribution<size_t> numItemsToSkip(prob);
+  for (size_t index = 0;; ++index) {
+    index += std::min(numItemsToSkip(rng), items.size());
+    if (index >= items.size()) {
+      return sampledItems;
+    }
+
+    sampledItems.push_back(items[index]);
+  }
 }
 
 } // namespace facebook::rebalancer

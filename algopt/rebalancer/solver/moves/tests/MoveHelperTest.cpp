@@ -21,11 +21,13 @@
 
 #include <algorithm>
 #include <mutex>
+#include <numeric>
 #include <optional>
 #include <random>
 #include <set>
 #include <thread>
 #include <utility>
+#include <vector>
 
 using namespace folly;
 using namespace std;
@@ -58,7 +60,7 @@ TEST(MoveHelperTest, FindBest) {
 }
 
 TEST(MoveHelperTest, SampleWithProb) {
-  auto rng = folly::Random::DefaultGenerator(1); // NOLINT: use fixed seed
+  auto rng = folly::Random::DefaultGenerator(1);
   constexpr auto total = 100'000;
 
   const auto computeSuccessTrials = [&](int numTrials, int sampleSize) {
@@ -92,6 +94,27 @@ TEST(MoveHelperTest, SampleWithProb) {
     XLOG(INFO) << fmt::format(
         "Expected value: {}, actual value: {}", expectedVal, hits);
     EXPECT_NEAR(expectedVal, hits, expectedVal * 0.1);
+  }
+}
+
+TEST(MoveHelperTest, SampleEachWithProb) {
+  auto rng = folly::Random::DefaultGenerator(1);
+  constexpr auto total = 100'000;
+  std::vector<int> items(total);
+  std::iota(items.begin(), items.end(), 0);
+
+  EXPECT_EQ(MoveHelper::sampleEachWithProb(items, 1.0, rng), items);
+  EXPECT_TRUE(MoveHelper::sampleEachWithProb(items, 0.0, rng).empty());
+
+  // About `prob * total` items are sampled, each at most once and in order. The
+  // two probabilities use different ways to sample.
+  for (const auto prob : {0.1, 0.5}) {
+    const auto sampledItems = MoveHelper::sampleEachWithProb(items, prob, rng);
+    const auto expectedSize = prob * total;
+    EXPECT_NEAR(sampledItems.size(), expectedSize, expectedSize * 0.1);
+    EXPECT_EQ(
+        std::ranges::adjacent_find(sampledItems, std::greater_equal{}),
+        sampledItems.end());
   }
 }
 
