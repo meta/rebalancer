@@ -79,7 +79,7 @@ class SumOverThreshold : public Expression {
 
   PackerMap<Expression*, double> values;
   bool squares;
-  algopt::AssociativeMap<std::pair<double, Expression*>, Node> collection;
+  algopt::AssociativeMap<std::pair<double, ExprId>, Node> collection;
   std::shared_ptr<Expression> threshold_expr;
 };
 } // namespace facebook::rebalancer

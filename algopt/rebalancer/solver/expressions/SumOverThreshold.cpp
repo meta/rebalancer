@@ -25,6 +25,7 @@
 
 #include <folly/container/Enumerate.h>
 
+#include <limits>
 #include <sstream>
 
 using namespace std;
@@ -130,9 +131,9 @@ double SumOverThreshold::innerPartialApply(
     } else {
       const double old_value = values[child];
       if (old_value != new_value) {
-        collection.remove(make_pair(old_value, child));
+        collection.remove(make_pair(old_value, child->getId()));
         collection.update(
-            make_pair(new_value, child),
+            make_pair(new_value, child->getId()),
             Node{
                 .sum = new_value,
                 .sum_squares = new_value * new_value,
@@ -241,7 +242,8 @@ AbstractContainer<ObjectPotential> SumOverThreshold::getObjectPotentials(
 
 double SumOverThreshold::evaluateCollection(double threshold) const {
   auto all = collection.query();
-  auto lower = collection.query_le(make_pair(threshold, nullptr));
+  auto lower = collection.query_le(
+      make_pair(threshold, std::numeric_limits<ExprId>::min()));
   auto upper = Node{
       .sum = all.sum - lower.sum,
       .sum_squares = all.sum_squares - lower.sum_squares,
@@ -279,7 +281,7 @@ double SumOverThreshold::populateAndEvaluate(ValueFn&& valueFn) {
     }
     values[child.get()] = val;
     collection.update(
-        make_pair(val, child.get()),
+        make_pair(val, child->getId()),
         Node{.sum = val, .sum_squares = val * val, .count = 1});
   }
   return snapToZero(evaluateCollection(threshold));

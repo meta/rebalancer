@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include "algopt/rebalancer/solver/expressions/LinearSum.h"
 #include "algopt/rebalancer/solver/expressions/Operators.h"
 #include "algopt/rebalancer/solver/expressions/tests/ExpressionTestsBase.h"
 #include "algopt/rebalancer/solver/expressions/tests/ExpressionUtils.h"
@@ -19,6 +20,11 @@
 #include <fmt/format.h>
 #include <folly/container/irange.h>
 #include <gtest/gtest.h>
+
+#include <array>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace facebook::rebalancer::packer::tests {
 
@@ -203,6 +209,88 @@ TEST_F(SumOverThresholdTest, SumOverThreshold2) {
           assignment,
           lpAssertOptions),
       1e-8);
+}
+
+// No initial assignment, so that a test can choose its number of objects.
+class SumOverThresholdChildOrderTest : public ExpressionTestsBase {};
+
+// A SumOverThreshold's value must not depend on its children's addresses,
+// because addresses change from one process to the next.
+TEST_F(SumOverThresholdChildOrderTest, SameResultWhenOnlyChildAddressesDiffer) {
+#ifdef REBALANCER_OSS_BUILD
+  // In the OSS build, PackerMap and PackerSet are F14 hash containers, so
+  // SumOverThreshold visits its children in an order set by their addresses.
+  GTEST_SKIP()
+      << "SumOverThreshold order depends on addresses in the OSS build";
+#endif
+
+  // Many children share a value, so ordering them breaks ties.
+  constexpr int kNumChildren = 100;
+  constexpr int kNumMoved = kNumChildren / 2;
+  entities::Map<std::string, std::vector<std::string>> initialAssignment;
+  for (const auto i : folly::irange(kNumChildren)) {
+    initialAssignment[fmt::format("container{}", i)] = {
+        fmt::format("object{}", i)};
+  }
+  setInitialAssignment(initialAssignment);
+  buildUniverse();
+  const auto& universe = getUniverse();
+  const Assignment assignment(universe.getContainers().getInitialAssignment());
+
+  // Builds the children ci * xi twice, with ci = 0.1, 0.2, 0.3, 0.1, ... Each
+  // xi is 1, because object(i) starts in container(i). Both copies create their
+  // children in the same order, so their ids are in the same order. Only their
+  // addresses differ: `reversedSlots` stores them in reverse. Each copy has its
+  // own xi, because an expression caches its value.
+  std::array<std::optional<LinearSum>, kNumChildren> forwardSlots;
+  std::array<std::optional<LinearSum>, kNumChildren> reversedSlots;
+
+  // Constructs a child in `slot`, so that the test chooses its address. `slot`
+  // owns it, so the returned pointer has an empty deleter and never deletes it.
+  const auto makeChildIn = [&](std::optional<LinearSum>& slot,
+                               const ExprPtr& x,
+                               double coefficient) {
+    auto& child =
+        slot.emplace(universe, 0, PackerMap<ExprPtr, double>{{x, coefficient}});
+    return ExprPtr(&child, [](Expression*) {});
+  };
+
+  constexpr std::array kCoefficients{0.1, 0.2, 0.3};
+  std::vector<ExprPtr> forwardChildren;
+  std::vector<ExprPtr> reversedChildren;
+  for (const auto i : folly::irange(kNumChildren)) {
+    const double coefficient = kCoefficients[i % kCoefficients.size()];
+    forwardChildren.push_back(makeChildIn(
+        forwardSlots[i],
+        variable(object(i), container(i), universe, assignment),
+        coefficient));
+    reversedChildren.push_back(makeChildIn(
+        reversedSlots[kNumChildren - 1 - i],
+        variable(object(i), container(i), universe, assignment),
+        coefficient));
+  }
+  // Between 0.1 and 0.2, so the sum adds up the children with 0.2 and 0.3.
+  const auto threshold = const_expr(0.15, universe);
+  const auto forward = sum_over_threshold(threshold, forwardChildren, false);
+  const auto reversed = sum_over_threshold(threshold, reversedChildren, false);
+
+  // EXPECT_EQ, not EXPECT_DOUBLE_EQ, on purpose: the two sums must match in
+  // every bit, because a one-bit difference can change which move wins a tie.
+  EXPECT_EQ(forward->getInitialValue(), reversed->getInitialValue());
+  EXPECT_EQ(apply(forward, assignment), apply(reversed, assignment));
+
+  // Moving object(i) out of container(i) sets the ith child to 0, for each of
+  // the first kNumMoved objects.
+  ObjectToNewContainer move;
+  for (const auto i : folly::irange(kNumMoved)) {
+    move.emplace_back(object(i), container(kNumMoved + i));
+  }
+  EXPECT_EQ(
+      evaluate(forward, move, assignment),
+      evaluate(reversed, move, assignment));
+  EXPECT_EQ(
+      applyChanges(forward, move, assignment),
+      applyChanges(reversed, move, assignment));
 }
 
 } // namespace facebook::rebalancer::packer::tests
