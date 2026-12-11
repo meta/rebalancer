@@ -14,9 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
-
 SHARDS_PROPERTY = "shards"
 TARGET_SHARDS_PROPERTY = "target_shards"
 GALILEO = "galileo"

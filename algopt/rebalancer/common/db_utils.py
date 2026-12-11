@@ -14,8 +14,6 @@
 # limitations under the License.
 
 
-# pyre-strict
-
 import datetime
 import time
 from collections.abc import Mapping, Sequence
