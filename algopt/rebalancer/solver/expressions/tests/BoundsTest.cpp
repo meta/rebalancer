@@ -128,7 +128,6 @@ class BoundsTest : public ExpressionTestsBase {
                 container0}) /* lookupContainers */,
         scope1Id,
         scopeItem0,
-        *universe_,
         assignment,
         PackerMap<entities::GroupId, double>({}) /* groupLimitOverrides */,
         PackerSet<entities::ObjectId>(

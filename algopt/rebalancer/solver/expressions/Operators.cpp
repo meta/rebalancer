@@ -487,13 +487,11 @@ ExprPtr object_partition_lookup(
     ObjectPartitionLookupPenaltyTransform penaltyTransform,
     int groupsAllowed,
     bool minBound) {
-  const auto& universe = objectPartition->getUniverse();
   return make_shared<ObjectPartitionLookupDefault>(
       objectPartition,
       lookupContainersPtr,
       scopeId,
       scopeItemId,
-      universe,
       initialAssignment,
       std::move(groupLimitOverrides),
       std::move(initialDuringObjects),

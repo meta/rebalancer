@@ -538,7 +538,6 @@ CapacityWithGroupPresenceSpecBuilder::createGroupUtilExpr(
             .getContainerIdsPtr(aggregationScopeItemId),
         aggregationScopeId_,
         aggregationScopeItemId,
-        *universe_,
         updatedInitialAssignment,
         /*groupLimitOverrides=*/PackerMap<entities::GroupId, double>{},
         initialDuringObjects,

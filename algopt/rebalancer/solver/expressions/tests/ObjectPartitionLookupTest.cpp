@@ -128,7 +128,6 @@ CO_TEST_F(ObjectPartitionLookupTest, NegativeLimitsObjectPartitionLookup) {
                   container(1), container(2)}), // containers
           scope(),
           scopeItem(),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{{group(0), 3}, {group(1), -10}},
           /*initialDuringObjects=*/{object(9)}));
@@ -224,7 +223,6 @@ CO_TEST_F(ObjectPartitionLookupTest, ObjectPartitionLookup) {
                   container(1), container(2)}), // containers
           scope(),
           scopeItem(),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{{group(0), 3}},
           /*initialDuringObjects=*/{object(9)}));
@@ -362,7 +360,6 @@ CO_TEST_F(
                   container(1), container(2)}), // containers
           scope(),
           scopeItem(),
-          universe,
           assignment,
           {}, // limit_overrides
           {} // initial_during_objects
@@ -404,7 +401,6 @@ CO_TEST_F(
                   container(1), container(2)}), // containers
           scope(),
           scopeItem(),
-          universe,
           assignment,
           {}, // limit_overrides
           {} // initial_during_objects
@@ -447,7 +443,6 @@ CO_TEST_F(
                   container(1), container(2)}), // containers
           scope(),
           scopeItem(),
-          universe,
           assignment,
           {}, // limit_overrides
           {} // initial_during_objects
@@ -493,7 +488,6 @@ CO_TEST_F(ObjectPartitionLookupTest, ObjectPartitionLookupNegativeLimits) {
                   container(1), container(2)}), // containers
           scope(),
           scopeItem(),
-          universe,
           assignment,
           {}, // limit_overrides
           {} // initial_during_objects
@@ -550,7 +544,6 @@ CO_TEST_F(ObjectPartitionLookupTest, ObjectPartitionLookupWithSquares) {
               PackerSet<entities::ContainerId>{container(0)}), // containers
           scope(),
           scopeItem(),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{},
           /*initialDuringObjects=*/{},
@@ -679,7 +672,6 @@ CO_TEST_F(ObjectPartitionLookupTest, ObjectPartitionLookupWithStep) {
               PackerSet<entities::ContainerId>{container(0)}),
           scope(),
           scopeItem(),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{},
           /*initialDuringObjects=*/{},
@@ -747,7 +739,6 @@ CO_TEST_F(
               PackerSet<entities::ContainerId>{container(0)}),
           scope(),
           scopeItem(),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{},
           /*initialDuringObjects=*/{},
@@ -843,7 +834,6 @@ CO_TEST_F(ObjectPartitionLookupTest, ObjectPartitionLookupGroupsLimit) {
               PackerSet<entities::ContainerId>{container(1)}), // containers
           scope(),
           scopeItem(),
-          universe,
           assignment1,
           /*groupLimitOverrides=*/{},
           /*initialDuringObjects=*/{},
@@ -900,7 +890,6 @@ CO_TEST_F(ObjectPartitionLookupTest, ObjectPartitionLookup2) {
               PackerSet<entities::ContainerId>{container(0)}), // containers
           scope(),
           scopeItem(),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{},
           /*initialDuringObjects=*/{},
@@ -967,7 +956,6 @@ CO_TEST_F(ObjectPartitionLookupTest, ObjectPartitionLookupCustomDimension) {
               PackerSet<entities::ContainerId>{container(0)}),
           scope(),
           scopeItem(),
-          universe,
           assignment));
 
   // Test apply.
@@ -1019,7 +1007,6 @@ CO_TEST_F(ObjectPartitionLookupTest, ObjectPartitionLookupMinBound) {
               PackerSet<entities::ContainerId>{container(0)}),
           scope(),
           scopeItem(),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{},
           /*initialDuringObjects=*/{},
@@ -1107,7 +1094,6 @@ CO_TEST_F(ObjectPartitionLookupTest, DynamicDimensionWithDifferentScope) {
                   container(1), container(2), container(4)}),
           rack(),
           rack(0),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{},
           /*initialDuringObjects=*/{}));
@@ -1205,7 +1191,6 @@ CO_TEST_F(
               PackerSet<entities::ContainerId>{container(1), container(2)}),
           rack(),
           rack(0),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{{group(1), 15.0}}, // reduce limit to 15.0
           /*initialDuringObjects=*/{}));
@@ -1288,7 +1273,6 @@ CO_TEST_F(
               PackerSet<entities::ContainerId>{container(1), container(2)}),
           rack(),
           rack(0),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{},
           /*initialDuringObjects=*/{},
@@ -1379,7 +1363,6 @@ CO_TEST_F(
                   PackerSet<entities::ContainerId>{container(1)}),
               rack(),
               rack(0),
-              universe,
               assignment,
               /*groupLimitOverrides=*/{},
               /*initialDuringObjects=*/{object(1)})),
@@ -1435,7 +1418,6 @@ CO_TEST_F(
               PackerSet<entities::ContainerId>{container(1), container(2)}),
           rack(),
           rack(0),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{},
           /*initialDuringObjects=*/{}));
@@ -1500,7 +1482,6 @@ CO_TEST_F(ObjectPartitionLookupTest, GetterMethods) {
               PackerSet<entities::ContainerId>{container(1), container(2)}),
           scope(),
           scopeItem(),
-          universe,
           assignment));
 
   // Apply to initialize the lookup
@@ -1563,7 +1544,6 @@ CO_TEST_F(ObjectPartitionLookupTest, FilteredGroupIdsObjectCount) {
               PackerSet<entities::ContainerId>{container(1), container(2)}),
           scope(),
           scopeItem(),
-          universe,
           assignment));
 
   // Initial:
@@ -1658,7 +1638,6 @@ CO_TEST_F(
               PackerSet<entities::ContainerId>{container(1), container(2)}),
           rack(),
           rack(0),
-          universe,
           assignment,
           /*groupLimitOverrides=*/{},
           /*initialDuringObjects=*/{}));

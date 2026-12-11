@@ -58,7 +58,6 @@ class ObjectPartitionLookup : public Expression {
           lookupContainersPtr,
       entities::ScopeId scopeId,
       entities::ScopeItemId scopeItemId,
-      const entities::Universe& universe,
       const Assignment& initialAssignment,
       PackerMap<entities::GroupId, double> groupLimitOverrides = {},
       PackerSet<entities::ObjectId> initialDuringObjects = {},

@@ -384,7 +384,6 @@ TEST_F(
             PackerSet<entities::ContainerId>{container(1)}),
         scopeId("scope"),
         scopeItemId(scopeId("scope"), "item"),
-        universe,
         assignment,
         PackerMap<entities::GroupId, double>{},
         PackerSet<entities::ObjectId>{},

@@ -61,7 +61,6 @@ ObjectPartitionLookup<Policy>::ObjectPartitionLookup(
     std::shared_ptr<const PackerSet<entities::ContainerId>> lookupContainersPtr,
     entities::ScopeId scopeId,
     entities::ScopeItemId scopeItemId,
-    const entities::Universe& universe,
     const Assignment& initialAssignment,
     PackerMap<entities::GroupId, double> groupLimitOverrides,
     PackerSet<entities::ObjectId> initialDuringObjects,
@@ -73,7 +72,7 @@ ObjectPartitionLookup<Policy>::ObjectPartitionLookup(
         std::is_same_v<Policy, ObjectPartitionLookupWithMinPresencePolicy>,
         typename ObjectPartitionLookupWithMinPresencePolicy::Data,
         std::monostate> data)
-    : Expression(universe),
+    : Expression(objectPartition->getUniverse()),
       objectPartition_((ObjectPartition*)objectPartition.get()),
       lookupContainersPtr_(lookupContainersPtr),
       groupLimitOverrides_(std::move(groupLimitOverrides)),

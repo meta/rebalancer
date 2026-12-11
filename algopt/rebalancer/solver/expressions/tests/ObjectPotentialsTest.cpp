@@ -441,7 +441,6 @@ CO_TEST_F(ObjectPotentialsTest, ObjectPartitionLookup) {
           PackerSet<entities::ContainerId>{container(1)}),
       scope1Id,
       scopeItem0Id,
-      universe,
       assignment);
   Context context;
   assignment = Assignment(

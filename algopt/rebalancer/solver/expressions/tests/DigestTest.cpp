@@ -639,7 +639,6 @@ CO_TEST_F(DigestTest, ObjectPartitionLookup) {
           PackerSet<entities::ContainerId>{container0}),
       scope1Id,
       scopeItem0,
-      universe,
       assignment,
       /*groupLimitOverrides=*/PackerMap<entities::GroupId, double>({}),
       /*initialDuringObjects=*/

@@ -264,7 +264,6 @@ CO_TEST_F(ChangeAffectionTestCustom, ObjectPartitionLookup) {
           PackerSet<entities::ContainerId>{container(100), container(321)}),
       containerScopeId,
       container1ScopeItemId,
-      universe,
       assignment);
   auto& directedAffected =
       objectPartitionLookup.getDirectlyAffectedContainers().getNonNullSet();
