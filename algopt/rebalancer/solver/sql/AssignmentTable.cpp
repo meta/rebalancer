@@ -32,7 +32,7 @@ AssignmentTable::AssignmentTable(
     const entities::Universe& universe,
     const std::function<entities::ContainerId(entities::ObjectId)>&
         getContainer)
-    : universe_(universe) {
+    : rowCount_(universe.getNumObjects()) {
   std::vector<entities::PartitionId> partitions;
   for (const auto id : universe.getPartitionIds()) {
     if (universe.getPartition(id).isDisjoint()) {
@@ -96,11 +96,11 @@ const std::vector<SqlColumn>& AssignmentTable::getColumns() const {
 }
 
 std::size_t AssignmentTable::getRowCount() const {
-  return universe_.getNumObjects();
+  return rowCount_;
 }
 
 SqlValue AssignmentTable::getValue(std::size_t row, std::size_t column) const {
-  if (row >= getRowCount()) {
+  if (row >= rowCount_) {
     throw std::out_of_range(
         fmt::format("The assignment table has no row {}", row));
   }
