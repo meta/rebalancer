@@ -186,9 +186,8 @@ class ObjectPartitionLookup : public Expression {
       Context& /*context*/,
       const BoundConstraints& bc) const override;
 
-  Bounds getBounds(const BoundConstraints& bc) const;
-
-  Bounds getBounds() const;
+  Bounds getBoundsWithMoveRestrictions(const BoundConstraints& bc) const;
+  Bounds getBoundsWithoutMoveRestrictions() const;
 
   std::pair<double, double> getMaxAndMinNormalizedDeviationsFromLimit(
       entities::GroupId groupId) const;
@@ -270,8 +269,8 @@ double ObjectPartitionLookup<ObjectPartitionLookupWithMinPresencePolicy>::
     getGroupPenalty(double weight, entities::GroupId groupId) const;
 
 template <>
-Bounds ObjectPartitionLookup<
-    ObjectPartitionLookupWithMinPresencePolicy>::getBounds() const;
+Bounds ObjectPartitionLookup<ObjectPartitionLookupWithMinPresencePolicy>::
+    getBoundsWithoutMoveRestrictions() const;
 
 template <>
 algopt::lp::Expression

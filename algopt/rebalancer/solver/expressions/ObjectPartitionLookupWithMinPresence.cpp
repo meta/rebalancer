@@ -204,8 +204,8 @@ double ObjectPartitionLookup<ObjectPartitionLookupWithMinPresencePolicy>::
 }
 
 template <>
-Bounds ObjectPartitionLookup<
-    ObjectPartitionLookupWithMinPresencePolicy>::getBounds() const {
+Bounds ObjectPartitionLookup<ObjectPartitionLookupWithMinPresencePolicy>::
+    getBoundsWithoutMoveRestrictions() const {
   /*
   The default implementation uses pre-computed deviations from ObjectPartition
   as an optimization, only recomputing deviations for groups with overrides or

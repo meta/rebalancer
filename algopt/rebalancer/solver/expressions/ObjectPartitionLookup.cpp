@@ -416,30 +416,25 @@ double ObjectPartitionLookup<Policy>::evaluate(
 }
 
 template <typename Policy>
-Bounds ObjectPartitionLookup<Policy>::getBounds(
+Bounds ObjectPartitionLookup<Policy>::getBoundsWithMoveRestrictions(
     const BoundConstraints& bc) const {
-  auto rLockedUconstrainedBounds = unconstrainedBounds.rlock();
-  if (bc.isEmpty() || !rLockedUconstrainedBounds->has_value()) {
+  const auto cachedBounds = unconstrainedBounds.rlock();
+  if (bc.isEmpty() || !cachedBounds->has_value()) {
     throw std::runtime_error(
         "Expected to be called only when boundConstraints is given and when unconstrained bounds has already been computed");
   }
 
-  auto bounds = rLockedUconstrainedBounds->value();
-  auto& directlyAffectedSet = directlyAffectedContainers.getNonNullSet();
+  // Start with the bounds computed without move restrictions.
+  auto bounds = cachedBounds->value();
+  const auto& containers = directlyAffectedContainers.getNonNullSet();
 
-  // if bc is set, then return the current value as lowerBound if
-  // a) the bound_ is MAX and the none of the containers are "giving"
-  // b) the bound_ is MIN and the none of the containers are "taking"
-  if ((bound_ == Bound::MAX && !bc.anyGiving(directlyAffectedSet)) ||
-      (bound_ == Bound::MIN && !bc.anyTaking(directlyAffectedSet))) {
+  if ((bound_ == Bound::MAX && !bc.anyGiving(containers)) ||
+      (bound_ == Bound::MIN && !bc.anyTaking(containers))) {
     bounds.lower_bound = value;
   }
 
-  // if bc is set, then return the current value as upperBound if
-  // a) the bound_ is MAX and the none of the containers are "taking"
-  // b) the bound_ is MIN and the none of the containers are "giving"
-  if ((bound_ == Bound::MAX && !bc.anyTaking(directlyAffectedSet)) ||
-      (bound_ == Bound::MIN && !bc.anyGiving(directlyAffectedSet))) {
+  if ((bound_ == Bound::MAX && !bc.anyTaking(containers)) ||
+      (bound_ == Bound::MIN && !bc.anyGiving(containers))) {
     bounds.upper_bound = value;
   }
 
@@ -461,6 +456,10 @@ ObjectPartitionLookup<Policy>::getMaxAndMinNormalizedDeviationsFromLimit(
   const double limit = getGroupLimit(groupId);
   const double coeff = objectPartition_->getGroupCoefficient(groupId);
 
+  // Objects that must be present during placement count toward both totals.
+  // The negative total already includes their negative weights, so add their
+  // positive weights to get the minimum group weight. Add their negative
+  // weights to the positive total to get the maximum group weight.
   auto minNormalizedDeviation =
       (totalNegativeWeight + duringPositiveWeight - limit) * coeff;
   auto maxNormalizedDeviation =
@@ -470,41 +469,15 @@ ObjectPartitionLookup<Policy>::getMaxAndMinNormalizedDeviationsFromLimit(
 }
 
 template <typename Policy>
-Bounds ObjectPartitionLookup<Policy>::getBounds() const {
-  /*
-  lowerBound computation:
-    -- if bound is MAX: the minimum possible penalty of a group is obtained
-  when all objects with negative weights in that group and
-  initialDuringObjects with positive weights in that group are present (note
-  that initialDuringObjects are always present).
-
-    -- if bound is MIN: the minimum possible penalty is obtained when all
-  objects with positive weights in that group and initialDuringObjects with
-  negative weights in that group are present.
-
-
-  upperBound computation:
-    -- if bound is MAX: the maximum possible penalty of a group is obtained
-  when all objects with positive weights in that group and
-  initialDuringObjects with negative weights in that group are present (note
-  that initialDuringObjects are always present).
-
-    -- if bound is MIN: the maximum penalty of a group is obtained when all
-  objects with negative weights in that group  and initialDuringObjects with
-  positive weights in that group are present.
-
-  NOTE on overall computation: ObjectPartition already computes the maximum
-  and minimum possible deviations from the limit for every group. However, the
-  limits used there could be overridden here, or a group might have
-  initialDuringObjects associated with it (which is unknown to the
-  ObjectPartition). Therefore, only for such groups, we recompute the
-  deviations here. This optimization is useful since for many problems, there
-  are very few groups that need recomputation (in the most common uses of this
-  expression, there are no overrides and no initialDuringObjects) and several
-  ObjectPartitionLookups can share the same ObjectPartition; recomputing the
-  deviations here for all groups can be very expensive since it requires
-  several hash map lookups per group.
-  */
+Bounds ObjectPartitionLookup<Policy>::getBoundsWithoutMoveRestrictions() const {
+  // A MAX limit penalizes weights above the limit, so the smallest group
+  // weight gives the lower bound. A MIN limit penalizes weights below the
+  // limit, so the largest group weight gives the lower bound.
+  //
+  // Reuse the partition's deviations to avoid looking up each group's
+  // weights, limit, and coefficient again. Recompute for any group whose
+  // limit the lookup overrides or whose objects must be present during
+  // placement.
   Bounds bounds{.lower_bound = 0.0, .upper_bound = 0.0};
   auto& groupToMaxAndMinDeviations =
       objectPartition_->getGroupToMaxAndMinNormalizedDeviationsFromLimit();
@@ -543,7 +516,8 @@ template <typename Policy>
 Bounds ObjectPartitionLookup<Policy>::innerLowerAndUpperBounds(
     Context& /*context*/,
     const BoundConstraints& bc) const {
-  return bc.isEmpty() ? getBounds() : getBounds(bc);
+  return bc.isEmpty() ? getBoundsWithoutMoveRestrictions()
+                      : getBoundsWithMoveRestrictions(bc);
 }
 
 template <typename Policy>
