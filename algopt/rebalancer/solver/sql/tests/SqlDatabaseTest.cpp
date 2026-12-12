@@ -487,13 +487,14 @@ TEST(SqlDatabasesTest, KeepTheirTablesApart) {
 }
 
 // Items i0 to i<size - 1>, with their number, in group g<number % 10>, except
-// for the multiples of 10, which are in no group. Counts the cells that queries
-// read.
+// for the multiples of 10, which are in no group, and in pair p<number / 2>.
+// Counts the cells that queries read.
 class ItemsTable : public SqlTable {
  public:
   explicit ItemsTable(std::size_t size) {
     for (const auto i : folly::irange(size)) {
       items_.push_back(fmt::format("i{}", i));
+      pairs_.push_back(fmt::format("p{}", i / 2));
       groups_.push_back(
           i % 10 == 0 ? std::nullopt
                       : std::make_optional(fmt::format("g{}", i % 10)));
@@ -523,6 +524,8 @@ class ItemsTable : public SqlTable {
             : SqlValue();
       case 2:
         return static_cast<std::int64_t>(row);
+      case 3:
+        return std::string_view(pairs_.at(row));
       default:
         throw std::out_of_range(fmt::format("No column {}", column));
     }
@@ -546,8 +549,9 @@ class ItemsTable : public SqlTable {
   }
 
  private:
-  std::vector<SqlColumn> columns_{{"item"}, {"grp"}, {"number"}};
+  std::vector<SqlColumn> columns_{{"item"}, {"grp"}, {"number"}, {"pair"}};
   std::vector<std::string> items_;
+  std::vector<std::string> pairs_;
   std::vector<std::optional<std::string>> groups_;
   std::vector<std::size_t> changedRows_;
   mutable std::size_t reads_ = 0;
@@ -604,6 +608,24 @@ TEST_F(SqlLookupTest, LooksRowsUpInJoins) {
       testing::UnorderedElementsAreArray(
           items({13, 23, 33, 43, 53, 63, 73, 83, 93})));
   // Fewer than one column of the table.
+  EXPECT_LT(items_->takeReads(), 100);
+}
+
+TEST_F(SqlLookupTest, JoinsByTheLookupsThatFindTheFewestRows) {
+  // For each item of g3, the item of g2 in its pair. Looking the g2 items up by
+  // group alone finds about 10 rows, and by group and pair, 1.
+  auto query = database_.prepare(
+      "SELECT a.item, b.item FROM items a JOIN items b "
+      "ON b.pair = a.pair AND b.grp = 'g2' WHERE a.grp = 'g3'");
+  items_->takeReads();
+  Rows expected;
+  for (const auto number : {3, 13, 23, 33, 43, 53, 63, 73, 83, 93}) {
+    expected.push_back(
+        {fmt::format("i{}", number), fmt::format("i{}", number - 1)});
+  }
+  EXPECT_THAT(readRows(query), testing::UnorderedElementsAreArray(expected));
+  // A few cells of each of the 20 rows found, rather than of each of the 10
+  // items of g2 for each item of g3.
   EXPECT_LT(items_->takeReads(), 100);
 }
 

@@ -90,6 +90,10 @@ const std::vector<std::size_t>& SqlHashIndex::getColumns() const {
   return columns_;
 }
 
+std::size_t SqlHashIndex::getKeyCount() const {
+  return rows_.size();
+}
+
 std::span<const std::size_t> SqlHashIndex::find(
     std::span<const SqlValue> values) const {
   if (values.size() != columns_.size()) {

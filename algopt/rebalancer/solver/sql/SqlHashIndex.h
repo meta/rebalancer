@@ -40,6 +40,10 @@ class SqlHashIndex {
 
   const std::vector<std::size_t>& getColumns() const;
 
+  // The number of distinct hashes of the rows' values, which is about their
+  // number of distinct values, NULL included.
+  std::size_t getKeyCount() const;
+
   // The rows that may hold `values`, one per column in the order of
   // getColumns(), in no particular order: all the rows that do, and possibly a
   // few others whose values only share a hash with them. Valid until the next

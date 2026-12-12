@@ -82,10 +82,6 @@ struct Cursor : sqlite3_vtab_cursor {
   }
 };
 
-// The rows that SQLite expects a lookup to find, whatever the data: SQLite
-// assumes 10 for the indexes of its own tables.
-constexpr std::size_t kLookupRows = 10;
-
 Module& getModule(sqlite3_vtab* vtab) {
   return *static_cast<VirtualTable*>(vtab)->module;
 }
@@ -174,8 +170,9 @@ int disconnect(sqlite3_vtab* vtab) {
 
 // Looks rows up by the usable equalities on columns, one per column, if there
 // are any, with an index on those columns, which this builds unless an earlier
-// plan did. SQLite checks every row again (`omit` stays 0), so lookups may find
-// more rows than match.
+// plan did. Like SQLite with the statistics of its own indexes, it expects the
+// rows of an average value, rounded up. SQLite checks every row again (`omit`
+// stays 0), so lookups may find more rows than match.
 int bestIndex(sqlite3_vtab* vtab, sqlite3_index_info* info) {
   try {
     auto& module = getModule(vtab);
@@ -209,7 +206,8 @@ int bestIndex(sqlite3_vtab* vtab, sqlite3_index_info* info) {
       index = std::prev(module.indexes.end());
     }
     info->idxNum = static_cast<int>(index - module.indexes.begin()) + 1;
-    const auto rows = std::min(rowCount, kLookupRows);
+    const auto keys = std::max<std::size_t>(index->getKeyCount(), 1);
+    const auto rows = std::max<std::size_t>((rowCount + keys - 1) / keys, 1);
     info->estimatedCost = static_cast<double>(rows);
     info->estimatedRows = static_cast<sqlite3_int64>(rows);
     return SQLITE_OK;

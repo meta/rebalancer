@@ -142,6 +142,15 @@ TEST(SqlHashIndexTest, FindsNullLikeAnyValue) {
   EXPECT_THAT(lookUp(index, {SqlValue()}), testing::ElementsAre(0, 2));
 }
 
+TEST(SqlHashIndexTest, CountsDistinctValues) {
+  CellsTable table({"grp"}, {{"g1"}, {"g2"}, {"g1"}, {Cell()}});
+  SqlHashIndex index(table, {0});
+  EXPECT_EQ(index.getKeyCount(), 3);
+  table.set(1, 0, "g1");
+  index.update(std::vector<std::size_t>{1});
+  EXPECT_EQ(index.getKeyCount(), 2);
+}
+
 TEST(SqlHashIndexTest, MovesUpdatedRowsToTheirNewValues) {
   CellsTable table(
       {"name", "grp"}, {{"a", "g1"}, {"b", "g2"}, {"c", "g1"}, {"d", Cell()}});

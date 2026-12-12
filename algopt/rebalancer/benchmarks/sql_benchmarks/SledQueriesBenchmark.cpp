@@ -128,12 +128,11 @@ WHERE c.lsst = v.lsst
 
 // The Fleet Splitter's KEEP_SLEDS_WHOLE SQL swaps: idle parts of the hot
 // container on sleds with free parts swap with free parts of other such sleds,
-// 20 per batch, for 50 batches. With {join} = JOIN, SQLite looks the free
-// parts up by container alone rather than by container and sled: every lookup
-// reports the same cost, and the former depends on no other table. So each
-// part of the hot container reads every free part. In CLN, where RAS's 826k
-// servers are the free ones, its stage ran for over 40 minutes; CROSS JOIN
-// brought calls to 0.1 s.
+// 20 per batch, for 50 batches. In CLN, where RAS's 826k servers are the free
+// ones, its stage ran for over 40 minutes with {join} = JOIN: SQLite looked the
+// free parts up by container alone rather than by container and sled, so each
+// part of the hot container read every free part. CROSS JOIN brought calls to
+// 0.1 s.
 constexpr std::string_view kSledMateSwapsQuery = R"(
 WITH
   part_held AS (
@@ -609,9 +608,11 @@ int main(int argc, char** argv) {
           call(partialSledSwaps, "vmvm") ==
               std::vector<std::size_t>(region.vmvmPartsOnPartialSleds, 20),
       "partial sled swaps");
-  // 50 batches, one per idle VMVM part. Only CROSS JOIN is checked: JOIN takes
-  // a minute for the same query.
-  check(call(sledMateSwapsCrossJoin, "vmvm").size() == 50, "sled mate swaps");
+  // 50 batches, one per idle VMVM part.
+  check(
+      call(sledMateSwaps, "vmvm").size() == 50 &&
+          call(sledMateSwapsCrossJoin, "vmvm").size() == 50,
+      "sled mate swaps");
   check(
       !call(sharedSledSwaps, "vmvm").empty() &&
           call(sharedSledSwaps, "r100").empty(),
