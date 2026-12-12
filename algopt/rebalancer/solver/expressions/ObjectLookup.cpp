@@ -50,9 +50,8 @@ namespace facebook::rebalancer {
 ObjectLookup::ObjectLookup(
     std::shared_ptr<Expression> expr,
     std::shared_ptr<const PackerSet<entities::ContainerId>> containersPtr,
-    const entities::Universe& universe,
     const Assignment& initialAssignment)
-    : Expression(universe), containersPtr_(containersPtr) {
+    : Expression(expr->getUniverse()), containersPtr_(containersPtr) {
   if (containersPtr_ == nullptr) {
     throw std::runtime_error("Expected 'containerPtr' to be non-null");
   }

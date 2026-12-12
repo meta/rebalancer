@@ -115,7 +115,6 @@ class SwapMoveTypeTest : public MoveTestBaseWithTwoBinaryParams {
     return std::make_shared<ObjectLookup>(
         objectVector,
         std::make_shared<PackerSet<entities::ContainerId>>(containers),
-        getUniverse(),
         assignment);
   }
 

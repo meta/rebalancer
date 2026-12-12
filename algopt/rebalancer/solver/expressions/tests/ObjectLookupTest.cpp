@@ -28,16 +28,14 @@ class ObjectLookupTest : public ExpressionTestsBase {
   ExprPtr makeLookup(
       std::shared_ptr<ObjectVector> vec,
       bool isStableStayed,
-      const entities::Universe& universe,
       const Assignment& assignment) {
     // only one container, so initial and full object vectors are same for
     // StableStayed
     auto containerPtr = std::make_shared<PackerSet<entities::ContainerId>>();
     containerPtr->insert({container(0)});
-    return isStableStayed ? std::make_shared<StableStayed>(StableStayed(
-                                vec, vec, containerPtr, universe, assignment))
-                          : std::make_shared<ObjectLookup>(ObjectLookup(
-                                vec, containerPtr, universe, assignment));
+    return isStableStayed
+        ? std::make_shared<StableStayed>(vec, vec, containerPtr, assignment)
+        : std::make_shared<ObjectLookup>(vec, containerPtr, assignment);
   }
 
   template <typename T>
@@ -51,8 +49,7 @@ class ObjectLookupTest : public ExpressionTestsBase {
     const PackerMap<entities::ObjectId, double> vector = {
         {object(0), 4}, {object(1), 3}};
     auto vec = makeObjectVector(vector, universe);
-    auto lookup =
-        makeLookup(vec, std::is_same<T, StableStayed>(), universe, assignment);
+    auto lookup = makeLookup(vec, std::is_same<T, StableStayed>(), assignment);
 
     EXPECT_EQ(4, apply(lookup, assignment));
 
@@ -86,8 +83,8 @@ class ObjectLookupTest : public ExpressionTestsBase {
 
     auto objectVector =
         makeObjectVector({{object(0), 4}, {object(1), 3}}, universe);
-    auto lookup = makeLookup(
-        objectVector, std::is_same<T, StableStayed>(), universe, assignment);
+    auto lookup =
+        makeLookup(objectVector, std::is_same<T, StableStayed>(), assignment);
     EXPECT_EQ(7, apply(lookup, assignment));
     EXPECT_EQ(7, upper_bound(*lookup));
     EXPECT_EQ(0, lower_bound(*lookup));
@@ -187,8 +184,8 @@ TEST_F(ObjectLookupTest, StableStayedEquivSets) {
   auto initialVec1 = makeObjectVector(initialValCtr1, universe);
   auto initialVec2 = makeObjectVector(initialValCtr2, universe);
   const Assignment assignment(universe.getContainers().getInitialAssignment());
-  StableStayed stayed1(initialVec1, vec, containerPtr, universe, assignment);
-  StableStayed stayed2(initialVec2, vec, containerPtr, universe, assignment);
+  StableStayed stayed1(initialVec1, vec, containerPtr, assignment);
+  StableStayed stayed2(initialVec2, vec, containerPtr, assignment);
 
   EquivalenceSets equivalenceSets(universe);
   // before : 1 equivalent set
@@ -203,7 +200,7 @@ TEST_F(ObjectLookupTest, StableStayedEquivSets) {
   // so the number of equivalent sets should still be 1
   EXPECT_EQ(equivalenceSets.size(), 1);
 
-  ObjectLookup lookup(initialVec2, containerPtr, universe, assignment);
+  ObjectLookup lookup(initialVec2, containerPtr, assignment);
   // lookup on initial vec should split up the equivalent sets
   updateEquivalenceSets(equivalenceSets, lookup);
   EXPECT_EQ(equivalenceSets.size(), 2);

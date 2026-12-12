@@ -150,8 +150,7 @@ TEST_F(ChangeAffectionTest, ObjectLookupObjectsOnly) {
   const PackerMap<entities::ObjectId, double> objectValues = {{object(1), 1}};
   auto objectVector =
       makeObjectVector(objectValues, 0, numTotalObjects, universe);
-  const ObjectLookup objectLookup(
-      objectVector, allContainersPtr, universe, assignment);
+  const ObjectLookup objectLookup(objectVector, allContainersPtr, assignment);
   auto& directedAffected =
       objectLookup.getDirectlyAffectedContainers().getNonNullSet();
 
@@ -188,8 +187,7 @@ TEST_F(ChangeAffectionTest, ObjectLookupContainerOnly) {
   auto allContainersPtr = std::make_shared<PackerSet<entities::ContainerId>>(
       PackerSet<entities::ContainerId>{container(10), container(11)});
   auto objectVector = makeObjectVector(objectValues, universe);
-  const ObjectLookup objectLookup(
-      objectVector, allContainersPtr, universe, assignment);
+  const ObjectLookup objectLookup(objectVector, allContainersPtr, assignment);
   auto& directedAffected =
       objectLookup.getDirectlyAffectedContainers().getNonNullSet();
 

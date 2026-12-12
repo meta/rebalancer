@@ -123,7 +123,6 @@ class SingleChainMoveTypeTest : public MoveTestBase {
     return std::make_shared<ObjectLookup>(
         objectVector,
         std::make_shared<PackerSet<entities::ContainerId>>(containers),
-        getUniverse(),
         assignment);
   }
 };

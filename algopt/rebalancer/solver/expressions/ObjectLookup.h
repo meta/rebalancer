@@ -33,7 +33,6 @@ class ObjectLookup : public Expression {
   explicit ObjectLookup(
       std::shared_ptr<Expression>,
       std::shared_ptr<const PackerSet<entities::ContainerId>> containersPtr,
-      const entities::Universe& universe,
       const Assignment& initialAssignment);
 
   void updateEquivalenceSets(EquivalenceSets& equivSets) const override;

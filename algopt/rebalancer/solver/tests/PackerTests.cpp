@@ -922,14 +922,12 @@ TEST_F(PackerTests, StableStayedMultipleSolves) {
       ov,
       std::make_shared<PackerSet<entities::ContainerId>>(
           PackerSet<entities::ContainerId>{container(1)}),
-      *universe,
       assignment);
   auto stayed_2 = stable_stayed(
       makeObjectVector({{object(2), 1}}, *universe),
       ov,
       std::make_shared<PackerSet<entities::ContainerId>>(
           PackerSet<entities::ContainerId>{container(2)}),
-      *universe,
       assignment);
 
   // Don't allow new objects on containers 1 and 2

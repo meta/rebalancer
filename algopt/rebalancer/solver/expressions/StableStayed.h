@@ -33,7 +33,6 @@ class StableStayed : public ObjectLookup {
       std::shared_ptr<ObjectVector> initialObjectVector,
       std::shared_ptr<ObjectVector> fullObjectVector,
       std::shared_ptr<const PackerSet<entities::ContainerId>> containersPtr,
-      const entities::Universe& universe,
       const Assignment& initialAssignment);
 
   void updateEquivalenceSets(EquivalenceSets& equivSets) const override;

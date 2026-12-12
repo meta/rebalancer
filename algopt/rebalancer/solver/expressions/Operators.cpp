@@ -428,12 +428,8 @@ std::shared_ptr<ObjectLookup> object_lookup(
     ExprPtr obj_vec,
     std::shared_ptr<const PackerSet<entities::ContainerId>> containersPtr,
     const Assignment& initialAssignment) {
-  const auto& universe = obj_vec->getUniverse();
   return make_shared<ObjectLookup>(
-      std::move(obj_vec),
-      std::move(containersPtr),
-      universe,
-      initialAssignment);
+      std::move(obj_vec), std::move(containersPtr), initialAssignment);
 }
 
 std::shared_ptr<ObjectLookupDynamic> object_lookup_dynamic(
@@ -447,14 +443,9 @@ std::shared_ptr<StableStayed> stable_stayed(
     std::shared_ptr<ObjectVector> initialObjectVector,
     std::shared_ptr<ObjectVector> fullObjectVector,
     std::shared_ptr<const PackerSet<entities::ContainerId>> containersPtr,
-    const entities::Universe& universe,
     const Assignment& initialAssignment) {
   return make_shared<StableStayed>(
-      initialObjectVector,
-      fullObjectVector,
-      containersPtr,
-      universe,
-      initialAssignment);
+      initialObjectVector, fullObjectVector, containersPtr, initialAssignment);
 }
 
 ExprPtr object_partition(

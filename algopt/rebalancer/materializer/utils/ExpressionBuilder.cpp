@@ -894,7 +894,6 @@ std::shared_ptr<StableStayed> ExpressionBuilder::getStableStayed(
       std::move(initialObjectVector),
       std::move(fullObjectVector),
       std::move(containerIds),
-      *universe_,
       updatedInitialAssignment_);
 }
 

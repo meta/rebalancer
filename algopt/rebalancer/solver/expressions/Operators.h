@@ -119,7 +119,6 @@ std::shared_ptr<StableStayed> stable_stayed(
     std::shared_ptr<ObjectVector> initialObjectVector,
     std::shared_ptr<ObjectVector> fullObjectVector,
     std::shared_ptr<const PackerSet<entities::ContainerId>> containersPtr,
-    const entities::Universe& universe,
     const Assignment& initialAssignment);
 
 ExprPtr object_partition(

@@ -184,7 +184,6 @@ TEST_F(ObjectPotentialsTest, ObjectLookup) {
       objectVector,
       std::make_shared<PackerSet<entities::ContainerId>>(
           PackerSet<entities::ContainerId>{container(100), container(101)}),
-      universe,
       initialAssignment);
 
   {

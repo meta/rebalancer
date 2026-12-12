@@ -800,11 +800,7 @@ BENCHMARK(EquivalenceSetsComputationMultiVisit) {
       auto initialObjectVector =
           makeObjectVector({{object(id, universe), 1}}, 0, nObjects, *universe);
       sum += stable_stayed(
-          initialObjectVector,
-          fullObjectVector,
-          containersPtr,
-          *universe,
-          assignment);
+          initialObjectVector, fullObjectVector, containersPtr, assignment);
     }
 
     orchestrator.init(

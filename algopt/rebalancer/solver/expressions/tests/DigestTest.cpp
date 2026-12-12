@@ -544,8 +544,8 @@ TEST_F(DigestTest, ObjectLookup) {
       numTotalObjects,
       universe);
   const Assignment assignment(universe.getContainers().getInitialAssignment());
-  auto eObjectLookup = std::make_shared<ObjectLookup>(
-      objVector, containers, universe, assignment);
+  auto eObjectLookup =
+      std::make_shared<ObjectLookup>(objVector, containers, assignment);
   auto problem = createTestProblem(
       getUniversePtr(), {eObjectLookup}, eObjectLookup, {}, {}, false);
   auto digest = eObjectLookup->digest(*problem);

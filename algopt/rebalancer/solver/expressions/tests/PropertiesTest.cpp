@@ -363,7 +363,6 @@ TEST_F(PropertiesTest, StableStayed) {
       vec,
       std::make_shared<PackerSet<entities::ContainerId>>(
           PackerSet<entities::ContainerId>{container(0), container(1)}),
-      universe,
       assignment);
   ASSERT_EQ("StableStayed", stayed->getType());
 }

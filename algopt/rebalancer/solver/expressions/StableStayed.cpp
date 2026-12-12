@@ -46,12 +46,10 @@ StableStayed::StableStayed(
     std::shared_ptr<ObjectVector> initialObjectVector,
     std::shared_ptr<ObjectVector> fullObjectVector,
     std::shared_ptr<const PackerSet<entities::ContainerId>> containersPtr,
-    const entities::Universe& universe,
     const Assignment& initialAssignment)
     : ObjectLookup(
           std::move(initialObjectVector),
           std::move(containersPtr),
-          universe,
           initialAssignment),
       fullObjectVector_(std::move(fullObjectVector)) {}
 
