@@ -285,11 +285,13 @@ int column(sqlite3_vtab_cursor* cursor, sqlite3_context* context, int column) {
             [&](std::int64_t value) { sqlite3_result_int64(context, value); },
             [&](double value) { sqlite3_result_double(context, value); },
             [&](std::string_view value) {
+              // Tables keep text valid until the run ends, so SQLite needn't
+              // copy it.
               sqlite3_result_text(
                   context,
                   getTextData(value),
                   static_cast<int>(value.size()),
-                  SQLITE_TRANSIENT);
+                  SQLITE_STATIC);
             }),
         getTable(cursor).getValue(
             static_cast<Cursor*>(cursor)->getRow(),
