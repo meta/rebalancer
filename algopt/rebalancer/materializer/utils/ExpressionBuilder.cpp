@@ -1357,7 +1357,7 @@ ExpressionBuilder::getGroupRoutingTrafficLookup(
       std::tuple(routingConfigId, groupId, scopeItemId), [&]() {
         auto routingRingExpr = getGroupRoutingRing(routingConfigId, groupId);
         return std::make_shared<GroupRoutingTrafficLookup>(
-            routingRingExpr, scopeItemId, *universe_);
+            routingRingExpr, scopeItemId);
       });
 }
 

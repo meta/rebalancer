@@ -28,9 +28,9 @@ namespace facebook::rebalancer {
 
 GroupRoutingTrafficLookup::GroupRoutingTrafficLookup(
     std::shared_ptr<GroupRoutingRing> groupRoutingRing,
-    entities::ScopeItemId destinationScopeItemId,
-    const entities::Universe& universe)
-    : Expression(universe), destinationScopeItemId_(destinationScopeItemId) {
+    entities::ScopeItemId destinationScopeItemId)
+    : Expression(groupRoutingRing->getUniverse()),
+      destinationScopeItemId_(destinationScopeItemId) {
   add_child(groupRoutingRing);
 
   // Moving objects in or out of any container related to routing ring of the

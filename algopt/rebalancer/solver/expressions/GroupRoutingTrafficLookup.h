@@ -31,8 +31,7 @@ class GroupRoutingTrafficLookup : public Expression {
  public:
   GroupRoutingTrafficLookup(
       std::shared_ptr<GroupRoutingRing> groupRoutingRing,
-      entities::ScopeItemId destinationScopeItemId,
-      const entities::Universe& universe);
+      entities::ScopeItemId destinationScopeItemId);
 
   const std::string_view& getType() const override;
 

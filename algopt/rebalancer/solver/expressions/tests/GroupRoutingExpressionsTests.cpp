@@ -204,7 +204,7 @@ class GroupRoutingExpressionsTest : public ExpressionTestsBase {
     // denotes the value of the expression w.r.t. the initial assignment, and
     // expectedValueAfter is the value after a simple change is applied.
     auto groupTrafficLookup = std::make_shared<GroupRoutingTrafficLookup>(
-        buildRoutingRing(), destinationScopeItem, *universe_);
+        buildRoutingRing(), destinationScopeItem);
     testExpression(
         *groupTrafficLookup, expectedValueBefore, expectedValueAfter);
   }
@@ -288,7 +288,7 @@ CO_TEST_F(GroupRoutingExpressionsTest, GroupRoutingTrafficLookup) {
 CO_TEST_F(GroupRoutingExpressionsTest, ApplyMoveOutOfRegionWithTwoTenants) {
   co_await setup(/*useDefaultOriginToScopeItemSets=*/false);
   const auto groupTrafficLookup = std::make_shared<GroupRoutingTrafficLookup>(
-      buildRoutingRing(), scopeItem(1) /*region1*/, *universe_);
+      buildRoutingRing(), scopeItem(1) /*region1*/);
   auto assignment = makeAssignmentWithOverrides({{tenant(2), region(4)}});
   _apply(*groupTrafficLookup, assignment);
 
@@ -394,7 +394,7 @@ CO_TEST_F(GroupRoutingExpressionsTest, ThrowWhenTrafficTableNotPopulated) {
 
   REBALANCER_EXPECT_RUNTIME_ERROR_CONTAINS(
       std::make_shared<GroupRoutingTrafficLookup>(
-          groupRoutingRing, scopeItem(1), *universe_),
+          groupRoutingRing, scopeItem(1)),
       "Expected total traffic from all origins to equal 1.0");
 
   REBALANCER_EXPECT_RUNTIME_ERROR_CONTAINS(
@@ -458,7 +458,7 @@ CO_TEST_F(GroupRoutingExpressionsTest, ThrowWhenSomeOriginsAreStranded) {
 
   REBALANCER_EXPECT_RUNTIME_ERROR(
       std::make_shared<GroupRoutingTrafficLookup>(
-          groupRoutingRing, scopeItem(1), *universe_),
+          groupRoutingRing, scopeItem(1)),
       "Expected total traffic from all origins to equal 1.0, but found 0.6. Do the traffic values for each (origin, destination) pair reflect the fraction of total traffic from all origins to that destination?");
 
   REBALANCER_EXPECT_RUNTIME_ERROR(
