@@ -24,8 +24,7 @@ class GroupRoutingLatencyLookup : public Expression {
  public:
   GroupRoutingLatencyLookup(
       std::shared_ptr<GroupRoutingRing> groupRoutingRing,
-      interface::RoutingLatencyMetricInfo aggregationMetric,
-      const entities::Universe& universe);
+      interface::RoutingLatencyMetricInfo aggregationMetric);
 
   const std::string_view& getType() const override;
 

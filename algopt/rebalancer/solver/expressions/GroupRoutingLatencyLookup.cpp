@@ -28,9 +28,9 @@ namespace facebook::rebalancer {
 
 GroupRoutingLatencyLookup::GroupRoutingLatencyLookup(
     std::shared_ptr<GroupRoutingRing> groupRoutingRing,
-    interface::RoutingLatencyMetricInfo aggregationMetric,
-    const entities::Universe& universe)
-    : Expression(universe), aggregationMetric_(std::move(aggregationMetric)) {
+    interface::RoutingLatencyMetricInfo aggregationMetric)
+    : Expression(groupRoutingRing->getUniverse()),
+      aggregationMetric_(std::move(aggregationMetric)) {
   add_child(groupRoutingRing);
 
   // Moving objects in or out of any container related to routing ring of the

@@ -1373,7 +1373,7 @@ ExpressionBuilder::getGroupRoutingLatencyLookup(
       metric.percentile().to_optional());
   return groupRoutingLatencyLookupCache_.getSavedOrCompute(key, [&]() {
     auto latencyLookup = std::make_shared<GroupRoutingLatencyLookup>(
-        getGroupRoutingRing(routingConfigId, groupId), metric, *universe_);
+        getGroupRoutingRing(routingConfigId, groupId), metric);
     latencyLookup->description = fmt::format(
         "{} latency of group '{}' w.r.t. routing config '{}'",
         interface::thriftUtils::toString(metric),

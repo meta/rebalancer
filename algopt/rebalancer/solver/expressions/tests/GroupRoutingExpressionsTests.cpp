@@ -189,8 +189,8 @@ class GroupRoutingExpressionsTest : public ExpressionTestsBase {
     // denotes the value of the expression w.r.t. the initial assignment (i.e.,
     // the aggregated latency of the group using the given metric), and
     // expectedValueAfter is the value after a simple change is applied.
-    auto groupLatencyLookup = std::make_shared<GroupRoutingLatencyLookup>(
-        buildRoutingRing(), metric, *universe_);
+    auto groupLatencyLookup =
+        std::make_shared<GroupRoutingLatencyLookup>(buildRoutingRing(), metric);
     testExpression(
         *groupLatencyLookup, expectedValueBefore, expectedValueAfter);
   }
@@ -401,8 +401,7 @@ CO_TEST_F(GroupRoutingExpressionsTest, ThrowWhenTrafficTableNotPopulated) {
       std::make_shared<GroupRoutingLatencyLookup>(
           groupRoutingRing,
           thriftUtils::makeRoutingLatencyMetric(
-              interface::RoutingLatencyMetric::AVG),
-          *universe_),
+              interface::RoutingLatencyMetric::AVG)),
       "Expected total traffic from all origins to equal 1.0");
 }
 
@@ -465,8 +464,7 @@ CO_TEST_F(GroupRoutingExpressionsTest, ThrowWhenSomeOriginsAreStranded) {
       std::make_shared<GroupRoutingLatencyLookup>(
           groupRoutingRing,
           thriftUtils::makeRoutingLatencyMetric(
-              interface::RoutingLatencyMetric::AVG),
-          *universe_),
+              interface::RoutingLatencyMetric::AVG)),
       "Expected total traffic from all origins to equal 1.0, but found 0.6. Do the traffic values for each (origin, destination) pair reflect the fraction of total traffic from all origins to that destination?");
 }
 
