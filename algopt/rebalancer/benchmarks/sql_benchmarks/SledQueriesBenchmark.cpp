@@ -590,7 +590,6 @@ int main(int argc, char** argv) {
   auto sledMateSwapsCrossJoin = database->prepare(sledMateSwapsCrossJoinSql);
   auto sharedSledSwaps = database->prepare(kSharedSledSwapsQuery);
   auto freeWholeSleds = database->prepare(kFreeWholeSledsQuery);
-  database->buildIndexes();
 
   const auto call = [&](SqlQuery& query,
                         std::string_view hot,

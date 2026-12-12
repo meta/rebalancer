@@ -575,30 +575,34 @@ class SqlLookupTest : public ::testing::Test {
   SqlDatabase database_;
 };
 
-TEST_F(SqlLookupTest, LooksRowsUpOnceIndexesAreBuilt) {
+TEST_F(SqlLookupTest, LooksRowsUpByValue) {
   auto query = database_.prepare("SELECT item FROM items WHERE grp = 'g3'");
-  const auto expected = items({3, 13, 23, 33, 43, 53, 63, 73, 83, 93});
-  EXPECT_EQ(readRows(query), expected);
-  EXPECT_GE(items_->takeReads(), 100);
-
-  database_.buildIndexes();
   items_->takeReads();
-  EXPECT_THAT(readRows(query), testing::UnorderedElementsAreArray(expected));
+  EXPECT_THAT(
+      readRows(query),
+      testing::UnorderedElementsAreArray(
+          items({3, 13, 23, 33, 43, 53, 63, 73, 83, 93})));
   // The group and the item of each row found.
   EXPECT_LE(items_->takeReads(), 20);
+}
+
+TEST_F(SqlLookupTest, BuildsEachIndexOnceWhilePreparing) {
+  database_.prepare("SELECT item FROM items WHERE grp = 'g3'");
+  // The group of every row.
+  EXPECT_GE(items_->takeReads(), 100);
+  database_.prepare("SELECT number FROM items WHERE grp = :grp");
+  EXPECT_EQ(items_->takeReads(), 0);
 }
 
 TEST_F(SqlLookupTest, LooksRowsUpInJoins) {
   auto query = database_.prepare(
       "SELECT b.item FROM items a JOIN items b ON b.grp = a.grp "
       "WHERE a.item = 'i3' AND b.item != a.item");
-  const auto expected = items({13, 23, 33, 43, 53, 63, 73, 83, 93});
-  EXPECT_EQ(readRows(query), expected);
-  EXPECT_GE(items_->takeReads(), 100);
-
-  database_.buildIndexes();
   items_->takeReads();
-  EXPECT_THAT(readRows(query), testing::UnorderedElementsAreArray(expected));
+  EXPECT_THAT(
+      readRows(query),
+      testing::UnorderedElementsAreArray(
+          items({13, 23, 33, 43, 53, 63, 73, 83, 93})));
   // Fewer than one column of the table.
   EXPECT_LT(items_->takeReads(), 100);
 }
@@ -606,7 +610,6 @@ TEST_F(SqlLookupTest, LooksRowsUpInJoins) {
 TEST_F(SqlLookupTest, LooksRowsUpByAllTheirEqualities) {
   auto query = database_.prepare(
       "SELECT item FROM items WHERE grp = 'g3' AND item = 'i13'");
-  database_.buildIndexes();
   items_->takeReads();
   EXPECT_EQ(readRows(query), items({13}));
   // The group and the item of the one row found.
@@ -616,7 +619,6 @@ TEST_F(SqlLookupTest, LooksRowsUpByAllTheirEqualities) {
 TEST_F(SqlLookupTest, ReadsNothingWhenNoRowMatches) {
   auto unknown = database_.prepare("SELECT item FROM items WHERE grp = 'g99'");
   auto null = database_.prepare("SELECT item FROM items WHERE grp = NULL");
-  database_.buildIndexes();
   items_->takeReads();
   EXPECT_THAT(readRows(unknown), testing::IsEmpty());
   EXPECT_THAT(readRows(null), testing::IsEmpty());
@@ -627,7 +629,6 @@ TEST_F(SqlLookupTest, LooksUpEachValueOfAList) {
   auto query = database_.prepare(
       "SELECT item FROM items WHERE grp IN ('g1', 'g2') AND number < 30 "
       "ORDER BY number");
-  database_.buildIndexes();
   EXPECT_EQ(readRows(query), items({1, 2, 11, 12, 21, 22}));
 }
 
@@ -635,7 +636,6 @@ TEST_F(SqlLookupTest, FindsNullOnlyWithIs) {
   auto equal = database_.prepare("SELECT item FROM items WHERE grp = NULL");
   auto is = database_.prepare(
       "SELECT item FROM items WHERE grp IS NULL AND number < 30");
-  database_.buildIndexes();
   EXPECT_THAT(readRows(equal), testing::IsEmpty());
   EXPECT_EQ(readRows(is), items({0, 10, 20}));
 }
@@ -643,7 +643,6 @@ TEST_F(SqlLookupTest, FindsNullOnlyWithIs) {
 TEST_F(SqlLookupTest, ReadsOtherCollationsRowByRow) {
   auto query = database_.prepare(
       "SELECT item FROM items WHERE grp = 'G3' COLLATE NOCASE AND number < 30");
-  database_.buildIndexes();
   EXPECT_EQ(readRows(query), items({3, 13, 23}));
 }
 
@@ -651,7 +650,6 @@ TEST_F(SqlLookupTest, FindsNumbersOnlyWithNumbers) {
   auto number = database_.prepare("SELECT item FROM items WHERE number = 42");
   auto text = database_.prepare(
       "SELECT item FROM items WHERE number = '42' OR number = CAST(42 AS TEXT)");
-  database_.buildIndexes();
   EXPECT_EQ(readRows(number), items({42}));
   EXPECT_THAT(readRows(text), testing::IsEmpty());
 }
@@ -659,7 +657,6 @@ TEST_F(SqlLookupTest, FindsNumbersOnlyWithNumbers) {
 TEST_F(SqlLookupTest, UpdatesTheIndexesOfChangedRows) {
   auto query = database_.prepare(
       "SELECT item FROM items WHERE grp = :grp AND number < 30");
-  database_.buildIndexes();
   items_->setGroup(3, "g4");
   database_.update(MoveSet());
   query.setParameter(":grp", "g3");

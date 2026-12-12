@@ -238,7 +238,6 @@ CO_TEST_F(SqlMoveTypeTest, KeepsTheProblemsIndexesUpToDate) {
   auto& database = getProblem().getSqlDatabase();
   auto query =
       database.prepare("SELECT task FROM assignment WHERE host = :host");
-  database.buildIndexes();
   MoveSet moves;
   moves.insert(Move(object(2), container(1), container(3)));
   getProblem().apply(moves.getChangeSet());
@@ -253,7 +252,6 @@ CO_TEST_F(SqlMoveTypeTest, KeepsTheProblemsIndexesThroughRejectedApplies) {
   auto& database = getProblem().getSqlDatabase();
   auto query =
       database.prepare("SELECT task FROM assignment WHERE host = :host");
-  database.buildIndexes();
   MoveSet moves;
   moves.insert(Move(object(2), container(1), container(3)));
   EXPECT_EQ(

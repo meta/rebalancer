@@ -17,6 +17,8 @@
 #include "algopt/rebalancer/entities/Map.h"
 #include "algopt/rebalancer/entities/tests/UniverseBuilderTestUtils.h"
 #include "algopt/rebalancer/entities/Universe.h"
+#include "algopt/rebalancer/solver/moves/Move.h"
+#include "algopt/rebalancer/solver/moves/MoveSet.h"
 #include "algopt/rebalancer/solver/sql/SqlDatabase.h"
 #include "algopt/rebalancer/solver/sql/SqlDatabaseFactory.h"
 #include "algopt/rebalancer/solver/utils/Assignment.h"
@@ -241,6 +243,9 @@ TEST_F(SqlDatabaseFactoryTest, ReadsTheLiveAssignmentInJoins) {
       (Rows{{"h1", "2"}, {"h2", "1"}, {"h3", "2"}, {"h4", "0"}}));
 
   assignment_.moveTo(object("t5"), container("h4"));
+  MoveSet moves;
+  moves.insert(Move(object("t5"), container("h3"), container("h4")));
+  database_->update(moves);
   EXPECT_EQ(
       readRows(tasksPerHost),
       (Rows{{"h1", "2"}, {"h2", "1"}, {"h3", "1"}, {"h4", "1"}}));

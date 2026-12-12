@@ -94,16 +94,14 @@ class SqlDatabase {
 
   // Throws std::invalid_argument unless `sql` holds exactly one valid statement
   // that only reads, and names its parameters, as in ":host".
+  //
+  // Builds the indexes that the query's plans may use, unless an earlier query
+  // built them, so that runs look rows up by value instead of reading whole
+  // tables (see SqlHashIndex). For each plan that SQLite considers, the query
+  // uses an index of each table on the columns that the plan compares with
+  // equalities with BINARY collation, such as `x = :name` or `a.x = b.x`. Runs
+  // look rows up by text, and read every row to compare with numbers.
   SqlQuery prepare(std::string_view sql);
-
-  // Builds the indexes that the queries prepared so far request, unless they
-  // are built already, so that their runs look rows up by value instead of
-  // reading whole tables (see SqlHashIndex). For each plan that SQLite
-  // considers, a query requests an index of each table on the columns that the
-  // plan compares with equalities with BINARY collation, such as `x = :name` or
-  // `a.x = b.x`. Runs look rows up by text, and read every row to compare with
-  // numbers.
-  void buildIndexes();
 
   // Call after applying `moves`, before the next query run, so that lookups
   // find the rows that `moves` changed by their new values.
