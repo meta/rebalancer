@@ -94,6 +94,72 @@ CO_TEST_F(ObjectPartitionLookupTest, ObjectPartition) {
   EXPECT_EQ(groups, objectPartitionExpr.getObjectGroups());
 }
 
+CO_TEST_F(ObjectPartitionLookupTest, UnconstrainedBoundsForSharedPartition) {
+  setDefaultInitialAssignment(1, 5);
+  co_await addPartition(
+      "partition1",
+      {{"group1", {"object1", "object2", "object3"}},
+       {"group2", {"object4", "object5"}}});
+  co_await addScope("scope", {{"scopeItem", {"container1"}}});
+  buildUniverse();
+
+  const auto& universe = getUniverse();
+  const Assignment assignment(universe.getContainers().getInitialAssignment());
+  const auto partition = object_partition(
+      std::make_shared<const PartitionInfo>(
+          universe, partitionId("partition1")),
+      dimensionId("object_count"),
+      {{group(1), 1}, {group(2), 1}});
+  const auto containers =
+      universe.getScope(scope()).getContainerIdsPtr(scopeItem());
+  using Transform = ObjectPartitionLookupPenaltyTransform;
+  const auto bounds = [&](Transform transform,
+                          bool minBound,
+                          PackerMap<entities::GroupId, double> overrides,
+                          PackerSet<entities::ObjectId> duringObjects,
+                          std::optional<double> defaultOverride) {
+    auto lookup = object_partition_lookup(
+        partition,
+        containers,
+        scope(),
+        scopeItem(),
+        assignment,
+        std::move(overrides),
+        std::move(duringObjects),
+        defaultOverride,
+        transform,
+        /*groupsAllowed=*/0,
+        minBound);
+    return std::pair(lower_bound(*lookup), upper_bound(*lookup));
+  };
+
+  EXPECT_EQ(
+      std::pair(0.0, 3.0),
+      bounds(Transform::IDENTITY, false, {}, {}, std::nullopt));
+  EXPECT_EQ(
+      std::pair(0.0, 5.0),
+      bounds(Transform::SQUARE, false, {}, {}, std::nullopt));
+  EXPECT_EQ(
+      std::pair(0.0, 2.0),
+      bounds(Transform::IDENTITY, true, {}, {}, std::nullopt));
+  EXPECT_EQ(
+      std::pair(2.0, 6.0),
+      bounds(Transform::IDENTITY, false, {{group(1), -2}}, {}, std::nullopt));
+  EXPECT_EQ(
+      std::pair(1.0, 3.0),
+      bounds(
+          Transform::IDENTITY,
+          false,
+          {},
+          {object(1), object(2)},
+          std::nullopt));
+  EXPECT_EQ(
+      std::pair(0.0, 5.0), bounds(Transform::IDENTITY, false, {}, {}, 0.0));
+  EXPECT_EQ(
+      std::pair(0.0, 3.0),
+      bounds(Transform::IDENTITY, false, {}, {}, std::nullopt));
+}
+
 CO_TEST_F(ObjectPartitionLookupTest, NegativeLimitsObjectPartitionLookup) {
   setInitialAssignment(
       InitialAssignment{

@@ -885,6 +885,52 @@ BENCHMARK(ObjectPartitionLookupBounds) {
   suspend.rehire();
 }
 
+BENCHMARK(BoundsForLookupsSharingOnePartition) {
+  folly::BenchmarkSuspender suspend;
+  constexpr int groupCount = 200'000;
+  constexpr int lookupCount = 40'000;
+  BenchmarkUniverse builder;
+  entities::Map<std::string, std::vector<std::string>> groupToObjects;
+  std::vector<std::string> objects;
+  objects.reserve(groupCount);
+  for (const auto i : folly::irange(groupCount)) {
+    const auto objectName = fmt::format("object{}", i);
+    groupToObjects[fmt::format("group{}", i)] = {objectName};
+    objects.push_back(objectName);
+  }
+  builder.setInitialAssignment({{"container0", objects}});
+  folly::coro::blockingWait(builder.addPartition("partition", groupToObjects));
+  folly::coro::blockingWait(
+      builder.addScope("scope", {{"scopeItem", {"container0"}}}));
+
+  const auto universe = builder.buildUniverse();
+  const auto scopeId = builder.scopeId("scope");
+  const auto scopeItemId = builder.scopeItemId(scopeId, "scopeItem");
+  const auto containers =
+      universe->getScope(scopeId).getContainerIdsPtr(scopeItemId);
+  const auto partition = object_partition(
+      std::make_shared<const PartitionInfo>(
+          *universe, builder.partitionId("partition")),
+      builder.dimensionId("object_count"),
+      {});
+  const Assignment assignment;
+
+  std::vector<ExprPtr> lookups;
+  lookups.reserve(lookupCount);
+  for (const auto _ : folly::irange(lookupCount)) {
+    lookups.push_back(object_partition_lookup(
+        partition, containers, scopeId, scopeItemId, assignment));
+  }
+
+  // Each lookup starts without computed bounds.
+  Context context;
+  suspend.dismiss();
+  for (const auto& lookup : lookups) {
+    folly::doNotOptimizeAway(lookup->lowerAndUpperBounds(context));
+  }
+  suspend.rehire();
+}
+
 BENCHMARK(LookupEvalSparseObjectIndexed) {
   // Shared ObjectVector: 100 non-default objects out of 10K total.
   // 10000 lookups, each with 20 different containers out of 1K.
