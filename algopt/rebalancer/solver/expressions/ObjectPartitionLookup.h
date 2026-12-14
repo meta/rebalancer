@@ -178,6 +178,9 @@ class ObjectPartitionLookup : public Expression {
   Bounds getBoundsWithMoveRestrictions(const BoundConstraints& bc) const;
   Bounds getBoundsWithoutMoveRestrictions() const;
 
+  Bounds computeBoundsFromLookupInputs(
+      ObjectPartitionGroupPenalty penalty) const;
+
   std::pair<double, double> getMaxAndMinNormalizedDeviationsFromLimit(
       entities::GroupId groupId) const;
 

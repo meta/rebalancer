@@ -187,6 +187,19 @@ ObjectPartition::ObjectPartition(
   }
 }
 
+Bounds ObjectPartition::getBounds(
+    const ObjectPartitionGroupPenalty penalty) const {
+  return penaltyToBounds_.getSavedOrCompute(penalty, [&] {
+    Bounds bounds{};
+    for (const auto& [_, deviations] :
+         groupToMaxAndMinNormalizedDeviationsFromLimit_) {
+      bounds +=
+          penalty.getBounds(deviations.first, deviations.second, *universe_);
+    }
+    return bounds;
+  });
+}
+
 const std::string_view& ObjectPartition::getType() const {
   return type;
 }

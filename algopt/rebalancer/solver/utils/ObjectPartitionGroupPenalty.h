@@ -18,8 +18,11 @@
 #include "algopt/rebalancer/solver/utils/Util.h"
 
 #include <folly/CPortability.h>
+#include <folly/hash/Hash.h>
 
 #include <algorithm>
+#include <cstddef>
+#include <functional>
 #include <stdexcept>
 #include <utility>
 
@@ -37,6 +40,8 @@ struct ObjectPartitionGroupPenalty {
 
   ObjectPartitionLookupPenaltyTransform transform;
   Limit limit;
+
+  bool operator==(const ObjectPartitionGroupPenalty&) const = default;
 
   FOLLY_ALWAYS_INLINE double evaluate(
       double deviation,
@@ -78,3 +83,12 @@ struct ObjectPartitionGroupPenalty {
 };
 
 } // namespace facebook::rebalancer
+
+template <>
+struct std::hash<facebook::rebalancer::ObjectPartitionGroupPenalty> {
+  std::size_t operator()(
+      const facebook::rebalancer::ObjectPartitionGroupPenalty& penalty)
+      const noexcept {
+    return folly::Hash{}(penalty.transform, penalty.limit);
+  }
+};

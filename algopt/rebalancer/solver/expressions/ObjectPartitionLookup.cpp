@@ -472,6 +472,22 @@ template <typename Policy>
 Bounds ObjectPartitionLookup<Policy>::getBoundsWithoutMoveRestrictions() const {
   const ObjectPartitionGroupPenalty penalty{
       .transform = penaltyTransform_, .limit = bound_};
+
+  // Lookups with the same child ObjectPartition and penalty formula can reuse
+  // its cached bounds. A lookup computes its own bounds if it overrides a
+  // group limit or requires an object in the partition to be present during
+  // placement.
+  if (groupLimitOverrides_.empty() && !defaultGroupLimitOverride_ &&
+      groupToDuringObjectsTotalPositiveAndNegativeWeights_.empty()) {
+    return objectPartition_->getBounds(penalty);
+  }
+
+  return computeBoundsFromLookupInputs(penalty);
+}
+
+template <typename Policy>
+Bounds ObjectPartitionLookup<Policy>::computeBoundsFromLookupInputs(
+    const ObjectPartitionGroupPenalty penalty) const {
   // Reuse the partition's deviations to avoid looking up each group's
   // weights, limit, and coefficient again. Recompute for any group whose
   // limit the lookup overrides or whose objects must be present during
@@ -492,10 +508,7 @@ Bounds ObjectPartitionLookup<Policy>::getBoundsWithoutMoveRestrictions() const {
         ? getMaxAndMinNormalizedDeviationsFromLimit(groupId)
         : maxAndMinDeviations;
 
-    const auto groupBounds =
-        penalty.getBounds(maxDeviation, minDeviation, *universe_);
-    bounds.lower_bound += groupBounds.lower_bound;
-    bounds.upper_bound += groupBounds.upper_bound;
+    bounds += penalty.getBounds(maxDeviation, minDeviation, *universe_);
   }
 
   for (const auto& [groupId, _] : groupLimitOverrides_) {

@@ -18,6 +18,7 @@
 #include "algopt/rebalancer/solver/expressions/Expression.h"
 #include "algopt/rebalancer/solver/if/gen-cpp2/packer_types.h"
 #include "algopt/rebalancer/solver/utils/BoundConstraints.h"
+#include "algopt/rebalancer/solver/utils/ObjectPartitionGroupPenalty.h"
 #include "algopt/rebalancer/solver/utils/Util.h"
 
 #include <folly/Function.h>
@@ -111,6 +112,8 @@ class ObjectPartition : public Expression {
   const PackerMap<entities::GroupId, std::pair<double, double>>&
   getGroupToMaxAndMinNormalizedDeviationsFromLimit() const;
 
+  Bounds getBounds(ObjectPartitionGroupPenalty penalty) const;
+
   // Returns a list of groupId the given objectId belongs to.
   const std::vector<entities::GroupId>& getObjectGroups(
       entities::ObjectId objectId) const;
@@ -185,6 +188,9 @@ class ObjectPartition : public Expression {
   // values are normalized based on the values in groupCoefficients_
   PackerMap<entities::GroupId, std::pair<double, double>>
       groupToMaxAndMinNormalizedDeviationsFromLimit_;
+
+  mutable materializer::Cache<ObjectPartitionGroupPenalty, Bounds>
+      penaltyToBounds_;
 
   // Equiv set grouping used for efficient LP formulation
   ThreadSafeContainer<PackerMap<

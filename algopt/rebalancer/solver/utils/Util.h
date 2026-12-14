@@ -38,6 +38,12 @@ namespace facebook::rebalancer {
 struct Bounds {
   double lower_bound;
   double upper_bound;
+
+  Bounds& operator+=(const Bounds& other) {
+    lower_bound += other.lower_bound;
+    upper_bound += other.upper_bound;
+    return *this;
+  }
 };
 
 #ifndef REBALANCER_OSS_BUILD
