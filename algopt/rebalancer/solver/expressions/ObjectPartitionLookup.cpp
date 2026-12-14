@@ -470,36 +470,32 @@ ObjectPartitionLookup<Policy>::getMaxAndMinNormalizedDeviationsFromLimit(
 
 template <typename Policy>
 Bounds ObjectPartitionLookup<Policy>::getBoundsWithoutMoveRestrictions() const {
-  // A MAX limit penalizes weights above the limit, so the smallest group
-  // weight gives the lower bound. A MIN limit penalizes weights below the
-  // limit, so the largest group weight gives the lower bound.
-  //
+  const ObjectPartitionGroupPenalty penalty{
+      .transform = penaltyTransform_, .limit = bound_};
   // Reuse the partition's deviations to avoid looking up each group's
   // weights, limit, and coefficient again. Recompute for any group whose
   // limit the lookup overrides or whose objects must be present during
   // placement.
   Bounds bounds{.lower_bound = 0.0, .upper_bound = 0.0};
-  auto& groupToMaxAndMinDeviations =
+  const auto& groupToMaxAndMinDeviations =
       objectPartition_->getGroupToMaxAndMinNormalizedDeviationsFromLimit();
 
-  for (auto& [groupId, maxAndMinDeviations] : groupToMaxAndMinDeviations) {
+  for (const auto& [groupId, maxAndMinDeviations] :
+       groupToMaxAndMinDeviations) {
     const bool shouldRecomputeDeviations =
         (groupToDuringObjectsTotalPositiveAndNegativeWeights_.contains(
              groupId) ||
          groupLimitOverrides_.contains(groupId) ||
          defaultGroupLimitOverride_.has_value());
 
-    auto [maxDeviation, minDeviation] = shouldRecomputeDeviations
+    const auto [maxDeviation, minDeviation] = shouldRecomputeDeviations
         ? getMaxAndMinNormalizedDeviationsFromLimit(groupId)
         : maxAndMinDeviations;
 
-    if (bound_ == Bound::MAX) {
-      bounds.lower_bound += computePenalty(minDeviation);
-      bounds.upper_bound += computePenalty(maxDeviation);
-    } else {
-      bounds.lower_bound += computePenalty(maxDeviation);
-      bounds.upper_bound += computePenalty(minDeviation);
-    }
+    const auto groupBounds =
+        penalty.getBounds(maxDeviation, minDeviation, *universe_);
+    bounds.lower_bound += groupBounds.lower_bound;
+    bounds.upper_bound += groupBounds.upper_bound;
   }
 
   for (const auto& [groupId, _] : groupLimitOverrides_) {

@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace facebook::rebalancer {
 
@@ -42,6 +43,20 @@ struct ObjectPartitionGroupPenalty {
       const entities::Universe& universe) const {
     return applyTransform(
         limit == Limit::MAX ? deviation : -deviation, universe);
+  }
+
+  FOLLY_ALWAYS_INLINE Bounds getBounds(
+      double maxDeviation,
+      double minDeviation,
+      const entities::Universe& universe) const {
+    // For a MIN limit, the largest deviation gives the smallest penalty.
+    const auto [lowerViolation, upperViolation] = (limit == Limit::MAX)
+        ? std::pair{minDeviation, maxDeviation}
+        : std::pair{-maxDeviation, -minDeviation};
+    return {
+        .lower_bound = applyTransform(lowerViolation, universe),
+        .upper_bound = applyTransform(upperViolation, universe),
+    };
   }
 
  private:
