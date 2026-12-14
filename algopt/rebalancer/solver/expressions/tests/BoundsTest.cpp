@@ -17,6 +17,7 @@
 #include "algopt/rebalancer/solver/expressions/LinearSum.h"
 #include "algopt/rebalancer/solver/expressions/ObjectPartition.h"
 #include "algopt/rebalancer/solver/expressions/ObjectPartitionLookup.h"
+#include "algopt/rebalancer/solver/expressions/Operators.h"
 #include "algopt/rebalancer/solver/expressions/tests/ExpressionTestsBase.h"
 #include "algopt/rebalancer/solver/tests/ExprProblemCreation.h"
 #include "algopt/rebalancer/solver/utils/Assignment.h"
@@ -29,7 +30,8 @@
 
 namespace facebook::rebalancer::packer::tests {
 
-class BoundsTest : public ExpressionTestsBase {
+class BoundsTest : public ExpressionTestsBase,
+                   public ::testing::WithParamInterface<bool> {
  protected:
   void SetUp() override {
     folly::coro::blockingWait(setUpUniverse());
@@ -52,6 +54,10 @@ class BoundsTest : public ExpressionTestsBase {
         initialAssignment["container1"].push_back(objectName);
       }
     }
+    for (const auto i : folly::irange(kLargeGroupCount)) {
+      initialAssignment["container1"].push_back(
+          fmt::format("object{}", kObjectCount + i));
+    }
     universeBuilder_.setInitialAssignment(initialAssignment);
 
     // object i is in group i, for all i not in {1, 7}. Object 1 is in group 2
@@ -71,12 +77,21 @@ class BoundsTest : public ExpressionTestsBase {
     }
     co_await addPartition("partition1", groupToObjects);
 
+    entities::Map<std::string, std::vector<std::string>> largeGroupToObjects;
+    for (const auto i : folly::irange(kLargeGroupCount)) {
+      largeGroupToObjects[fmt::format("largeGroup{}", i)] = {
+          fmt::format("object{}", kObjectCount + i)};
+    }
+    co_await addPartition("largePartition", largeGroupToObjects);
+
     // Create object dimension
     // objects 1 and 9 have negative weight; object 7 has weight 3; rest all
     // have weight 1
     constexpr double kDefaultValue = 1.0;
     entities::ObjectIdToDoubleMap objectToWeight(
-        kObjectCount, kDefaultValue, /*expectedNonDefaultSize=*/3);
+        kObjectCount + kLargeGroupCount,
+        kDefaultValue,
+        /*expectedNonDefaultSize=*/3);
     objectToWeight.emplace(object(1), -2);
     objectToWeight.emplace(object(9), -1);
     objectToWeight.emplace(object(7), 3);
@@ -143,15 +158,30 @@ class BoundsTest : public ExpressionTestsBase {
     co_return expression;
   }
 
+  Bounds computeBounds(
+      const PackerMap<std::shared_ptr<Expression>, double>& exprToCoef) {
+    const auto p = createTestProblem(
+        universe_,
+        {std::make_shared<LinearSum>(*universe_, 0, exprToCoef)},
+        std::make_shared<LinearSum>(*universe_, 0),
+        {},
+        {},
+        /*performInitialFullApply=*/true,
+        /*enableParallelizedBoundsComputing=*/GetParam());
+    Context context;
+    return p->objective.getFirstObjective()->lowerAndUpperBounds(context);
+  }
+
+  static constexpr int kLargeGroupCount = 20'000;
+
   std::shared_ptr<const entities::Universe> universe_;
 };
 
-CO_TEST_F(BoundsTest, ObjectPartitionLookupBasicMax) {
+CO_TEST_P(BoundsTest, ObjectPartitionLookupBasicMax) {
   const auto partitionLookup = co_await createObjectPartitionLookup(
       ObjectPartitionLookupDefault::Bound::MAX);
 
-  Context context;
-  const auto [lb, ub] = partitionLookup->lowerAndUpperBounds(context);
+  const auto [lb, ub] = computeBounds({{partitionLookup, 1}});
   // expected lowerBound is penalty because of all negative weighted objects
   // and all positive weighted initialDuringObjects = 1 (because of object 5)
   // + 3 (because of object {7}) = 4;
@@ -165,12 +195,11 @@ CO_TEST_F(BoundsTest, ObjectPartitionLookupBasicMax) {
   EXPECT_NEAR(ub, 9.0, 1e-8);
 }
 
-CO_TEST_F(BoundsTest, ObjectPartitionLookupBasicMin) {
+CO_TEST_P(BoundsTest, ObjectPartitionLookupBasicMin) {
   const auto partitionLookup = co_await createObjectPartitionLookup(
       ObjectPartitionLookupDefault::Bound::MIN);
 
-  Context context;
-  const auto [lb, ub] = partitionLookup->lowerAndUpperBounds(context);
+  const auto [lb, ub] = computeBounds({{partitionLookup, 1}});
   // expected lowerBound is penalty because of all positive weighted objects
   // and all negative weighted initialDuringObjects = 1 (because of objects
   // {1,2} in group2) + 1 (because of object {9}) = 2;
@@ -182,7 +211,7 @@ CO_TEST_F(BoundsTest, ObjectPartitionLookupBasicMin) {
   EXPECT_NEAR(ub, 3.0, 1e-8);
 }
 
-CO_TEST_F(BoundsTest, SerialComputing) {
+CO_TEST_P(BoundsTest, LookupsWithOwnPartitions) {
   PackerMap<std::shared_ptr<Expression>, double> exprToCoef;
   for (const auto _ : folly::irange(100)) {
     auto partitionLookup = co_await createObjectPartitionLookup(
@@ -190,41 +219,48 @@ CO_TEST_F(BoundsTest, SerialComputing) {
     exprToCoef.emplace(std::move(partitionLookup), 1);
   }
 
-  auto p = createTestProblem(
-      universe_,
-      {std::make_shared<LinearSum>(*universe_, 0, exprToCoef)},
-      std::make_shared<LinearSum>(*universe_, 0));
-
-  Context context;
-  auto [lb, ub] =
-      p.get()->objective.getFirstObjective().get()->lowerAndUpperBounds(
-          context);
+  const auto [lb, ub] = computeBounds(exprToCoef);
   EXPECT_EQ(lb, 200);
   EXPECT_EQ(ub, 300);
 }
 
-CO_TEST_F(BoundsTest, ParallelComputing) {
+// The lookups share the bounds that largePartition saves. Under TSAN, the
+// Parallel case catches a race on that cache. With far fewer groups, the first
+// lookup finishes before other threads start, and TSAN sees no race.
+TEST_P(BoundsTest, LookupsSharingOnePartition) {
+  constexpr int kLookupCount = 20;
+  const auto largePartition = object_partition(
+      std::make_shared<const PartitionInfo>(
+          *universe_, partitionId("largePartition")),
+      dimensionId("object_weight"),
+      {});
+  const auto scope1Id = scopeId("scope1");
+  const auto scopeItem0 = scopeItemId(scope1Id, "scopeItem0");
+  const Assignment assignment(
+      universe_->getContainers().getInitialAssignment());
   PackerMap<std::shared_ptr<Expression>, double> exprToCoef;
-  for (const auto _ : folly::irange(100)) {
-    auto partitionLookup = co_await createObjectPartitionLookup(
-        ObjectPartitionLookupDefault::Bound::MIN);
-    exprToCoef.emplace(std::move(partitionLookup), 1);
+  for (const auto _ : folly::irange(kLookupCount)) {
+    exprToCoef.emplace(
+        object_partition_lookup(
+            largePartition,
+            universe_->getScope(scope1Id).getContainerIdsPtr(scopeItem0),
+            scope1Id,
+            scopeItem0,
+            assignment),
+        1);
   }
 
-  auto p = createTestProblem(
-      universe_,
-      {std::make_shared<LinearSum>(*universe_, 0, exprToCoef)},
-      std::make_shared<LinearSum>(*universe_, 0),
-      {},
-      {},
-      /*performInitialFullApply=*/true,
-      /* enableParallelizedBoundsComputing=*/true);
-
-  Context context;
-  auto [lb, ub] =
-      p.get()->objective.getFirstObjective().get()->lowerAndUpperBounds(
-          context);
-  EXPECT_EQ(lb, 200);
-  EXPECT_EQ(ub, 300);
+  // Each large group has one object of weight 1 and limit 0: [0, 1] per lookup.
+  const auto [lb, ub] = computeBounds(exprToCoef);
+  EXPECT_EQ(lb, 0);
+  EXPECT_EQ(ub, kLookupCount * kLargeGroupCount);
 }
+
+INSTANTIATE_TEST_SUITE_P(
+    SerialAndParallel,
+    BoundsTest,
+    ::testing::Bool(),
+    [](const ::testing::TestParamInfo<bool>& info) {
+      return info.param ? "Parallel" : "Serial";
+    });
 } // namespace facebook::rebalancer::packer::tests
