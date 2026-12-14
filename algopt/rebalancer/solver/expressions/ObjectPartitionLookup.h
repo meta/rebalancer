@@ -21,6 +21,7 @@
 #include "algopt/rebalancer/solver/expressions/ObjectPartitionLookupWithMinPresence.h"
 #include "algopt/rebalancer/solver/if/gen-cpp2/packer_types.h"
 #include "algopt/rebalancer/solver/utils/BoundConstraints.h"
+#include "algopt/rebalancer/solver/utils/ObjectPartitionGroupPenalty.h"
 #include "algopt/rebalancer/solver/utils/Util.h"
 
 namespace facebook::rebalancer {
@@ -28,15 +29,6 @@ namespace facebook::rebalancer {
 class Expression;
 class Change;
 class ObjectPartition;
-
-// Transform applied to each group's penalty before the penalties are summed.
-// IDENTITY leaves the penalty unchanged; SQUARE returns penalty^2; STEP returns
-// 1 if the penalty is strictly positive and 0 otherwise.
-enum class ObjectPartitionLookupPenaltyTransform {
-  IDENTITY,
-  SQUARE,
-  STEP,
-};
 
 // Default policy for ObjectPartitionLookup
 struct ObjectPartitionLookupDefaultPolicy {
@@ -46,10 +38,7 @@ struct ObjectPartitionLookupDefaultPolicy {
 template <typename Policy = ObjectPartitionLookupDefaultPolicy>
 class ObjectPartitionLookup : public Expression {
  public:
-  enum Bound {
-    MAX,
-    MIN,
-  };
+  using Bound = ObjectPartitionGroupPenalty::Limit;
 
  public:
   ObjectPartitionLookup(

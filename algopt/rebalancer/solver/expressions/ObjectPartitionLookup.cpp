@@ -846,7 +846,8 @@ ExprPtr ObjectPartitionLookup<Policy>::get_do_not_make_worse_copy(
       continue;
     }
     const double diff = groupWeight - getGroupLimit(groupId);
-    if ((bound_ == MAX && diff > 0) || (bound_ == MIN && diff < 0)) {
+    if ((bound_ == Bound::MAX && diff > 0) ||
+        (bound_ == Bound::MIN && diff < 0)) {
       newGroupLimitOverrides[groupId] = groupWeight;
     }
   }
@@ -861,7 +862,7 @@ ExprPtr ObjectPartitionLookup<Policy>::get_do_not_make_worse_copy(
       defaultGroupLimitOverride_,
       penaltyTransform_,
       groupsAllowed_,
-      bound_ == MIN);
+      bound_ == Bound::MIN);
 }
 
 template <typename Policy>
@@ -916,17 +917,9 @@ double ObjectPartitionLookup<Policy>::getGroupPenalty(
 template <typename Policy>
 FOLLY_ALWAYS_INLINE double ObjectPartitionLookup<Policy>::computePenalty(
     double deviationFromLimit) const {
-  const double penalty = std::max(
-      0.0, (bound_ == Bound::MAX) ? deviationFromLimit : -deviationFromLimit);
-  switch (penaltyTransform_) {
-    case ObjectPartitionLookupPenaltyTransform::IDENTITY:
-      return penalty;
-    case ObjectPartitionLookupPenaltyTransform::SQUARE:
-      return penalty * penalty;
-    case ObjectPartitionLookupPenaltyTransform::STEP:
-      return getPrecision().isStrictlyGtZero(penalty) ? 1.0 : 0.0;
-  }
-  throw std::runtime_error("ObjectPartitionLookup: unknown penalty transform");
+  const ObjectPartitionGroupPenalty penalty{
+      .transform = penaltyTransform_, .limit = bound_};
+  return penalty.evaluate(deviationFromLimit, *universe_);
 }
 
 template <typename Policy>
