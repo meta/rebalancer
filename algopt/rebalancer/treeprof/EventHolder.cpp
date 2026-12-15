@@ -27,7 +27,7 @@ EventHolder::EventHolder(std::shared_ptr<Event> event, NowFn nowFn)
     : event_(std::move(event)),
       nowFn_(nowFn ? std::move(nowFn) : algopt::seconds_since_epoch) {}
 
-bool EventHolder::hasCallback() {
+bool EventHolder::hasCallback() noexcept {
   return false;
 }
 

@@ -31,7 +31,7 @@ class EventHolder : public folly::RequestData {
   // nowFn defaults to algopt::seconds_since_epoch when empty.
   explicit EventHolder(std::shared_ptr<Event> event, NowFn nowFn = {});
 
-  bool hasCallback() override;
+  bool hasCallback() noexcept override;
 
   std::shared_ptr<Event> get() const;
   const NowFn& nowFn() const;
