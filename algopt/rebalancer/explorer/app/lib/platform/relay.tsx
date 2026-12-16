@@ -30,14 +30,14 @@
  */
 
 import React, {useMemo} from 'react';
-import {RelayEnvironmentProvider} from 'react-relay';
 import {
   Environment,
   Network,
   RecordSource,
+  RelayEnvironmentProvider,
   Store,
-  type FetchFunction,
-} from 'relay-runtime';
+} from '@nest/relay';
+import type {FetchFunction} from 'relay-runtime';
 
 const fetchFn: FetchFunction = async (params, variables) => {
   const response = await fetch('/api/graphql', {
