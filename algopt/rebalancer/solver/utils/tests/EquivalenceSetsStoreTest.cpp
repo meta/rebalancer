@@ -100,8 +100,9 @@ class EquivalenceSetsStoreTest : public ExpressionTestsBase {
 
     // this constraint should split all objects into two equivalence sets (odd
     // and even)
-    co_await addCapacityConstraint("binary", "binary_constraint", n / 2);
-    co_await addCapacityGoal("binary", "binary_goal", n / 2);
+    co_await addCapacityConstraint(
+        "binary", "binary_constraint", n / 2, /*tuplePosIfBroken=*/0);
+    co_await addCapacityGoal("binary", "binary_goal", n / 2, /*tupleIndex=*/0);
   }
 
   // The capacity of each container in dimension `dimName` is at most
@@ -109,7 +110,8 @@ class EquivalenceSetsStoreTest : public ExpressionTestsBase {
   folly::coro::Task<void> addCapacityConstraint(
       const std::string& dimName,
       const std::string& constraintName,
-      int globalLimit) {
+      int globalLimit,
+      int tuplePosIfBroken) {
     interface::CapacitySpec spec;
     spec.scope() = "container";
     spec.dimension() = dimName;
@@ -127,7 +129,7 @@ class EquivalenceSetsStoreTest : public ExpressionTestsBase {
                 interface::ConstraintPolicy::HARD,
                 /*invalidCost=*/100,
                 /*invalidState=*/10000,
-                /*tuplePosIfBroken=*/0)});
+                tuplePosIfBroken)});
   }
 
   // Add an objective to get utilization of dimension `dimName` in each
@@ -135,7 +137,8 @@ class EquivalenceSetsStoreTest : public ExpressionTestsBase {
   folly::coro::Task<void> addCapacityGoal(
       const std::string& dimName,
       const std::string& goalName,
-      int globalLimit) {
+      int globalLimit,
+      int tupleIndex) {
     interface::CapacitySpec spec;
     spec.scope() = "container";
     spec.dimension() = dimName;
@@ -151,7 +154,7 @@ class EquivalenceSetsStoreTest : public ExpressionTestsBase {
             .goal = std::make_unique<entities::Goal>(
                 std::move(goal),
                 /*weight=*/1,
-                /*tupleIndex=*/0)});
+                tupleIndex)});
   }
 
   // creates a partition with n/k groups, each with k objects
@@ -275,6 +278,59 @@ CO_TEST_F(EquivalenceSetsStoreTest, SetAndGetWithPartition) {
   // subsequent calls to get() after clear() should re-initialize with default
   // equivalence sets
   EXPECT_EQ(2, problem.getEquivalenceSetsStore().get().size());
+}
+
+CO_TEST_F(EquivalenceSetsStoreTest, maxGoalTuplePos) {
+  // The fixture adds `binary_goal` and `binary_constraint` at tuple position 0,
+  // which split the objects by i % 2. Here we add `quad_goal` and
+  // `quad_constraint` at tuple position 1, which split them by i % 4.
+  entities::Map<std::string, double> objectNameToValue;
+  for (const auto i : folly::irange(16)) {
+    objectNameToValue[fmt::format("object{}", i)] = i % 4;
+  }
+  co_await addObjectDimension("quad", objectNameToValue, /*defaultValue=*/0);
+  co_await addCapacityConstraint(
+      "quad", "quad_constraint", 8, /*tuplePosIfBroken=*/1);
+  co_await addCapacityGoal("quad", "quad_goal", 8, /*tupleIndex=*/1);
+  auto problem = makeProblem();
+
+  interface::CustomEquivalenceSetConfig config;
+  config.constraintSelectionConfig()->filterType() =
+      algopt::common::thrift::FilterType::BLOCKLIST;
+  config.goalSelectionConfig()->filterType() =
+      algopt::common::thrift::FilterType::BLOCKLIST;
+  auto& store = problem.getEquivalenceSetsStore();
+  store.initialize(config);
+  EXPECT_EQ(4, store.get().size());
+  const auto* defaultSets = &store.get();
+
+  // A limit that drops no goal keeps the default sets.
+  config.maxGoalTuplePos() = 1;
+  store.initialize(config);
+  EXPECT_EQ(defaultSets, &store.get());
+
+  // `maxGoalTuplePos` keeps all constraints, and a config that drops a goal no
+  // longer uses the default sets.
+  config.maxGoalTuplePos() = 0;
+  store.initialize(config);
+  EXPECT_EQ(4, store.get().size());
+  EXPECT_NE(defaultSets, &store.get());
+
+  // Without `quad_constraint`, only `quad_goal` splits by i % 4.
+  config.constraintSelectionConfig()->stringsToFilter() = {"quad_constraint"};
+  store.initialize(config);
+  EXPECT_EQ(2, store.get().size());
+
+  config.maxGoalTuplePos() = 1;
+  store.initialize(config);
+  EXPECT_EQ(4, store.get().size());
+
+  // This limit drops no goal, so without it the config selects the same goals
+  // and reuses the same sets.
+  const auto* sets = &store.get();
+  config.maxGoalTuplePos().reset();
+  store.initialize(config);
+  EXPECT_EQ(sets, &store.get());
 }
 
 CO_TEST_F(EquivalenceSetsStoreTest, cachedAccess) {

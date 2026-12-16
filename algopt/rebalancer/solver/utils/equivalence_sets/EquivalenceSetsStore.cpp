@@ -131,17 +131,26 @@ void EquivalenceSetsStore::initialize(
       [&universe](const auto& constraintName) {
         return universe.getConstraintId(constraintName);
       });
-  const auto allowedGoalIds = selectAllowedItems<entities::GoalId>(
+  auto allowedGoalIds = selectAllowedItems<entities::GoalId>(
       allGoalIds_,
       *config.goalSelectionConfig(),
       [&universe](const auto& goalName) {
         return universe.getGoalId(goalName);
       });
+  const auto maxGoalTuplePos = config.maxGoalTuplePos().to_optional();
+  const auto numGoalsAboveMaxTuplePos = maxGoalTuplePos
+      ? std::erase_if(
+            allowedGoalIds,
+            [&, &goals = universe.getGoals()](const auto goalId) {
+              return goals.getGoal(goalId).getTupleIndex() > *maxGoalTuplePos;
+            })
+      : 0;
 
   // the default sets use all goals and constraints
   const auto usesDefaultSets =
       isUnrestricted(*config.constraintSelectionConfig()) &&
-      isUnrestricted(*config.goalSelectionConfig()) && partitionIds.empty();
+      isUnrestricted(*config.goalSelectionConfig()) && partitionIds.empty() &&
+      numGoalsAboveMaxTuplePos == 0;
   // build equivalence sets using the allowed list of constraints and goals
   buildAndStoreInclusive(
       allowedConstraintIds,

@@ -59,6 +59,10 @@ struct CustomEquivalenceSetConfig {
   // Splits E'' further based on the dimension in this list
   // currently not supported, uncomment after T225680790
   // 3: list<string> dimensionNames;
+  // If set, keeps only the goals of goalSelectionConfig whose tuple position is
+  // at most maxGoalTuplePos. For example, with an empty goal blocklist and
+  // maxGoalTuplePos = k, E' uses the goals at tuple positions 0 to k.
+  4: optional i32 maxGoalTuplePos;
 }
 
 ///////////////////////////////////////////////////////
