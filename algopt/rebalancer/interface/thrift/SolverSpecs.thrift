@@ -179,13 +179,6 @@ struct RasHybridSolverSpec {
   13: map<string, CustomEquivalenceSetConfig> customEquivalenceSetConfigPerStage;
 }
 
-struct HottestTraversalConfig {
-  // if a node is found to be optimal, then do not explore any node in the subgraph rooted at that node during hottest container ordering
-  // this is a pure optimization and should ideally be true; flag is set to false only for safe rollout
-  // T241049672
-  1: bool pruneOptimalSubgraphs = false;
-}
-
 struct SlidingWindowExecutionConfig {}
 
 struct BatchingExecutionConfig {
@@ -243,7 +236,7 @@ struct LearnedMoveFilterSpec {
 }
 
 // 54: learnedHeuristicSpec -- moved to AssignmentProblem.learnedMoveFilterSpec
-@thrift.ReserveIds{ids = [9, 14, 15, 21, 22, 23, 27, 37, 38, 54]} // deprecated fields
+@thrift.ReserveIds{ids = [9, 14, 15, 21, 22, 23, 27, 37, 38, 51, 54]} // deprecated fields
 struct LocalSearchSolverSpec {
   1: optional i32 allowedPlateauTime;
   2: i32 constrainedBoundsCheckMs;
@@ -256,7 +249,6 @@ struct LocalSearchSolverSpec {
   12: optional i32 stopAfterMoves;
   13: i32 stratifiedSampleSize = 10;
   16: optional double timePerMove;
-  //  TODO: move this field into HottestTraversalConfig
   31: bool recomputeContainerOrderingAfterEveryMove = true;
   // If the following field is set to 'true' and the sample size for the SINGLE_COLDEST_STRATIFIED move type is k, then
   // when evaluating a move, 2*k samples are considered, where the sample includes k coldest servers and k random servers
@@ -275,8 +267,6 @@ struct LocalSearchSolverSpec {
   // This allows for specific, structured definitions of each move type.
   // This field replaces field moveTypes, which is now deprecated.
   50: list<MoveTypeSpec> moveTypeList;
-
-  51: HottestTraversalConfig hottestTraversalConfig;
 
   // Configuration for parallel execution during move evaluation
   52: optional ParallelExecutionConfig parallelExecutionConfig;
@@ -326,7 +316,7 @@ struct MultiStageConfig {
   3: optional double solveTime;
 }
 
-@thrift.ReserveIds{ids = [1, 5]} //deprecated fields
+@thrift.ReserveIds{ids = [1, 5, 10]} //deprecated fields
 struct LocalSearchStageSolverSpec {
   // Stage specific settings
   2: list<LocalSearchStageSpec> stageSpecs;
@@ -344,8 +334,6 @@ struct LocalSearchStageSolverSpec {
   // local search across all stages. If this value is overridden in a stage,
   // then the stage specific equivalence sets will be used
   9: optional CustomEquivalenceSetConfig customEquivalenceSetConfig;
-  // if a value is set, then it overrides anything mentioned in any 'stageSpecs.solverSpec.hotObjectOrderingOptions'
-  10: optional HottestTraversalConfig hottestTraversalConfig;
 
   // If set, overrides parallel execution config for all stages
   11: optional ParallelExecutionConfig parallelExecutionConfig;

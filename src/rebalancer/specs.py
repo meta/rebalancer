@@ -852,10 +852,6 @@ class CustomEquivalenceSetConfig(TypedDict, total=False):
     partitionNames: list[str]
 
 
-class HottestTraversalConfig(TypedDict, total=False):
-    pruneOptimalSubgraphs: bool  # default False
-
-
 class SlidingWindowExecutionConfig(TypedDict, total=False):
     pass
 
@@ -1215,7 +1211,6 @@ class LocalSearchSolverSpec(TypedDict, total=False):
     exploreMovesFromContainersNotInObjective: bool  # default True
     customEquivalenceSetConfig: CustomEquivalenceSetConfig
     moveTypeList: list[MoveTypeSpec]
-    hottestTraversalConfig: HottestTraversalConfig
     minCycleObjectiveImprovement: MinCycleObjectiveImprovementConfig
     parallelExecutionConfig: ParallelExecutionConfig
     # Deprecated fields below — present so that saved scenarios still validate.
@@ -1263,7 +1258,6 @@ class LocalSearchStageSolverSpec(TypedDict, total=False):
     exploreMovesFromContainersNotInObjective: bool
     multiStageConfigs: list[MultiStageConfig]
     customEquivalenceSetConfig: CustomEquivalenceSetConfig
-    hottestTraversalConfig: HottestTraversalConfig
     parallelExecutionConfig: ParallelExecutionConfig
 
 

@@ -106,8 +106,7 @@ struct SolveState {
             *spec.randomSeed(),
             solveParams.enableObjectPotentialSorting,
             solveParams.exploreMovesFromContainersNotInObjective,
-            userObjective.getView(),
-            *spec.hottestTraversalConfig())},
+            userObjective.getView())},
         hints(SearchHintsFactory::create(spec)) {}
 
   void startNewCycle() {

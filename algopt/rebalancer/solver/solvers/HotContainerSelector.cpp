@@ -141,19 +141,13 @@ HotContainerSelector::HotContainerSelector(
     uint64_t randomSeed,
     bool enableObjectPotentialSorting,
     bool exploreMovesFromContainersNotInObjective,
-    const GlobalObjective::View& objectiveView,
-    const interface::HottestTraversalConfig& traversalConfig)
+    const GlobalObjective::View& objectiveView)
     : problem_(problem),
       randomSeed_(randomSeed),
       enableObjectPotentialSorting_(enableObjectPotentialSorting),
       exploreMovesFromContainersNotInObjective_(
           exploreMovesFromContainersNotInObjective),
-      objectiveView_(objectiveView),
-      traversalConfig_{traversalConfig} {
-  traversalConfig_.pruneOptimalSubgraphs() =
-      *traversalConfig_.pruneOptimalSubgraphs() ||
-      problem.configs.rolloutPruneOptimalSubgraphs;
-}
+      objectiveView_(objectiveView) {}
 
 std::optional<entities::ContainerId> HotContainerSelector::next(
     const PackerSet<entities::ContainerId>& skipContainers) {
@@ -180,7 +174,7 @@ void HotContainerSelector::reset() {
       randomSeed_,
       problem_.assignment,
       enableObjectPotentialSorting_,
-      *traversalConfig_.pruneOptimalSubgraphs(),
+      problem_.configs.rolloutPruneOptimalSubgraphs,
       problem_.configs.useIncrementalPriorityQueueV2);
   containersIterator_ = std::move(begin);
   containersIteratorEnd_ = std::move(end);

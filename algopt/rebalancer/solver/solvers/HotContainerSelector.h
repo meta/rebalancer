@@ -26,10 +26,9 @@ class HotContainerSelector {
   explicit HotContainerSelector(
       Problem& problem,
       uint64_t randomSeed,
-      bool enableObjectPotentialSorting_,
-      bool exploreMovesFromContainersNotInObjective_,
-      const GlobalObjective::View& objectiveView,
-      const interface::HottestTraversalConfig& traversalConfig);
+      bool enableObjectPotentialSorting,
+      bool exploreMovesFromContainersNotInObjective,
+      const GlobalObjective::View& objectiveView);
 
   std::optional<entities::ContainerId> next(
       const PackerSet<entities::ContainerId>& skipContainers = {});
@@ -42,7 +41,6 @@ class HotContainerSelector {
   bool enableObjectPotentialSorting_;
   bool exploreMovesFromContainersNotInObjective_;
   GlobalObjective::View objectiveView_;
-  interface::HottestTraversalConfig traversalConfig_;
   algopt::Timer findTimer_;
   std::optional<AbstractIterator<entities::ContainerId>> containersIterator_;
   std::optional<AbstractIterator<entities::ContainerId>> containersIteratorEnd_;

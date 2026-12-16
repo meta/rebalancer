@@ -43,14 +43,12 @@ static void verifyIfNodesInSubgraphAffectSameContainers(
 }
 
 static std::vector<entities::ContainerId> getHotContainers(Problem& problem) {
-  const interface::HottestTraversalConfig traversalConfig;
   HotContainerSelector selector(
       problem,
       /*randomSeed=*/0,
       /*enableObjectPotentialSorting=*/false,
       /*exploreMovesFromContainersNotInObjective=*/false,
-      problem.objective.getView(),
-      traversalConfig);
+      problem.objective.getView());
   selector.reset();
 
   std::vector<entities::ContainerId> containers;
@@ -620,8 +618,6 @@ CO_TEST_F(
   const std::vector<entities::ContainerId> prunedExpected = {
       container(3), container(1), container(2), container(5)};
 
-  // The cases above cover the solver config on and off. Here the solver config
-  // remains off, so pruning must come from the rollout config.
   problem->configs.rolloutPruneOptimalSubgraphs = true;
   EXPECT_EQ(prunedExpected, getHotContainers(*problem));
 

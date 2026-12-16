@@ -103,10 +103,6 @@ void applyStageSolverConfigOverrides(
       stageConfig.exploreMovesFromContainersNotInObjective() =
           config.exploreMovesFromContainersNotInObjective().value();
     }
-    if (config.hottestTraversalConfig().has_value()) {
-      stageConfig.hottestTraversalConfig() =
-          config.hottestTraversalConfig().value();
-    }
 
     // A stage-specific parallel execution config takes precedence over the
     // stage solver-level config.
