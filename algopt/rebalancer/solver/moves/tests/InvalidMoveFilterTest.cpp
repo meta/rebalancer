@@ -63,6 +63,10 @@ TEST(InvalidMoveFilterTest, MultiplePairs) {
   EXPECT_TRUE(filter.isMarkedInvalid(ObjectId(5), ContainerId(2)));
   EXPECT_FALSE(filter.isMarkedInvalid(ObjectId(0), ContainerId(4)));
   EXPECT_FALSE(filter.isMarkedInvalid(ObjectId(9), ContainerId(0)));
+
+  // 3 rows, each one 64-bit block for 10 objects.
+  EXPECT_DOUBLE_EQ(
+      filter.info().memoryMB, 3 * sizeof(uint64_t) / (1024.0 * 1024));
 }
 
 TEST(InvalidMoveFilterTest, MarkInvalidObjects) {

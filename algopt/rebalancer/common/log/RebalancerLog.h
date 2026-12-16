@@ -146,6 +146,10 @@ struct PerformanceInfo {
   double peakMemoryUsed;
 };
 
+struct InvalidMoveFilterInfo {
+  double memoryMB;
+};
+
 struct SpecParameters {
   std::string name;
   std::optional<std::string> scope = std::nullopt;
@@ -191,6 +195,7 @@ class RebalancerLog {
   virtual void log(const interface::SpecMetadata& /* info */) {}
   virtual void log(const GenericInfo& /* info */) {}
   virtual void log(const PerformanceInfo& /*info */) {}
+  virtual void log(const InvalidMoveFilterInfo& /*info*/) {}
   virtual void log(const interface::HierarchicalProfileNode& /*info*/) {}
   virtual void log(const SpecUsageInfo& /*info*/) {}
   virtual void log(const ManifoldInfo& /*info*/) {}

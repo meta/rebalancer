@@ -164,8 +164,11 @@ std::shared_ptr<MaterializedProblem> Materializer::materialize() {
           [&](auto iter) { return std::move(*iter); },
           executor_));
 
-  if (invalidMoveFilter_ && !invalidMoveFilter_->empty()) {
-    materialized_.wlock()->invalidMoveFilter = std::move(invalidMoveFilter_);
+  if (invalidMoveFilter_) {
+    logger_->log(invalidMoveFilter_->info());
+    if (!invalidMoveFilter_->empty()) {
+      materialized_.wlock()->invalidMoveFilter = std::move(invalidMoveFilter_);
+    }
   }
 
   ctrMaterialization.stop();

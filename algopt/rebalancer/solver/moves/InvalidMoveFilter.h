@@ -15,6 +15,7 @@
 #pragma once
 
 #include "algopt/rebalancer/algopt_common/DynamicBitSet.h"
+#include "algopt/rebalancer/common/log/RebalancerLog.h"
 #include "algopt/rebalancer/entities/Identifiers.h"
 #include "algopt/rebalancer/solver/moves/MoveStatsAggregator.h"
 
@@ -83,6 +84,9 @@ class InvalidMoveFilter {
     return isEmpty_.load(std::memory_order_relaxed);
   }
 
+  // Not thread-safe; call only after marking has finished.
+  InvalidMoveFilterInfo info() const;
+
  private:
   const algopt::DynamicBitSet* getInvalidObjects(
       entities::ContainerId containerId) const {
@@ -93,6 +97,8 @@ class InvalidMoveFilter {
     const auto& row = containerToInvalidObjects_[containerId.asIndex()];
     return row.has_value() ? &*row : nullptr;
   }
+
+  double allocatedMB() const;
 
   std::vector<folly::DelayedInit<algopt::DynamicBitSet>>
       containerToInvalidObjects_;

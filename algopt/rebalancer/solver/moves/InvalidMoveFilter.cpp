@@ -17,6 +17,7 @@
 #include <fmt/core.h>
 #include <folly/container/Enumerate.h>
 
+#include <algorithm>
 #include <atomic>
 #include <stdexcept>
 #include <utility>
@@ -97,6 +98,21 @@ void InvalidMoveFilter::mergeFrom(const InvalidMoveFilter& other) {
     row.try_emplace(numObjects_).mergeFrom(*otherRow);
   }
   isEmpty_.store(false, std::memory_order_relaxed);
+}
+
+InvalidMoveFilterInfo InvalidMoveFilter::info() const {
+  return {.memoryMB = allocatedMB()};
+}
+
+double InvalidMoveFilter::allocatedMB() const {
+  constexpr auto kBitsPerBlock = algopt::DynamicBitSet::kBitsPerBlock;
+  constexpr double kBytesPerMB = 1024 * 1024;
+  const auto bytesPerRow = (numObjects_ + kBitsPerBlock - 1) / kBitsPerBlock *
+      sizeof(algopt::DynamicBitSet::block_type);
+  const auto numRows = std::ranges::count_if(
+      containerToInvalidObjects_,
+      [](const auto& row) { return row.has_value(); });
+  return static_cast<double>(bytesPerRow * numRows) / kBytesPerMB;
 }
 
 } // namespace facebook::rebalancer
