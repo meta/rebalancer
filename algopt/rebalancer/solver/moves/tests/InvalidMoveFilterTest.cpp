@@ -98,6 +98,18 @@ TEST(InvalidMoveFilterTest, AnyMarkedInvalidChecksOneDestinationRow) {
   EXPECT_FALSE(filter.anyMarkedInvalid({ObjectId(2)}, ContainerId(2)));
 }
 
+TEST(InvalidMoveFilterTest, AllMarkedInvalidChecksOneDestinationRow) {
+  InvalidMoveFilter filter(/*numObjects=*/5, /*numContainers=*/3);
+  filter.markInvalid({ObjectId(1), ObjectId(2)}, ContainerId(1));
+
+  EXPECT_TRUE(filter.allMarkedInvalid(
+      std::vector{ObjectId(1), ObjectId(2)}, ContainerId(1)));
+  EXPECT_FALSE(filter.allMarkedInvalid(
+      std::vector{ObjectId(1), ObjectId(3)}, ContainerId(1)));
+  EXPECT_FALSE(
+      filter.allMarkedInvalid(std::vector{ObjectId(1)}, ContainerId(2)));
+}
+
 TEST(InvalidMoveFilterTest, OneObjectInvalidForAllContainers) {
   InvalidMoveFilter filter(/*numObjects=*/5, /*numContainers=*/10);
 

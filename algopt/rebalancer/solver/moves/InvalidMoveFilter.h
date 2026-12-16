@@ -54,28 +54,29 @@ class InvalidMoveFilter {
   bool isMarkedInvalid(
       entities::ObjectId objectId,
       entities::ContainerId containerId) const {
-    if (empty()) {
-      return false;
-    }
-    const auto& row = containerToInvalidObjects_[containerId.asIndex()];
-    return row.has_value() && row->isSet(objectId.asIndex());
+    const auto* const invalidObjects = getInvalidObjects(containerId);
+    return invalidObjects && invalidObjects->isSet(objectId.asIndex());
   }
 
   bool anyMarkedInvalid(
       const std::vector<entities::ObjectId>& objectBundle,
       entities::ContainerId containerId) const {
-    if (empty()) {
-      return false;
-    }
-    const auto& row = containerToInvalidObjects_[containerId.asIndex()];
-    if (!row.has_value()) {
-      return false;
-    }
-    const auto& invalidObjects = *row;
-    return std::any_of(
-        objectBundle.begin(), objectBundle.end(), [&](auto objectId) {
-          return invalidObjects.isSet(objectId.asIndex());
-        });
+    const auto* const invalidObjects = getInvalidObjects(containerId);
+    return invalidObjects &&
+        std::ranges::any_of(objectBundle, [&](const auto objectId) {
+             return invalidObjects->isSet(objectId.asIndex());
+           });
+  }
+
+  template <typename Objects>
+  bool allMarkedInvalid(
+      const Objects& objects,
+      entities::ContainerId containerId) const {
+    const auto* const invalidObjects = getInvalidObjects(containerId);
+    return invalidObjects &&
+        std::ranges::all_of(objects, [&](const auto objectId) {
+             return invalidObjects->isSet(objectId.asIndex());
+           });
   }
 
   bool empty() const {
@@ -83,6 +84,16 @@ class InvalidMoveFilter {
   }
 
  private:
+  const algopt::DynamicBitSet* getInvalidObjects(
+      entities::ContainerId containerId) const {
+    if (empty()) {
+      return nullptr;
+    }
+
+    const auto& row = containerToInvalidObjects_[containerId.asIndex()];
+    return row.has_value() ? &*row : nullptr;
+  }
+
   std::vector<folly::DelayedInit<algopt::DynamicBitSet>>
       containerToInvalidObjects_;
   size_t numObjects_{0};
