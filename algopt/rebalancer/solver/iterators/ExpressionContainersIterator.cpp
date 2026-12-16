@@ -173,19 +173,16 @@ DescendingExpressionContainersTraversal<Queue>::
     DescendingExpressionContainersTraversal(
         const GlobalObjective::View& objectiveView,
         bool skipOptimalExpressions,
-        const interface::HottestTraversalConfig& traversalConfig,
+        bool pruneOptimalSubgraphs,
         uint64_t randomSeed)
     : skipOptimalExpressions_(skipOptimalExpressions), randomSeed_(randomSeed) {
-  auto effectiveTraversalConfig = traversalConfig;
-  effectiveTraversalConfig.pruneOptimalSubgraphs() =
-      skipOptimalExpressions && *traversalConfig.pruneOptimalSubgraphs();
-  initTraversal(objectiveView, effectiveTraversalConfig);
+  initTraversal(objectiveView, skipOptimalExpressions && pruneOptimalSubgraphs);
 }
 
 template <class Queue>
 void DescendingExpressionContainersTraversal<Queue>::initTraversal(
     const GlobalObjective::View& objectiveView,
-    const interface::HottestTraversalConfig& traversalConfig) {
+    bool pruneOptimalSubgraphs) {
   auto shouldExpand = [](Expression* node) {
     if (node->isFixed()) {
       // Using Optimization 2, i.e., if a node is fixed, we should not expand
@@ -207,7 +204,7 @@ void DescendingExpressionContainersTraversal<Queue>::initTraversal(
         expr.get(),
         /*descending=*/true,
         shouldExpand,
-        traversalConfig,
+        pruneOptimalSubgraphs,
         0);
     return;
   }
@@ -218,7 +215,7 @@ void DescendingExpressionContainersTraversal<Queue>::initTraversal(
         expr.get(),
         /*descending=*/true,
         shouldExpand,
-        traversalConfig,
+        pruneOptimalSubgraphs,
         count);
     count++;
   }

@@ -37,7 +37,7 @@ class PreOrderExpressionIterator
       Expression*,
       bool descending,
       std::function<bool(Expression*)> shouldExpand,
-      interface::HottestTraversalConfig traversalConfig);
+      bool pruneOptimalSubgraphs);
   PreOrderExpressionIterator& operator++();
   bool operator!=(const PreOrderExpressionIterator& other) const;
   bool operator==(const PreOrderExpressionIterator& other) const;
@@ -50,7 +50,7 @@ class PreOrderExpressionIterator
   std::stack<ExpressionPotentialPair> stack;
   folly::F14FastSet<Expression*> seen;
   bool descending_ = false;
-  const interface::HottestTraversalConfig traversalConfig_;
+  const bool pruneOptimalSubgraphs_ = false;
 };
 
 class PreOrderExpressionTraversal {
@@ -60,7 +60,7 @@ class PreOrderExpressionTraversal {
       Expression* expression,
       bool descending,
       std::function<bool(Expression*)> shouldExpand,
-      interface::HottestTraversalConfig traversalConfig);
+      bool pruneOptimalSubgraphs);
   PreOrderExpressionIterator begin() const;
   static PreOrderExpressionIterator end();
 
@@ -68,7 +68,7 @@ class PreOrderExpressionTraversal {
   Expression* expression;
   bool descending;
   std::function<bool(Expression*)> shouldExpand;
-  interface::HottestTraversalConfig traversalConfig_;
+  bool pruneOptimalSubgraphs_;
 };
 
 class PreOrderAscendingExpressionTraversal

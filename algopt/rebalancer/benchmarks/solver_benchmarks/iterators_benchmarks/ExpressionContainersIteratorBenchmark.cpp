@@ -286,11 +286,11 @@ BENCHMARK(PruneOptimalSubgraph) {
 
   constexpr int nMoves = 50e3;
   // perform 'nMoves'; each move will be from container 0
-  interface::HottestTraversalConfig traversalConfig;
-  traversalConfig.pruneOptimalSubgraphs() = true;
   for (const auto i : folly::irange(nMoves)) {
     const DescendingExpressionContainersTraversal descending(
-        objective.getView(), /*skipOptimalExpressions=*/true, traversalConfig);
+        objective.getView(),
+        /*skipOptimalExpressions=*/true,
+        /*pruneOptimalSubgraphs=*/true);
 
     auto iterator = descending.begin();
     auto worstContainer = *iterator;

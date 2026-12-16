@@ -18,21 +18,17 @@
 
 namespace facebook::rebalancer {
 
-namespace {
-static const interface::HottestTraversalConfig kDefaultHottestTraversalConfig{};
-}
-
 PreOrderExpressionIterator::PreOrderExpressionIterator() = default;
 
 PreOrderExpressionIterator::PreOrderExpressionIterator(
     Expression* expression,
     bool descending,
     std::function<bool(Expression*)> shouldExpand,
-    interface::HottestTraversalConfig traversalConfig)
+    bool pruneOptimalSubgraphs)
     : shouldExpand(std::move(shouldExpand)),
       descending_(descending),
-      traversalConfig_(std::move(traversalConfig)) {
-  if (*traversalConfig_.pruneOptimalSubgraphs()) {
+      pruneOptimalSubgraphs_(pruneOptimalSubgraphs) {
+  if (pruneOptimalSubgraphs_) {
     // compute the potential of root assuming it is minimized.
     const auto& [lowerBound, upperBound] = expression->getUnconstrainedBounds();
     const auto potential = (expression->value - lowerBound);
@@ -97,8 +93,7 @@ void PreOrderExpressionIterator::unique_push_to_stack(
       algopt::Precision::isZero(potential) || expr->isFixed();
   // add to stack if pruneOptimal is false or the expression has non-zero
   // potential
-  const bool shouldAddToStack =
-      (!*traversalConfig_.pruneOptimalSubgraphs()) || !exprAlreadyOptimal;
+  const bool shouldAddToStack = !pruneOptimalSubgraphs_ || !exprAlreadyOptimal;
   if (shouldAddToStack && seen.emplace(expr).second) {
     stack.push(exprPotentialPair);
   }
@@ -111,21 +106,21 @@ PreOrderExpressionTraversal::PreOrderExpressionTraversal(
           expression,
           descending,
           [](Expression*) { return true; },
-          kDefaultHottestTraversalConfig) {}
+          /*pruneOptimalSubgraphs=*/false) {}
 
 PreOrderExpressionTraversal::PreOrderExpressionTraversal(
     Expression* expression,
     bool descending,
     std::function<bool(Expression*)> shouldExpand,
-    interface::HottestTraversalConfig traversalConfig)
+    bool pruneOptimalSubgraphs)
     : expression(expression),
       descending(descending),
       shouldExpand(std::move(shouldExpand)),
-      traversalConfig_(std::move(traversalConfig)) {}
+      pruneOptimalSubgraphs_(pruneOptimalSubgraphs) {}
 
 PreOrderExpressionIterator PreOrderExpressionTraversal::begin() const {
   return PreOrderExpressionIterator(
-      expression, descending, shouldExpand, traversalConfig_);
+      expression, descending, shouldExpand, pruneOptimalSubgraphs_);
 }
 
 PreOrderExpressionIterator PreOrderExpressionTraversal::end() {

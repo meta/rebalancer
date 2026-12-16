@@ -44,13 +44,13 @@ struct ExpressionTraversalWithCount {
       Expression* expression,
       bool descending,
       std::function<bool(Expression*)> shouldExpand,
-      interface::HottestTraversalConfig traversalConfig,
+      bool pruneOptimalSubgraphs,
       int objective_pos)
       : traversal(
             expression,
             descending,
             std::move(shouldExpand),
-            std::move(traversalConfig)),
+            pruneOptimalSubgraphs),
         objective_pos(objective_pos) {}
 
   PreOrderExpressionTraversal traversal;
@@ -137,22 +137,16 @@ class DescendingExpressionContainersTraversal {
   explicit DescendingExpressionContainersTraversal(
       const GlobalObjective::View& objectiveView,
       bool skipOptimalExpressions = false,
-      const interface::HottestTraversalConfig& traversalConfig =
-          getDefaultTraversalConfig(),
+      bool pruneOptimalSubgraphs = false,
       uint64_t randomSeed = 0);
 
   const_iterator begin() const;
   const_iterator end() const;
 
  private:
-  static const interface::HottestTraversalConfig& getDefaultTraversalConfig() {
-    static const interface::HottestTraversalConfig config{};
-    return config;
-  }
-
   void initTraversal(
       const GlobalObjective::View& objectiveView,
-      const interface::HottestTraversalConfig& traversalConfig);
+      bool pruneOptimalSubgraphs);
 
  private:
   folly::small_vector<ExpressionTraversalWithCount, expected_tuple_size>

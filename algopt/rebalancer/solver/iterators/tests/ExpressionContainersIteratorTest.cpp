@@ -554,10 +554,10 @@ CO_TEST_F(
     // if pruneOptimalSubgraphs is false, we expect to first explore
     // container(2) since although the objective at tuple position 2 is optimal,
     // it is not pruned completely
-    interface::HottestTraversalConfig config;
-    config.pruneOptimalSubgraphs() = false;
     const DescendingExpressionContainersTraversal descending(
-        objective.getView(), /*skipOptimalExpressions=*/true, config);
+        objective.getView(),
+        /*skipOptimalExpressions=*/true,
+        /*pruneOptimalSubgraphs=*/false);
     const std::vector<entities::ContainerId> descendingExpected = {
         container(2),
         container(3),
@@ -572,11 +572,10 @@ CO_TEST_F(
   }
 
   {
-    // with default config, where pruneOptimalSubgraphs is true
-    interface::HottestTraversalConfig config;
-    config.pruneOptimalSubgraphs() = true;
     const DescendingExpressionContainersTraversal descending(
-        objective.getView(), /*skipOptimalExpressions=*/true, config);
+        objective.getView(),
+        /*skipOptimalExpressions=*/true,
+        /*pruneOptimalSubgraphs=*/true);
     const std::vector<entities::ContainerId> descendingExpected = {
         container(3),
         container(1),
@@ -593,10 +592,10 @@ CO_TEST_F(
   {
     // No pruning should happen when skipOptimalExpressions=false. Otherwise
     // container(6), reached only through the optimal ls2, would be missing.
-    interface::HottestTraversalConfig config;
-    config.pruneOptimalSubgraphs() = true;
     const DescendingExpressionContainersTraversal descending(
-        objective.getView(), /*skipOptimalExpressions=*/false, config);
+        objective.getView(),
+        /*skipOptimalExpressions=*/false,
+        /*pruneOptimalSubgraphs=*/true);
     const std::vector<entities::ContainerId> descendingExpected = {
         container(2),
         container(3),

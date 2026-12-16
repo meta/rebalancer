@@ -26,13 +26,13 @@ namespace {
 template <class ContainerQueue>
 auto makeExpressionContainerIterators(
     const GlobalObjective::View& objectiveView,
-    const interface::HottestTraversalConfig& traversalConfig,
+    bool pruneOptimalSubgraphs,
     uint64_t randomSeed) {
   return makeStlWrapperIterators(
       DescendingExpressionContainersTraversal<ContainerQueue>(
           objectiveView,
           /*skipOptimalExpressions=*/true,
-          traversalConfig,
+          pruneOptimalSubgraphs,
           randomSeed));
 }
 
@@ -58,7 +58,7 @@ resetHotContainerTraversal(
     uint64_t randomSeed,
     const Assignment& assignment,
     bool enableObjectPotentialSorting,
-    const interface::HottestTraversalConfig& traversalConfig,
+    bool pruneOptimalSubgraphs,
     bool useIncrementalPriorityQueueV2) {
   if (enableObjectPotentialSorting) {
     if (objectiveView.size() == 0) {
@@ -77,9 +77,9 @@ resetHotContainerTraversal(
   }
   return useIncrementalPriorityQueueV2
       ? makeExpressionContainerIterators<ContainerPriorityQueueV2>(
-            objectiveView, traversalConfig, randomSeed)
+            objectiveView, pruneOptimalSubgraphs, randomSeed)
       : makeExpressionContainerIterators<ContainerPriorityQueueV1>(
-            objectiveView, traversalConfig, randomSeed);
+            objectiveView, pruneOptimalSubgraphs, randomSeed);
 }
 
 /**
@@ -180,7 +180,7 @@ void HotContainerSelector::reset() {
       randomSeed_,
       problem_.assignment,
       enableObjectPotentialSorting_,
-      traversalConfig_,
+      *traversalConfig_.pruneOptimalSubgraphs(),
       problem_.configs.useIncrementalPriorityQueueV2);
   containersIterator_ = std::move(begin);
   containersIteratorEnd_ = std::move(end);
