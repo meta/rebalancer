@@ -1974,3 +1974,29 @@ TEST_F(ModelServerTest, ObjectiveTrajectoryOfReplayedMoveSets) {
   EXPECT_EQ((std::vector<int32_t>{0, 1, 2}), *response.steps());
   EXPECT_EQ(expected, actual);
 }
+
+TEST_F(ModelServerTest, TrajectoriesOfARunWithoutMoveSets) {
+  // The solve applied no move, and MovesSummary records no changes.
+  auto bundle = TestUtils::buildConstraintsAndGoalsBundle({});
+  bundle.solution()->movesSummary()->clear();
+  bundle.solution()->assignment() = {
+      {"task0", "host0"},
+      {"task1", "host0"},
+      {"task2", "host0"},
+      {"task3", "host1"},
+  };
+  const ModelServer noMovesModel(std::move(bundle));
+  TrajectoryRequest request;
+  request.maxPoints() = 10;
+
+  const auto tuples = noMovesModel.getTupleTrajectory(request);
+  const auto objectives = noMovesModel.getObjectiveTrajectory(request);
+
+  const auto initial = initialTupleTotals(noMovesModel);
+  const std::vector<std::vector<double>> expectedValues = {
+      {initial[0]}, {initial[1]}};
+  EXPECT_EQ((std::vector<int32_t>{0}), *tuples.steps());
+  EXPECT_EQ(expectedValues, *tuples.tupleValues());
+  EXPECT_EQ((std::vector<int32_t>{0}), *objectives.steps());
+  EXPECT_EQ(std::vector<ObjectiveTrajectory>{}, *objectives.objectives());
+}

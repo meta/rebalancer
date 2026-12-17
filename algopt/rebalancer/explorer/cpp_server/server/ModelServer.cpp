@@ -326,6 +326,11 @@ ModelServer::computeObjectiveToValuePerMoveSet() const {
   // 2. apply all the moves and collect result
   folly::F14FastMap<std::string, std::vector<double>>
       objectiveToValuePerMoveSet;
+  // One entry per objective, also for a run without move sets.
+  for (const auto& objective :
+       objectiveNameToExpr_ | std::ranges::views::keys) {
+    objectiveToValuePerMoveSet[objective].reserve(moveSets.size());
+  }
   auto assignment = folly::copy(initialAssignment_);
   for (const auto& moveSet : moveSets) {
     // if there are a lot of moves, it takes too much time to apply them and
