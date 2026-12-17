@@ -155,6 +155,8 @@ export interface SolveTrace {
   // The stages come from the stage summaries (getLocalSearchStagesV2).
   fromSummaries: boolean;
   n: number;
+  // The search applied no moves: the moves summary has no move set.
+  noMoves: boolean;
   series: TupleSeries;
   // The series has every step, not a sample.
   exact: boolean;
@@ -220,6 +222,21 @@ export function joinSeries(parts: readonly TupleSeries[]): TupleSeries {
     });
   }
   return {steps, values};
+}
+
+/**
+ * The series of a search that applied no move set: step 0 only, with each
+ * tuple position's initial total (0 for a position without objectives).
+ */
+export function initialSeries(
+  totals: ReadonlyArray<{tupleIndex: number; srcTotal: number}>,
+): TupleSeries {
+  const size = Math.max(0, ...totals.map(t => t.tupleIndex + 1));
+  const values = Array.from({length: size}, () => [0]);
+  for (const t of totals) {
+    values[t.tupleIndex] = [t.srcTotal];
+  }
+  return {steps: [0], values};
 }
 
 /** Tuple position `tuple`'s total at step k (the last sample at or before). */
@@ -661,6 +678,14 @@ export function searchMode(
     : 'staged';
 }
 
+/**
+ * Whether the stage summaries show a search that applied no moves: every
+ * stage's move-set range is empty. A stage without a range says nothing.
+ */
+export function appliedNoMoves(stages: readonly LocalSearchStage[]): boolean {
+  return stages.length > 0 && stages.every(s => s.moveSetEnd === 0);
+}
+
 export function buildTrace(input: TraceInput): SolveTrace {
   const {stages, series, n} = input;
   const profiles = input.profiles ?? [];
@@ -707,6 +732,7 @@ export function buildTrace(input: TraceInput): SolveTrace {
     mode,
     fromSummaries,
     n,
+    noMoves: appliedNoMoves(stages),
     series,
     exact,
     positions,
@@ -794,16 +820,20 @@ export interface Layout {
   startX: Array<number | null>;
 }
 
-/** Whether real-time spacing is possible: every step has a time. */
+/**
+ * Whether real-time spacing is possible: every step has a time (vacuously
+ * so when stage summaries time a search that applied no moves).
+ */
 export function canSpaceByTime(trace: SolveTrace): boolean {
   return trace.fromSummaries
-    ? trace.stageTotal > 0 && trace.times.ok
+    ? trace.stageTotal > 0 && (trace.times.ok || trace.n === 0)
     : trace.times.ok && (trace.times.total ?? 0) > 0;
 }
 
 /**
  * Where every step and stage is drawn: every stage the same width (its steps
- * spread evenly inside it), the width by steps, or by real time.
+ * spread evenly inside it), the width by steps, or by real time. Without
+ * steps, step spacing falls back to equal stages.
  */
 export function layout(trace: SolveTrace, spacing: Spacing): Layout {
   const {n, stages, times} = trace;
@@ -823,13 +853,13 @@ export function layout(trace: SolveTrace, spacing: Spacing): Layout {
     }
     return {spacing: 'time', x, spans, total, startX};
   }
-  if (spacing === 'step') {
+  if (spacing === 'step' && n > 0) {
     const spans = stages.map(s => ({
-      x0: n > 0 ? s.moveSetBegin / n : 0,
-      x1: n > 0 ? s.moveSetEnd / n : 0,
+      x0: s.moveSetBegin / n,
+      x1: s.moveSetEnd / n,
     }));
     for (let k = 0; k <= n; k++) {
-      x[k] = n > 0 ? k / n : 0;
+      x[k] = k / n;
     }
     return {spacing: 'step', x, spans, total: null, startX};
   }

@@ -5,8 +5,11 @@ import type {
   LocalSearchStage,
 } from '@/lib/rebalancer-explorer-types';
 import {
+  appliedNoMoves,
   buildTrace,
+  canSpaceByTime,
   idRanges,
+  initialSeries,
   joinSeries,
   laneScale,
   layout,
@@ -330,6 +333,86 @@ describe('joinSeries', () => {
         {steps: [2, 3], values: [[3, 4]]},
       ]),
     ).toEqual({steps: [0, 1, 2, 3], values: [[1, 2, 3, 4]]});
+  });
+});
+
+describe('initialSeries', () => {
+  it('has step 0 only, with 0 for a position without objectives', () => {
+    expect(
+      initialSeries([
+        {tupleIndex: 0, srcTotal: 7},
+        {tupleIndex: 2, srcTotal: 3},
+      ]),
+    ).toEqual({steps: [0], values: [[7], [0], [3]]});
+    expect(initialSeries([])).toEqual({steps: [0], values: []});
+  });
+});
+
+describe('appliedNoMoves', () => {
+  it('needs every stage to have an empty move-set range', () => {
+    const empty = stage({moveSetBegin: 0, moveSetEnd: 0});
+    expect(appliedNoMoves([empty, empty])).toBe(true);
+    expect(appliedNoMoves(STAGES)).toBe(false);
+    expect(appliedNoMoves([empty, stage({})])).toBe(false);
+    expect(appliedNoMoves([])).toBe(false);
+  });
+});
+
+describe('a search that applied no moves', () => {
+  const t = buildTrace({
+    stages: [
+      stage({
+        stageId: 0,
+        tupleBegin: 0,
+        tupleEnd: 1,
+        moveSetBegin: 0,
+        moveSetEnd: 0,
+      }),
+      stage({
+        stageId: 1,
+        tupleBegin: 1,
+        tupleEnd: 2,
+        moveSetBegin: 0,
+        moveSetEnd: 0,
+        summary: {...STAGES[1].summary, duration: 2},
+      }),
+    ],
+    solverType: 'LocalSearchStageSolver',
+    series: initialSeries([
+      {tupleIndex: 0, srcTotal: 10},
+      {tupleIndex: 1, srcTotal: 5},
+    ]),
+    profiles: null,
+    n: 0,
+  });
+
+  it('keeps every stage, with no lanes and every position quiet', () => {
+    expect(t.noMoves).toBe(true);
+    expect(t.mode).toBe('staged');
+    expect(t.exact).toBe(true);
+    expect(t.stages.map(s => [s.n, s.outcome])).toEqual([
+      [0, 'instant'],
+      [0, 'searched'],
+    ]);
+    expect(t.lanes).toEqual([]);
+    expect(t.quiet).toEqual([0, 1]);
+    expect(t.stages.every(s => s.net.size === 0 && s.above.length === 0)).toBe(
+      true,
+    );
+  });
+
+  it('spaces stages by time, and by steps only as equal stages', () => {
+    expect(canSpaceByTime(t)).toBe(true);
+    expect(layout(t, 'time').spans).toEqual([
+      {x0: 0, x1: 1 / 3},
+      {x0: 1 / 3, x1: 1},
+    ]);
+    const bySteps = layout(t, 'step');
+    expect(bySteps.spacing).toBe('stage');
+    expect(bySteps.spans).toEqual([
+      {x0: 0, x1: 0.5},
+      {x0: 0.5, x1: 1},
+    ]);
   });
 });
 

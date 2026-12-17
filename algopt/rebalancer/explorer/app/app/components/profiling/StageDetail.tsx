@@ -782,7 +782,9 @@ function PrioritiesTab({
         </Box>
       </Box>
       <Note>
-        {`Values: tuple trajectory at move sets ${s.moveSetBegin} and ${s.moveSetEnd}; net change: difference of those values. `}
+        {trace.noMoves
+          ? 'Values: the initial evaluation (evaluateV2); the search applied no moves, so nothing changed. '
+          : `Values: tuple trajectory at move sets ${s.moveSetBegin} and ${s.moveSetEnd}; net change: difference of those values. `}
         <TextButton onClick={() => onShowAll(!showAll)}>
           {showAll ? 'Hide unchanged' : 'Show every position'}
         </TextButton>

@@ -76,6 +76,7 @@ const ROW = {
 // Lane height on screen, and the SVG's own height.
 const LANE_PX = 46;
 const LANE_H = 40;
+const NO_STEPS = 'The search applied no moves, so it has no steps.';
 function mix(color: string, percent: number, base = 'transparent'): string {
   return `color-mix(in srgb, ${color} ${percent}%, ${base})`;
 }
@@ -474,6 +475,23 @@ function OutcomeLegend({trace}: {trace: SolveTrace}) {
 
 /* ---------- tab: priorities over the search ---------- */
 
+/** The priorities views when no priority changed. */
+function NoChange({trace}: {trace: SolveTrace}) {
+  return (
+    <Box sx={{py: 4, textAlign: 'center', color: COLOR.textTertiary}}>
+      <Box sx={{fontSize: 22}}>∅</Box>
+      <Box sx={{fontWeight: WEIGHT.semibold, color: COLOR.textPrimary}}>
+        No priority changed
+      </Box>
+      {trace.noMoves && (
+        <Box sx={{fontSize: TEXT.xs}}>
+          The search applied no moves, so every priority kept its initial total.
+        </Box>
+      )}
+    </Box>
+  );
+}
+
 interface LanePaths {
   tuple: number;
   flat: string;
@@ -795,14 +813,7 @@ function Lanes({
     }
   };
   if (trace.lanes.length === 0) {
-    return (
-      <Box sx={{py: 4, textAlign: 'center', color: COLOR.textTertiary}}>
-        <Box sx={{fontSize: 22}}>∅</Box>
-        <Box sx={{fontWeight: WEIGHT.semibold, color: COLOR.textPrimary}}>
-          No priority changed
-        </Box>
-      </Box>
-    );
+    return <NoChange trace={trace} />;
   }
   const h = hover?.i ?? null;
   return (
@@ -1310,6 +1321,7 @@ function NetChange({
           </tbody>
         </Box>
       </Box>
+      {positions.length === 0 && <NoChange trace={trace} />}
       <Legend>
         <span>
           <WindowSwatch />
@@ -1605,13 +1617,19 @@ export default function StagesCard({
             onChange={onSpacingChange}
             options={[
               {value: 'stage', label: 'Stages equal'},
-              {value: 'step', label: 'Steps'},
+              {
+                value: 'step',
+                label: 'Steps',
+                disabled: trace.noMoves ? NO_STEPS : null,
+              },
               {
                 value: 'time',
                 label: 'Real time',
                 disabled: canTime
                   ? null
-                  : `Only ${Math.round(trace.times.coverage * 100)}% of steps have a time in this run’s data.`,
+                  : trace.noMoves
+                    ? NO_STEPS
+                    : `Only ${Math.round(trace.times.coverage * 100)}% of steps have a time in this run’s data.`,
               },
             ]}
           />

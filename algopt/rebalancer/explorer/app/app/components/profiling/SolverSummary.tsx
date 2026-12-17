@@ -84,13 +84,14 @@ function searchSeconds(trace: SolveTrace): number | null {
 /* ---------- the head's sub-line ---------- */
 
 export function solveVerdict(trace: SolveTrace): string {
+  const steps = trace.noMoves ? 'no moves' : plural(trace.n, 'step');
   if (trace.fromSummaries && trace.mode === 'unstaged') {
     const s = trace.stages[0];
-    return `One local-search window over every priority (${windowText(s)}, no stages): ${plural(trace.n, 'step')} in ${durationText(s.duration)}${s.evalStats != null ? ` from ${formatCompact(s.evalStats.numEvals)} evaluations` : ''}; it ended ${s.endReason}.`;
+    return `One local-search window over every priority (${windowText(s)}, no stages): ${steps} in ${durationText(s.duration)}${s.evalStats != null ? ` from ${formatCompact(s.evalStats.numEvals)} evaluations` : ''}; it ended ${s.endReason}.`;
   }
   if (trace.fromSummaries) {
     const c = (o: Parameters<typeof outcomeCount>[1]) => outcomeCount(trace, o);
-    const parts = [`${c('moved')} made moves`];
+    const parts = trace.noMoves ? [] : [`${c('moved')} made moves`];
     if (c('searched') > 0) {
       parts.push(`${c('searched')} searched without finding a move`);
     }
@@ -100,9 +101,12 @@ export function solveVerdict(trace: SolveTrace): string {
     if (c('notime') > 0) {
       parts.push(`${c('notime')} had no time left`);
     }
+    if (trace.noMoves) {
+      return `The search applied no moves. Its ${trace.stages.length} stages ran one after another over ${durationText(trace.stageTotal)} of local search: ${parts.join(', ')}. Pick a stage to see what it is made of and why it stopped.`;
+    }
     return `${trace.stages.length} stages ran one after another over ${durationText(trace.stageTotal)} of local search: ${parts.join(', ')}. Pick a stage to see what it is made of and what it did.`;
   }
-  return `One local search over the whole priority tuple (no stages): ${plural(trace.n, 'step')}${trace.times.total != null ? ` in ${durationText(trace.times.total)}` : ''}.`;
+  return `One local search over the whole priority tuple (no stages): ${steps}${trace.times.total != null ? ` in ${durationText(trace.times.total)}` : ''}.`;
 }
 
 /* ---------- KPIs ---------- */
@@ -613,7 +617,7 @@ export function StagePicker({
       `${durationText(longest.duration)} · ${longest.n > 0 ? plural(longest.n, 'step') : 'no move'}`,
     ]);
     const most = stages.slice().sort((a, b) => b.n - a.n)[0];
-    if (most !== longest) {
+    if (most !== longest && most.n > 0) {
       picks.push([
         'Most steps',
         most,
@@ -913,15 +917,24 @@ export function Sources({
               'Stages: order, labels, windows, move-set ranges, net change per priority, duration, end reason, configured move types, move and evaluation stats, last round',
               'getLocalSearchStagesV2',
             ],
-            [
-              'Priorities over the search (every position, every step)',
-              'getTupleTrajectoryV2',
-            ],
-            ['Objectives over the search', 'getObjectiveTrajectoryV2'],
-            [
-              'Steps: objects, containers, per-objective change, stage of each step',
-              'getMoveSets',
-            ],
+            ...(!trace.noMoves
+              ? ([
+                  [
+                    'Priorities over the search (every position, every step)',
+                    'getTupleTrajectoryV2',
+                  ],
+                  ['Objectives over the search', 'getObjectiveTrajectoryV2'],
+                  [
+                    'Steps: objects, containers, per-objective change, stage of each step',
+                    'getMoveSets',
+                  ],
+                ] satisfies Array<[string, string]>)
+              : ([
+                  [
+                    'Priorities: initial totals (the search applied no moves)',
+                    'evaluateV2 (Initial)',
+                  ],
+                ] satisfies Array<[string, string]>)),
             [
               'When each step happened, the move type that found it, time per move type between steps',
               'getLocalSearchProfilesV2 (one profile per priority)',

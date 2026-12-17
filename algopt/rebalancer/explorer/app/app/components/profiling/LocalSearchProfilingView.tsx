@@ -15,7 +15,9 @@ import {useRebalancerHandle} from '@/lib/contexts/RebalancerHandleContext';
 import type {LocalSearchStage} from '@/lib/rebalancer-explorer-types';
 import {decodeRunId, encodeRunId} from '@/lib/run-id';
 import {
+  appliedNoMoves,
   buildTrace,
+  initialSeries,
   layout,
   searchMode,
   stageOfStep,
@@ -167,21 +169,22 @@ export default function LocalSearchProfilingView() {
     stages != null && stages.length > 0
       ? Math.max(0, ...stages.map(s => s.moveSetEnd ?? 0))
       : Math.max(0, metadata?.numSteps ?? 0);
+  const noMoves = stages != null && appliedNoMoves(stages);
   const mode =
     stages != null && metadata != null && profilesSettled
       ? searchMode(stages, metadata.solverType, (profiles?.length ?? 0) > 0, n)
       : null;
   const ranges = useMemo(
     () =>
-      stages != null && mode != null && mode !== 'none'
+      stages != null && mode != null && mode !== 'none' && !noMoves
         ? seriesRanges(stages, n)
         : null,
-    [stages, mode, n],
+    [stages, mode, noMoves, n],
   );
   const seriesLoad = useStageSeries(canChart ? handle : null, ranges);
   // A solve without local search: its initial and final values.
   const endsLoad = useTrajectoryEnds(
-    canChart && mode === 'none' ? handle : null,
+    canChart && mode === 'none' && n > 0 ? handle : null,
   );
 
   const tuples = useMemo(() => summary.data?.tuples ?? [], [summary.data]);
@@ -221,11 +224,22 @@ export default function LocalSearchProfilingView() {
         : [],
     [canChart, metadata, tupleOfObjective],
   );
+  // Without a move set there is nothing to fetch: the only point is the
+  // initial assignment, whose totals the summary has.
+  const series = useMemo(
+    () =>
+      !noMoves
+        ? seriesLoad.data
+        : summary.data != null
+          ? initialSeries(summary.data.tuples)
+          : null,
+    [noMoves, seriesLoad.data, summary.data],
+  );
   const trace: SolveTrace | null = useMemo(() => {
     if (
       stages == null ||
       metadata == null ||
-      seriesLoad.data == null ||
+      series == null ||
       !profilesSettled ||
       mode == null ||
       mode === 'none'
@@ -235,11 +249,11 @@ export default function LocalSearchProfilingView() {
     return buildTrace({
       stages,
       solverType: metadata.solverType,
-      series: seriesLoad.data,
+      series,
       profiles: profiles ?? null,
       n,
     });
-  }, [stages, metadata, seriesLoad.data, profilesSettled, profiles, mode, n]);
+  }, [stages, metadata, series, profilesSettled, profiles, mode, n]);
   const moveTypeNames = useMemo(
     () =>
       uniq([
@@ -374,7 +388,7 @@ export default function LocalSearchProfilingView() {
     );
   }
 
-  if (!canChart) {
+  if (!canChart && !noMoves) {
     return (
       <PageContainer>
         <PageHead title={PAGE_TITLE} sub={PAGE_SUB} />
