@@ -132,12 +132,19 @@ export function extractCatToken(request: Request): string | undefined {
  *
  * @param catToken - Optional CAT token for authentication (internal only)
  * @param hostOverride - Optional host override to pin the RPC to a specific server
+ * @param timeoutMs - Optional timeout replacing the default 10 minutes
  */
 export async function getRpcClient(
   catToken?: string,
   hostOverride?: {ip_addr: string; port: number},
+  timeoutMs?: number,
 ) {
   const options: Record<string, unknown> = {...REBALANCER_RPC_OPTIONS};
+
+  if (timeoutMs != null) {
+    options.processing_timeout_ms = timeoutMs;
+    options.overall_timeout_ms = timeoutMs;
+  }
 
   if (hostOverride) {
     options.host_override = hostOverride;

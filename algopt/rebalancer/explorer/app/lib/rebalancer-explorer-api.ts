@@ -41,6 +41,11 @@ import type {
   TrajectoryRequest,
   TupleTrajectoryResponse,
 } from './rebalancer-explorer-types';
+import {
+  reportSandboxUnloaded,
+  SANDBOX_UNLOADED,
+  SandboxUnloadedError,
+} from './sandbox-lifecycle';
 
 export const DEFAULT_EXPIRATION_DAYS = 90;
 export const SECONDS_PER_DAY = 86_400;
@@ -124,38 +129,62 @@ export async function fetchHandle(manifoldId: string): Promise<HandleResponse> {
   return response.json();
 }
 
+interface ApiErrorBody {
+  error?: string;
+  code?: string;
+}
+
+/**
+ * POSTs `payload` and the handle to a handle-scoped API route. When the
+ * server has unloaded the handle's sandbox, reports the handle to
+ * `onSandboxUnloaded` listeners and throws `SandboxUnloadedError`.
+ */
+async function postWithHandle<T>(
+  route: string,
+  handle: Handle,
+  payload: Record<string, unknown>,
+  failureMessage: string,
+): Promise<T> {
+  const response = await fetch(`/api/rebalancer/${route}`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    credentials: 'include',
+    body: JSON.stringify({handle, ...payload}),
+  });
+
+  if (response.ok) {
+    return response.json();
+  }
+
+  const body: ApiErrorBody | null = await response.json().catch(() => null);
+  const message = body?.error ?? failureMessage;
+  if (response.status === 410 && body?.code === SANDBOX_UNLOADED) {
+    reportSandboxUnloaded(handle);
+    throw new SandboxUnloadedError(message);
+  }
+  throw new Error(message);
+}
+
 export async function fetchSandboxStatus(
   handle: Handle,
 ): Promise<SandboxStatusResponse> {
-  const response = await fetch('/api/rebalancer/sandbox-status', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({handle}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch sandbox status');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'sandbox-status',
+    handle,
+    {},
+    'Failed to fetch sandbox status',
+  );
 }
 
 export async function fetchProblemMetadata(
   handle: Handle,
 ): Promise<ProblemMetadataResponse> {
-  const response = await fetch('/api/rebalancer/problem-metadata', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({handle}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch problem metadata');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'problem-metadata',
+    handle,
+    {},
+    'Failed to fetch problem metadata',
+  );
 }
 
 export async function extendBundleExpiration(
@@ -206,57 +235,36 @@ export async function fetchEvaluation(
   handle: Handle,
   assignment: Assignment,
 ): Promise<EvaluateResponse> {
-  const response = await fetch('/api/rebalancer/evaluate', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, assignment}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch evaluation');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'evaluate',
+    handle,
+    {assignment},
+    'Failed to fetch evaluation',
+  );
 }
 
 export async function fetchEntityData(
   handle: Handle,
   query: Query,
 ): Promise<DataResponse> {
-  const response = await fetch('/api/rebalancer/entity-data', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, query}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch entity data');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'entity-data',
+    handle,
+    {query},
+    'Failed to fetch entity data',
+  );
 }
 
 export async function fetchMetricDistribution(
   handle: Handle,
   requests: MetricDistributionRequest[],
 ): Promise<MetricDistributionResponse[]> {
-  const response = await fetch('/api/rebalancer/metric-distribution', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, requests}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch metric distribution');
-  }
-
-  const body: {responses: MetricDistributionResponse[]} = await response.json();
+  const body = await postWithHandle<{responses: MetricDistributionResponse[]}>(
+    'metric-distribution',
+    handle,
+    {requests},
+    'Failed to fetch metric distribution',
+  );
   return body.responses;
 }
 
@@ -266,76 +274,48 @@ export async function fetchTypeahead(
   query: string,
   limit: number,
 ): Promise<TypeaheadResponse> {
-  const response = await fetch('/api/rebalancer/typeahead', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, entity, query, limit}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch typeahead results');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'typeahead',
+    handle,
+    {entity, query, limit},
+    'Failed to fetch typeahead results',
+  );
 }
 
 export async function fetchGoalSpec(
   handle: Handle,
   name: string,
 ): Promise<GoalSpecResponse> {
-  const response = await fetch('/api/rebalancer/goal-spec', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, name}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch goal spec');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'goal-spec',
+    handle,
+    {name},
+    'Failed to fetch goal spec',
+  );
 }
 
 export async function fetchConstraintSpec(
   handle: Handle,
   name: string,
 ): Promise<ConstraintSpecResponse> {
-  const response = await fetch('/api/rebalancer/constraint-spec', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, name}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch constraint spec');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'constraint-spec',
+    handle,
+    {name},
+    'Failed to fetch constraint spec',
+  );
 }
 
 export async function fetchTreeNode(
   handle: Handle,
   request: TreeNodeRequest,
 ): Promise<TreeNodeResponse> {
-  const response = await fetch('/api/rebalancer/tree-node', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, request}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch tree node');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'tree-node',
+    handle,
+    {request},
+    'Failed to fetch tree node',
+  );
 }
 
 export async function fetchMovesBetween(
@@ -343,112 +323,70 @@ export async function fetchMovesBetween(
   source: Assignment,
   destination: Assignment,
 ): Promise<MovesBetweenAssignmentsResponse> {
-  const response = await fetch('/api/rebalancer/moves-between', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, source, destination}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch moves between assignments');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'moves-between',
+    handle,
+    {source, destination},
+    'Failed to fetch moves between assignments',
+  );
 }
 
 export async function fetchMoveSets(
   handle: Handle,
   request: MoveSetsRequest,
 ): Promise<MoveSetsResponse> {
-  const response = await fetch('/api/rebalancer/move-sets', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, request}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch move sets');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'move-sets',
+    handle,
+    {request},
+    'Failed to fetch move sets',
+  );
 }
 
 export async function fetchLocalSearchProfiles(
   handle: Handle,
 ): Promise<LocalSearchProfilesResponse> {
-  const response = await fetch('/api/rebalancer/local-search-profiles', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch local search profiles');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'local-search-profiles',
+    handle,
+    {},
+    'Failed to fetch local search profiles',
+  );
 }
 
 export async function fetchLocalSearchStages(
   handle: Handle,
 ): Promise<LocalSearchStagesResponse> {
-  const response = await fetch('/api/rebalancer/local-search-stages', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch local search stages');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'local-search-stages',
+    handle,
+    {},
+    'Failed to fetch local search stages',
+  );
 }
 
 export async function fetchTupleTrajectory(
   handle: Handle,
   request: TrajectoryRequest,
 ): Promise<TupleTrajectoryResponse> {
-  const response = await fetch('/api/rebalancer/tuple-trajectory', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, request}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch the priority totals');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'tuple-trajectory',
+    handle,
+    {request},
+    'Failed to fetch the priority totals',
+  );
 }
 
 export async function fetchObjectiveTrajectory(
   handle: Handle,
   request: TrajectoryRequest,
 ): Promise<ObjectiveTrajectoryResponse> {
-  const response = await fetch('/api/rebalancer/objective-trajectory', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, request}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch the objective values');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'objective-trajectory',
+    handle,
+    {request},
+    'Failed to fetch the objective values',
+  );
 }
 
 export async function fetchMetricCollection(
@@ -457,17 +395,10 @@ export async function fetchMetricCollection(
   assignmentA: Assignment,
   assignmentB: Assignment,
 ): Promise<Result> {
-  const response = await fetch('/api/rebalancer/evaluate-metric-collection', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    credentials: 'include',
-    body: JSON.stringify({handle, query, assignmentA, assignmentB}),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error ?? 'Failed to fetch metric collection');
-  }
-
-  return response.json();
+  return postWithHandle(
+    'evaluate-metric-collection',
+    handle,
+    {query, assignmentA, assignmentB},
+    'Failed to fetch metric collection',
+  );
 }

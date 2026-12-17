@@ -20,10 +20,16 @@ import {
   extendBundleExpiration,
   expirationDaysToSeconds,
   fetchBundleExpiration,
+  fetchEntityData,
   getExpirationExtensionSecondsFromNow,
   isValidExpirationDays,
 } from '@/lib/rebalancer-explorer-api';
 import type {Handle} from '@/lib/rebalancer-explorer-types';
+import {
+  onSandboxUnloaded,
+  SANDBOX_UNLOADED,
+  SandboxUnloadedError,
+} from '@/lib/sandbox-lifecycle';
 
 const handle: Handle = {
   manifoldId: 'test-bundle',
@@ -130,6 +136,75 @@ describe('extendBundleExpiration', () => {
       expect.objectContaining({
         body: JSON.stringify({handle, extensionDays: 45}),
       }),
+    );
+  });
+});
+
+describe('handle-scoped requests', () => {
+  const query = {entity: 'server', page: {offset: 0, limit: 1}};
+
+  function respondWith(status: number, body: unknown) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(body), {status})),
+    );
+  }
+
+  it('posts the handle with the request', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({result: {}}), {status: 200}),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(fetchEntityData(handle, query)).resolves.toEqual({result: {}});
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/rebalancer/entity-data',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({handle, query}),
+      }),
+    );
+  });
+
+  it('reports the handle when the server has unloaded its sandbox', async () => {
+    respondWith(410, {
+      error: 'key test-bundle does not exist',
+      code: SANDBOX_UNLOADED,
+    });
+    const listener = vi.fn();
+    const unsubscribe = onSandboxUnloaded(listener);
+
+    const request = fetchEntityData(handle, query);
+    await expect(request).rejects.toThrow(SandboxUnloadedError);
+    await expect(request).rejects.toThrow('key test-bundle does not exist');
+    expect(listener).toHaveBeenCalledExactlyOnceWith(handle);
+    unsubscribe();
+  });
+
+  it('reports nothing for other failures', async () => {
+    respondWith(500, {error: 'bad column'});
+    const listener = vi.fn();
+    const unsubscribe = onSandboxUnloaded(listener);
+
+    const request = fetchEntityData(handle, query);
+    await expect(request).rejects.toThrow('bad column');
+    await expect(request).rejects.not.toThrow(SandboxUnloadedError);
+    expect(listener).not.toHaveBeenCalled();
+    unsubscribe();
+  });
+
+  it('falls back to a generic message for a body that is not JSON', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(new Response('<html>502</html>', {status: 502})),
+    );
+
+    await expect(fetchEntityData(handle, query)).rejects.toThrow(
+      'Failed to fetch entity data',
     );
   });
 });

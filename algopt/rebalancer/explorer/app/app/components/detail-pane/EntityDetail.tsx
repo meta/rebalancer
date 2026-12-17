@@ -19,6 +19,7 @@ import type {
   Handle,
   Result,
 } from '@/lib/rebalancer-explorer-types';
+import {createSandboxCache} from '@/lib/sandbox-lifecycle';
 import {COLOR} from '@/lib/ui-tokens';
 
 import EntityValues from './entity/EntityValues';
@@ -26,7 +27,7 @@ import ItemOverview from './entity/ItemOverview';
 import ObjectOverview from './entity/ObjectOverview';
 
 // Primary-key column per (sandbox, entity), so a second open needs one RPC.
-const primaryKeyCache = new Map<string, string>();
+const primaryKeyCache = createSandboxCache<string>();
 
 type EntityTab = 'overview' | 'values';
 // The tab stays put while j / k step through the rows.

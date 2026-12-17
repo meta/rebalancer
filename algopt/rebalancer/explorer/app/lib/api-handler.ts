@@ -17,7 +17,31 @@
 import {NextRequest, NextResponse} from 'next/server';
 
 import {extractCatToken, RebalancerExplorerBackendError} from './client/core';
-import type {Handle} from './rebalancer-explorer-types';
+import {getSandboxStatus} from './client/handle';
+import {type Handle, SandboxStatus} from './rebalancer-explorer-types';
+import {SANDBOX_UNLOADED} from './sandbox-lifecycle';
+
+const SANDBOX_STATUS_TIMEOUT_MS = 5000;
+
+/**
+ * Whether the handle's server no longer has the sandbox loaded, so calls with
+ * this handle cannot succeed until it is resolved again.
+ */
+async function isSandboxUnloaded(
+  handle: Handle,
+  catToken: string | undefined,
+): Promise<boolean> {
+  try {
+    const {status} = await getSandboxStatus(
+      handle,
+      catToken,
+      SANDBOX_STATUS_TIMEOUT_MS,
+    );
+    return status !== SandboxStatus.LOADED;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Creates a Next.js POST handler that:
@@ -26,7 +50,8 @@ import type {Handle} from './rebalancer-explorer-types';
  *  3. Runs route-specific validation via `validate`
  *  4. Extracts the CAT token
  *  5. Calls `execute` with the validated handle, body, and catToken
- *  6. Returns the result as JSON, or a 400/500 error
+ *  6. Returns the result as JSON, or a 400/500 error, or a 410 error with
+ *     code `SANDBOX_UNLOADED` when the server has unloaded the sandbox
  */
 export function createHandleRoute<
   TBody extends {handle?: Partial<Handle>},
@@ -77,6 +102,12 @@ export function createHandleRoute<
         error instanceof RebalancerExplorerBackendError
           ? error.backendError
           : 'Internal server error';
+      if (await isSandboxUnloaded(handle as Handle, catToken)) {
+        return NextResponse.json(
+          {error: message, code: SANDBOX_UNLOADED},
+          {status: 410},
+        );
+      }
       return NextResponse.json({error: message}, {status: 500});
     }
   };

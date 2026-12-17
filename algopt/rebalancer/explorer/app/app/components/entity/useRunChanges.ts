@@ -25,6 +25,7 @@ import {
   type MovedObject,
   type RunMoveSets,
 } from '@/lib/run-changes';
+import {createSandboxCache} from '@/lib/sandbox-lifecycle';
 
 // Above this many moved objects, filtering by name would send too large a
 // request, so the moved views are off.
@@ -217,9 +218,9 @@ function useSandboxLoad<T>(
   };
 }
 
-const movesCache = new Map<string, Promise<RunMoves>>();
-const moveSetsCache = new Map<string, Promise<RunMoveSets | null>>();
-const objectivesCache = new Map<string, Promise<RunObjectives>>();
+const movesCache = createSandboxCache<Promise<RunMoves>>();
+const moveSetsCache = createSandboxCache<Promise<RunMoveSets | null>>();
+const objectivesCache = createSandboxCache<Promise<RunObjectives>>();
 
 /**
  * The objects that move between the Initial and the Final assignment, with

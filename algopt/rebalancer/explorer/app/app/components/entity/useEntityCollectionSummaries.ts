@@ -17,6 +17,7 @@ import {
   type ProblemMetadata,
   type RowData,
 } from '@/lib/rebalancer-explorer-types';
+import {createSandboxCache} from '@/lib/sandbox-lifecycle';
 
 const CONCURRENCY = 4;
 const SAMPLE_ROWS = 10;
@@ -33,11 +34,11 @@ export interface EntityCollectionProbe {
   sizeColumn: {name: string; index: number} | null;
 }
 
-const probeCache = new Map<string, Promise<EntityCollectionProbe>>();
-const containerCountCache = new Map<
-  string,
-  Promise<ReadonlyMap<string, ReadonlyMap<string, number>>>
->();
+const probeCache = createSandboxCache<Promise<EntityCollectionProbe>>();
+const containerCountCache =
+  createSandboxCache<
+    Promise<ReadonlyMap<string, ReadonlyMap<string, number>>>
+  >();
 const queue: Array<() => void> = [];
 let running = 0;
 

@@ -94,12 +94,14 @@ export async function getBundleExpiration(
 export async function getSandboxStatus(
   handle: Handle,
   catToken?: string,
+  timeoutMs?: number,
 ): Promise<SandboxStatusResponse> {
   try {
-    const rpcClient = await getRpcClient(catToken, {
-      ip_addr: handle.host,
-      port: handle.port,
-    });
+    const rpcClient = await getRpcClient(
+      catToken,
+      {ip_addr: handle.host, port: handle.port},
+      timeoutMs,
+    );
     const response = await rpcClient.getSandboxStatus({handle});
     return response as SandboxStatusResponse;
   } catch (error) {

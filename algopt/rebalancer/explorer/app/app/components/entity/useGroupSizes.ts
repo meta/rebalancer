@@ -4,6 +4,7 @@ import {useEffect, useMemo, useState} from 'react';
 
 import {fetchEntityData} from '@/lib/rebalancer-explorer-api';
 import type {Handle, ProblemMetadata} from '@/lib/rebalancer-explorer-types';
+import {createSandboxCache} from '@/lib/sandbox-lifecycle';
 
 // Each count scans the object table; above this many objects they are not
 // fetched implicitly.
@@ -11,7 +12,7 @@ export const MAX_OBJECTS_TO_COUNT = 1_000_000;
 // Counts in flight at once.
 const CONCURRENCY = 4;
 
-const cache = new Map<string, Promise<number>>();
+const cache = createSandboxCache<Promise<number>>();
 const queue: Array<() => void> = [];
 let running = 0;
 

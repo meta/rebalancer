@@ -26,6 +26,10 @@ import {useRebalancerHandle} from './RebalancerHandleContext';
 
 const POLL_INTERVAL_MS = 3000;
 
+const RELOAD_NOTE =
+  'The server unloads a run after an hour without use. It is loading this ' +
+  'run again, and this page comes back when it is ready.';
+
 const STATUS_LABELS: Record<SandboxStatus, string> = {
   [SandboxStatus.NOT_LOADED]: 'NOT_LOADED',
   [SandboxStatus.LOADING]: 'LOADING',
@@ -37,11 +41,21 @@ export function WaitForSandbox({children}: {children: React.ReactNode}) {
     handle,
     loading: handleLoading,
     error: handleError,
+    reloading,
   } = useRebalancerHandle();
 
   const [status, setStatus] = useState<SandboxStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // A new handle (a reload) starts from an unknown status, so the page does
+  // not mount on the previous sandbox's LOADED.
+  const [prevHandle, setPrevHandle] = useState(handle);
+  if (handle !== prevHandle) {
+    setPrevHandle(handle);
+    setStatus(null);
+    setError(null);
+  }
 
   const clearPolling = useCallback(() => {
     if (timeoutRef.current != null) {
@@ -69,6 +83,8 @@ export function WaitForSandbox({children}: {children: React.ReactNode}) {
           ) {
             clearPolling();
           } else {
+            // nest-timer-ok: waits for the server to finish loading the
+            // sandbox, which pushes nothing; stops at LOADED or NOT_LOADED.
             timeoutRef.current = setTimeout(poll, POLL_INTERVAL_MS);
           }
         }
@@ -94,7 +110,13 @@ export function WaitForSandbox({children}: {children: React.ReactNode}) {
   }, [handle, clearPolling]);
 
   if (handleLoading) {
-    return <RunGateCard step="handle" title="Loading handle..." />;
+    return (
+      <RunGateCard
+        step="handle"
+        title={reloading ? 'Reloading the run...' : 'Loading handle...'}>
+        {reloading ? RELOAD_NOTE : undefined}
+      </RunGateCard>
+    );
   }
 
   if (handleError) {
@@ -146,8 +168,13 @@ export function WaitForSandbox({children}: {children: React.ReactNode}) {
   return (
     <RunGateCard
       step="sandbox"
-      title="Waiting for sandbox to load on the server..."
-      status={status != null ? STATUS_LABELS[status] : undefined}
-    />
+      title={
+        reloading
+          ? 'Reloading the run...'
+          : 'Waiting for sandbox to load on the server...'
+      }
+      status={status != null ? STATUS_LABELS[status] : undefined}>
+      {reloading ? RELOAD_NOTE : undefined}
+    </RunGateCard>
   );
 }
