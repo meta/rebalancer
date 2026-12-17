@@ -60,3 +60,25 @@ TEST_P(MaximizeAllocationTest, Basic) {
   // ensure all tasks are moved out of host2.
   EXPECT_EQ(0, hostToTasks["h2"].size());
 }
+
+TEST_P(MaximizeAllocationTest, NoObjects) {
+  auto solver =
+      initializeTestProblemSolver({.executorThreadCount = GetParam()});
+  solver->setObjectName("task");
+  solver->setContainerName("host");
+  solver->setAssignment(
+      std::vector<std::pair<std::string, std::vector<std::string>>>{
+          {"h0", {}},
+          {"h1", {}},
+      });
+
+  MaximizeAllocationSpec maximizeAllocationSpec;
+  maximizeAllocationSpec.scope() = "host";
+  maximizeAllocationSpec.dimension() = "task_count";
+  solver->addGoal(maximizeAllocationSpec);
+
+  solver->addSolver(makeDefaultLocalSearchSolver());
+
+  const auto solution = solver->solve();
+  EXPECT_EQ(0, *solution.finalObjective()->value());
+}

@@ -33,6 +33,9 @@ folly::coro::Task<ExprPtr> MaximizeAllocationSpecBuilder::goalCoro(
 
   auto result = const_expr(0, *universe_);
   const double objectCount = universe_->getNumObjects();
+  if (objectCount == 0) {
+    co_return result;
+  }
   const double coef = (-1.0 / objectCount);
 
   const ScopeItemFilterWrapper filter(*universe_, *spec_.filter(), scopeId);
