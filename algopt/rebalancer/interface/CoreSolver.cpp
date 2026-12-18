@@ -241,6 +241,10 @@ AssignmentSolution CoreSolver::solve(
         GenericInfo{
             .key = "using_dynamic_object_ordering",
             .value = *problemSpec.useDynamicObjectOrdering() ? 1.0 : 0.0});
+    logger->log(
+        GenericInfo{
+            .key = "thread_pool_size",
+            .value = executor ? executor->numThreads() : 1});
   }
   try {
     const algopt::treeprof::EventRecorder coreSolveEvent("CoreSolver::Solve");
