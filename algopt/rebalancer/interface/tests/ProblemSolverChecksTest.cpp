@@ -823,6 +823,14 @@ TEST_P(ProblemSolverChecksTest, GroupCapacityCheck) {
       solver->addConstraint(spec),
       "bundleConfig is only supported for GroupCapacitySpecUtilType::STEP_MOD_K");
 
+  // Test STEP_MOD_K without bundleConfig (it defines the bundle size)
+  spec = getDefaultGroupCapacitySpec();
+  spec.utilType() = GroupCapacitySpecUtilType::STEP_MOD_K;
+
+  REBALANCER_EXPECT_RUNTIME_ERROR(
+      solver->addConstraint(spec),
+      "bundleConfig is required for GroupCapacitySpecUtilType::STEP_MOD_K");
+
   // Test bundleConfig with groupLimits (only scopeItem limits are supported)
   spec = getDefaultGroupCapacitySpec();
   spec.bundleConfig().emplace();

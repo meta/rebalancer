@@ -55,6 +55,9 @@ GroupCapacitySpecBuilder::GroupCapacitySpecBuilder(
       mainGroupToContributionGroups_(getMainGroupIdToContributionGroupIds()) {
   if (auto bundleConfig = spec_.bundleConfig()) {
     perScopeItemBundleSize_ = LimitWrapper(*universe_, *bundleConfig, scopeId_);
+  } else if (*spec_.utilType() == GroupCapacitySpecUtilType::STEP_MOD_K) {
+    throw std::runtime_error(
+        "bundleConfig is required for GroupCapacitySpecUtilType::STEP_MOD_K");
   }
 }
 
@@ -252,7 +255,6 @@ folly::coro::Task<ExprPtr> GroupCapacitySpecBuilder::getDuringUtilForMainGroup(
       case GroupCapacitySpecUtilType::STEP:
         return step(util);
       case GroupCapacitySpecUtilType::STEP_MOD_K:
-        assert(perScopeItemBundleSize_.has_value());
         return step_mod_k(util, perScopeItemBundleSize_->getLimit(scopeItemId));
       default:
         throw std::runtime_error("Unhandled GroupCapacitySpecUtilType");

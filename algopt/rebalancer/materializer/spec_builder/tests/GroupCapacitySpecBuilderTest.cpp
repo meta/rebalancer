@@ -431,6 +431,17 @@ CO_TEST_P(GroupCapacitySpecBuilderTest, invalidContributionPartition) {
       "Contribution group jobMod4_0 has objects in multiple groups of partition job");
 }
 
+TEST_P(GroupCapacitySpecBuilderTest, stepModKWithoutBundleConfig) {
+  interface::GroupCapacitySpec spec;
+  spec.scope() = "host";
+  spec.partitionName() = "job";
+  spec.utilType() = interface::GroupCapacitySpecUtilType::STEP_MOD_K;
+
+  REBALANCER_EXPECT_RUNTIME_ERROR(
+      const GroupCapacitySpecBuilder specBuilder(buildUniverse(), spec),
+      "bundleConfig is required for GroupCapacitySpecUtilType::STEP_MOD_K");
+}
+
 CO_TEST_P(GroupCapacitySpecBuilderTest, TwoContributionGroupsInMainGroup) {
   co_await addPartition(
       "contribution",

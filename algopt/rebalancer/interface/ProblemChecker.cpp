@@ -535,6 +535,9 @@ void ProblemChecker::checkGroupCapacitySpec(const GroupCapacitySpec& spec) {
           limit,
           fmt::format("{}'s bundleConfig scopeItem limit", *spec.name()));
     }
+  } else if (spec.utilType() == GroupCapacitySpecUtilType::STEP_MOD_K) {
+    throw std::runtime_error(
+        "bundleConfig is required for GroupCapacitySpecUtilType::STEP_MOD_K");
   }
 }
 
