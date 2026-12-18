@@ -15,7 +15,7 @@
 #include "algopt/rebalancer/interface/standalone/BackwardCompatabilityUtils.h"
 
 #ifndef REBALANCER_OSS_BUILD
-#include "algopt/rebalancer/interface/fb/RolloutConfigDefaults.h"
+#include "algopt/rebalancer/interface/fb/RolloutConfigResolver.h"
 #endif
 #include "algopt/rebalancer/interface/thrift/ThriftUtils.h"
 
@@ -24,6 +24,7 @@
 #include <folly/Conv.h>
 #include <folly/Portability.h>
 #include <thrift/lib/cpp2/FieldRef.h>
+#include <thrift/lib/cpp2/op/Get.h>
 
 #include <algorithm>
 #include <ranges>
@@ -36,35 +37,29 @@ namespace {
 template <typename T>
 void fillMissingValue(
     apache::thrift::field_ref<T&> field,
-    const T& internalDefault) {
-  // If a saved RolloutConfig does not contain a field, use that field's
-  // current internal default.
+    const T& resolvedValue) {
+  // If a saved RolloutConfig does not contain a field, use the value that
+  // production resolves today for the problem's service and scope.
   if (!apache::thrift::is_non_optional_field_set_manually_or_by_serializer(
           field)) {
-    field = internalDefault;
+    field = resolvedValue;
   }
 }
 
-void fillMissingRolloutConfigValues(interface::RolloutConfig& config) {
-  fillMissingValue(
-      config.groupBackedDynamicDimensions(),
-      interface::kGroupBackedDynamicDimensionsRolloutDefault);
-  fillMissingValue(config.testOnlyConfig(), interface::kTestOnlyRolloutDefault);
-  fillMissingValue(
-      config.useSeparatedLocalSearchPenaltyObjective(),
-      interface::kUseSeparatedLocalSearchPenaltyObjectiveRolloutDefault);
-  fillMissingValue(
-      config.pruneOptimalSubgraphs(),
-      interface::kPruneOptimalSubgraphsRolloutDefault);
-  fillMissingValue(
-      config.useIncrementalPriorityQueueV2(),
-      interface::kUseIncrementalPriorityQueueV2RolloutDefault);
-  fillMissingValue(
-      config.useAutoParallelExecution(),
-      interface::kUseAutoParallelExecutionRolloutDefault);
-  fillMissingValue(
-      config.enableInvalidMoveFilter(),
-      interface::kEnableInvalidMoveFilterRolloutDefault);
+void fillMissingRolloutConfigValues(interface::AssignmentProblem& problem) {
+  interface::RolloutConfig resolved;
+  interface::RolloutConfigResolver::resolveProblemSolverConfigs(
+      resolved, *problem.service_(), *problem.scope());
+  interface::RolloutConfigResolver::resolveSolveConfigs(
+      resolved, *problem.service_(), *problem.scope());
+
+  auto& config = *problem.rolloutConfig();
+  apache::thrift::op::for_each_field_id<interface::RolloutConfig>(
+      [&]<class Id>(Id) {
+        fillMissingValue(
+            apache::thrift::op::get<Id>(config),
+            *apache::thrift::op::get<Id>(resolved));
+      });
 }
 #endif
 
@@ -403,7 +398,7 @@ FOLLY_POP_WARNING
 void BackwardCompatabilityUtils::possiblyModify(
     interface::AssignmentProblem& problem) {
 #ifndef REBALANCER_OSS_BUILD
-  fillMissingRolloutConfigValues(*problem.rolloutConfig());
+  fillMissingRolloutConfigValues(problem);
 #endif
   if (problem.universe()) {
     possiblyModify(*problem.universe());
