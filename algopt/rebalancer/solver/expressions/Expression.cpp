@@ -239,10 +239,6 @@ void Expression::init_unconstrained_bounds(Context& context) const {
   lowerAndUpperBounds(context);
 }
 
-int64_t Expression::getId() const {
-  return id;
-}
-
 bool Expression::needsEquivalenceSetBasedPostProcessing() const {
   return false;
 }

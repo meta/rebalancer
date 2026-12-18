@@ -148,7 +148,9 @@ class Expression {
   virtual std::vector<std::pair<Expression*, double>> get_sorted_children(
       bool descending) const;
 
-  int64_t getId() const;
+  int64_t getId() const {
+    return id;
+  }
 
   // Some expressions such as StableStayed need special handling for equivalence
   // set computation. This information will later be used to recover the object
