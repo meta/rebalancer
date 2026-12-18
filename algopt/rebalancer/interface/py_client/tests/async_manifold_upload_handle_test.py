@@ -21,6 +21,7 @@ from algopt.rebalancer.interface.py_client.ProblemSolver import (
     AsyncManifoldUploadHandle,
     ProblemSolver,
 )
+from algopt.rebalancer.interface.py_client.tests import manifold_testing
 from libfb.py.testutil import BaseFacebookTestCase
 from rebalancer.interface.thrift.Types.thrift_types import AssignmentSolution
 from rebalancer.interface.thrift.v2.ProblemSolver.thrift_types import (
@@ -37,6 +38,14 @@ from rebalancer.interface.thrift.v2.SolverSpecs.thrift_types import (
 
 class TestAsyncManifoldUploadHandle(BaseFacebookTestCase):
     """Tests for AsyncManifoldUploadHandle Python bindings."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        manifold_testing.use_fake_manifold()
+
+    def tearDown(self) -> None:
+        manifold_testing.reset_manifold_client()
+        super().tearDown()
 
     @staticmethod
     def _setup_problem(solver: ProblemSolver) -> None:
@@ -98,6 +107,8 @@ class TestAsyncManifoldUploadHandle(BaseFacebookTestCase):
 
         for run_id in run_ids:
             Manifold.deleteObj(run_id)
+            with self.assertRaises(RuntimeError):
+                Manifold.download(run_id)
 
     def test_persist_with_none_handle(self) -> None:
         """Test that persistToManifold and setManifoldBackupParams work with None handle."""
