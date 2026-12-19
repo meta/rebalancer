@@ -29,7 +29,7 @@ namespace facebook::rebalancer::explorer {
 // file path; no Manifold in OSS). Used as a SandboxStore factory.
 class FileSandboxFactory {
  public:
-  static folly::coro::Task<std::shared_ptr<ModelServer>> create(
+  static folly::coro::movable_task<std::shared_ptr<ModelServer>> create(
       std::string manifoldId);
 };
 

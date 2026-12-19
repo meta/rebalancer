@@ -15,7 +15,7 @@ TimeLogger::~TimeLogger() {
       "{} took {:.3f} seconds", name_, timer_.getSeconds());
 }
 
-folly::coro::Task<std::unique_ptr<ProblemMetadataResponse>>
+folly::coro::movable_task<std::unique_ptr<ProblemMetadataResponse>>
 RebalancerExplorerHandlerBase::co_getProblemMetadataV2(
     std::unique_ptr<Handle> handle) {
   [[maybe_unused]] const TimeLogger logger("getProblemMetadataV2");
@@ -25,7 +25,7 @@ RebalancerExplorerHandlerBase::co_getProblemMetadataV2(
   co_return std::move(response);
 }
 
-folly::coro::Task<std::unique_ptr<DataResponse>>
+folly::coro::movable_task<std::unique_ptr<DataResponse>>
 RebalancerExplorerHandlerBase::co_getDataV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<DataRequest> request) {
@@ -36,7 +36,7 @@ RebalancerExplorerHandlerBase::co_getDataV2(
   co_return std::move(response);
 }
 
-folly::coro::Task<std::unique_ptr<EvaluateResponse>>
+folly::coro::movable_task<std::unique_ptr<EvaluateResponse>>
 RebalancerExplorerHandlerBase::co_evaluateV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<EvaluateRequest> request) {
@@ -47,7 +47,7 @@ RebalancerExplorerHandlerBase::co_evaluateV2(
   co_return std::move(response);
 }
 
-folly::coro::Task<std::unique_ptr<Result>>
+folly::coro::movable_task<std::unique_ptr<Result>>
 RebalancerExplorerHandlerBase::co_evaluateMetricCollection(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<DataRequest> dataRequest,
@@ -62,7 +62,7 @@ RebalancerExplorerHandlerBase::co_evaluateMetricCollection(
   co_return std::make_unique<Result>(std::move(table));
 }
 
-folly::coro::Task<std::unique_ptr<GoalSpecResponse>>
+folly::coro::movable_task<std::unique_ptr<GoalSpecResponse>>
 RebalancerExplorerHandlerBase::co_getGoalSpecV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<GoalSpecRequest> request) {
@@ -73,7 +73,7 @@ RebalancerExplorerHandlerBase::co_getGoalSpecV2(
   co_return std::move(response);
 }
 
-folly::coro::Task<std::unique_ptr<ConstraintSpecResponse>>
+folly::coro::movable_task<std::unique_ptr<ConstraintSpecResponse>>
 RebalancerExplorerHandlerBase::co_getConstraintSpecV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<ConstraintSpecRequest> request) {
@@ -84,7 +84,7 @@ RebalancerExplorerHandlerBase::co_getConstraintSpecV2(
   co_return std::move(response);
 }
 
-folly::coro::Task<std::unique_ptr<TypeaheadResponse>>
+folly::coro::movable_task<std::unique_ptr<TypeaheadResponse>>
 RebalancerExplorerHandlerBase::co_getTypeaheadV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<TypeaheadRequest> request) {
@@ -94,7 +94,7 @@ RebalancerExplorerHandlerBase::co_getTypeaheadV2(
   co_return std::make_unique<TypeaheadResponse>(std::move(result));
 }
 
-folly::coro::Task<std::unique_ptr<MovesBetweenAssignmentsResponse>>
+folly::coro::movable_task<std::unique_ptr<MovesBetweenAssignmentsResponse>>
 RebalancerExplorerHandlerBase::co_getMovesBetweenAssignmentsV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<MovesBetweenAssignmentsRequest> request) {
@@ -105,7 +105,7 @@ RebalancerExplorerHandlerBase::co_getMovesBetweenAssignmentsV2(
       std::move(result));
 }
 
-folly::coro::Task<std::unique_ptr<TreeNodeResponse>>
+folly::coro::movable_task<std::unique_ptr<TreeNodeResponse>>
 RebalancerExplorerHandlerBase::co_getTreeNodeV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<TreeNodeRequest> request) {
@@ -115,7 +115,7 @@ RebalancerExplorerHandlerBase::co_getTreeNodeV2(
   co_return std::make_unique<TreeNodeResponse>(std::move(result));
 }
 
-folly::coro::Task<std::unique_ptr<MetricDistributionResponse>>
+folly::coro::movable_task<std::unique_ptr<MetricDistributionResponse>>
 RebalancerExplorerHandlerBase::co_getMetricDistributionV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<MetricDistributionRequest> request) {
@@ -125,7 +125,7 @@ RebalancerExplorerHandlerBase::co_getMetricDistributionV2(
   co_return std::make_unique<MetricDistributionResponse>(std::move(result));
 }
 
-folly::coro::Task<std::unique_ptr<LocalSearchProfilesResponse>>
+folly::coro::movable_task<std::unique_ptr<LocalSearchProfilesResponse>>
 RebalancerExplorerHandlerBase::co_getLocalSearchProfilesV2(
     std::unique_ptr<Handle> handle) {
   [[maybe_unused]] const TimeLogger logger("getLocalSearchProfilesV2");
@@ -135,7 +135,7 @@ RebalancerExplorerHandlerBase::co_getLocalSearchProfilesV2(
   co_return std::move(response);
 }
 
-folly::coro::Task<std::unique_ptr<LocalSearchStagesResponse>>
+folly::coro::movable_task<std::unique_ptr<LocalSearchStagesResponse>>
 RebalancerExplorerHandlerBase::co_getLocalSearchStagesV2(
     std::unique_ptr<Handle> handle) {
   [[maybe_unused]] const TimeLogger logger("getLocalSearchStagesV2");
@@ -145,7 +145,7 @@ RebalancerExplorerHandlerBase::co_getLocalSearchStagesV2(
   co_return std::move(response);
 }
 
-folly::coro::Task<std::unique_ptr<TupleTrajectoryResponse>>
+folly::coro::movable_task<std::unique_ptr<TupleTrajectoryResponse>>
 RebalancerExplorerHandlerBase::co_getTupleTrajectoryV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<TrajectoryRequest> request) {
@@ -155,7 +155,7 @@ RebalancerExplorerHandlerBase::co_getTupleTrajectoryV2(
       backend->getTupleTrajectory(*request));
 }
 
-folly::coro::Task<std::unique_ptr<ObjectiveTrajectoryResponse>>
+folly::coro::movable_task<std::unique_ptr<ObjectiveTrajectoryResponse>>
 RebalancerExplorerHandlerBase::co_getObjectiveTrajectoryV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<TrajectoryRequest> request) {
@@ -165,7 +165,7 @@ RebalancerExplorerHandlerBase::co_getObjectiveTrajectoryV2(
       backend->getObjectiveTrajectory(*request));
 }
 
-folly::coro::Task<std::unique_ptr<EditProblemResponse>>
+folly::coro::movable_task<std::unique_ptr<EditProblemResponse>>
 RebalancerExplorerHandlerBase::co_editProblemV2(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<EditProblemRequest> request) {
@@ -175,7 +175,7 @@ RebalancerExplorerHandlerBase::co_editProblemV2(
   co_return std::make_unique<EditProblemResponse>(std::move(result));
 }
 
-folly::coro::Task<std::unique_ptr<ExportTableResponse>>
+folly::coro::movable_task<std::unique_ptr<ExportTableResponse>>
 RebalancerExplorerHandlerBase::co_exportTable(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<ExportTableRequest> request) {
@@ -185,7 +185,7 @@ RebalancerExplorerHandlerBase::co_exportTable(
   co_return std::make_unique<ExportTableResponse>(std::move(result));
 }
 
-folly::coro::Task<std::unique_ptr<MoveSetsResponse>>
+folly::coro::movable_task<std::unique_ptr<MoveSetsResponse>>
 RebalancerExplorerHandlerBase::co_getMoveSets(
     std::unique_ptr<Handle> handle,
     std::unique_ptr<MoveSetsRequest> request) {

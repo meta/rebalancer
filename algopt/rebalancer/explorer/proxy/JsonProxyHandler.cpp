@@ -142,18 +142,18 @@ std::string toJson(const T& obj) {
 // One entry per Thrift method. Each parses its named arguments out of the JSON
 // body, awaits the backend RPC, and serializes the response back to JSON.
 // Stateless so they can be stored as plain function pointers.
-using MethodFn = folly::coro::Task<std::string> (*)(
+using MethodFn = folly::coro::movable_task<std::string> (*)(
     ExplorerClient&,
     const folly::dynamic&,
     RpcOptions&);
 
-folly::coro::Task<std::string>
+folly::coro::movable_task<std::string>
 mGetHandle(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto request = parseArg<HandleRequest>(b, "request");
   co_return toJson(co_await c.co_getHandle(o, request));
 }
 
-folly::coro::Task<std::string> mGetBundleExpiration(
+folly::coro::movable_task<std::string> mGetBundleExpiration(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -161,7 +161,7 @@ folly::coro::Task<std::string> mGetBundleExpiration(
   co_return toJson(co_await c.co_getBundleExpiration(o, handle));
 }
 
-folly::coro::Task<std::string> mExtendBundleExpiration(
+folly::coro::movable_task<std::string> mExtendBundleExpiration(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -171,13 +171,13 @@ folly::coro::Task<std::string> mExtendBundleExpiration(
       co_await c.co_extendBundleExpiration(o, handle, secondsFromNow));
 }
 
-folly::coro::Task<std::string>
+folly::coro::movable_task<std::string>
 mGetSandboxStatus(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto handle = parseArg<Handle>(b, "handle");
   co_return toJson(co_await c.co_getSandboxStatus(o, handle));
 }
 
-folly::coro::Task<std::string> mGetProblemMetadataV2(
+folly::coro::movable_task<std::string> mGetProblemMetadataV2(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -185,21 +185,21 @@ folly::coro::Task<std::string> mGetProblemMetadataV2(
   co_return toJson(co_await c.co_getProblemMetadataV2(o, handle));
 }
 
-folly::coro::Task<std::string>
+folly::coro::movable_task<std::string>
 mGetDataV2(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto handle = parseArg<Handle>(b, "handle");
   auto request = parseArg<DataRequest>(b, "request");
   co_return toJson(co_await c.co_getDataV2(o, handle, request));
 }
 
-folly::coro::Task<std::string>
+folly::coro::movable_task<std::string>
 mEvaluateV2(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto handle = parseArg<Handle>(b, "handle");
   auto request = parseArg<EvaluateRequest>(b, "request");
   co_return toJson(co_await c.co_evaluateV2(o, handle, request));
 }
 
-folly::coro::Task<std::string> mEvaluateMetricCollection(
+folly::coro::movable_task<std::string> mEvaluateMetricCollection(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -212,14 +212,14 @@ folly::coro::Task<std::string> mEvaluateMetricCollection(
           o, handle, request, evaluateRequestA, evaluateRequestB));
 }
 
-folly::coro::Task<std::string>
+folly::coro::movable_task<std::string>
 mGetGoalSpecV2(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto handle = parseArg<Handle>(b, "handle");
   auto request = parseArg<GoalSpecRequest>(b, "request");
   co_return toJson(co_await c.co_getGoalSpecV2(o, handle, request));
 }
 
-folly::coro::Task<std::string> mGetConstraintSpecV2(
+folly::coro::movable_task<std::string> mGetConstraintSpecV2(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -228,14 +228,14 @@ folly::coro::Task<std::string> mGetConstraintSpecV2(
   co_return toJson(co_await c.co_getConstraintSpecV2(o, handle, request));
 }
 
-folly::coro::Task<std::string>
+folly::coro::movable_task<std::string>
 mGetTypeaheadV2(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto handle = parseArg<Handle>(b, "handle");
   auto request = parseArg<TypeaheadRequest>(b, "request");
   co_return toJson(co_await c.co_getTypeaheadV2(o, handle, request));
 }
 
-folly::coro::Task<std::string> mGetMovesBetweenAssignmentsV2(
+folly::coro::movable_task<std::string> mGetMovesBetweenAssignmentsV2(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -245,14 +245,14 @@ folly::coro::Task<std::string> mGetMovesBetweenAssignmentsV2(
       co_await c.co_getMovesBetweenAssignmentsV2(o, handle, request));
 }
 
-folly::coro::Task<std::string>
+folly::coro::movable_task<std::string>
 mGetTreeNodeV2(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto handle = parseArg<Handle>(b, "handle");
   auto request = parseArg<TreeNodeRequest>(b, "request");
   co_return toJson(co_await c.co_getTreeNodeV2(o, handle, request));
 }
 
-folly::coro::Task<std::string> mGetMetricDistributionV2(
+folly::coro::movable_task<std::string> mGetMetricDistributionV2(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -261,7 +261,7 @@ folly::coro::Task<std::string> mGetMetricDistributionV2(
   co_return toJson(co_await c.co_getMetricDistributionV2(o, handle, request));
 }
 
-folly::coro::Task<std::string> mGetLocalSearchProfilesV2(
+folly::coro::movable_task<std::string> mGetLocalSearchProfilesV2(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -269,7 +269,7 @@ folly::coro::Task<std::string> mGetLocalSearchProfilesV2(
   co_return toJson(co_await c.co_getLocalSearchProfilesV2(o, handle));
 }
 
-folly::coro::Task<std::string> mGetLocalSearchStagesV2(
+folly::coro::movable_task<std::string> mGetLocalSearchStagesV2(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -277,7 +277,7 @@ folly::coro::Task<std::string> mGetLocalSearchStagesV2(
   co_return toJson(co_await c.co_getLocalSearchStagesV2(o, handle));
 }
 
-folly::coro::Task<std::string> mGetTupleTrajectoryV2(
+folly::coro::movable_task<std::string> mGetTupleTrajectoryV2(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -286,7 +286,7 @@ folly::coro::Task<std::string> mGetTupleTrajectoryV2(
   co_return toJson(co_await c.co_getTupleTrajectoryV2(o, handle, request));
 }
 
-folly::coro::Task<std::string> mGetObjectiveTrajectoryV2(
+folly::coro::movable_task<std::string> mGetObjectiveTrajectoryV2(
     ExplorerClient& c,
     const folly::dynamic& b,
     RpcOptions& o) {
@@ -295,21 +295,21 @@ folly::coro::Task<std::string> mGetObjectiveTrajectoryV2(
   co_return toJson(co_await c.co_getObjectiveTrajectoryV2(o, handle, request));
 }
 
-folly::coro::Task<std::string>
+folly::coro::movable_task<std::string>
 mGetMoveSets(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto handle = parseArg<Handle>(b, "handle");
   auto request = parseArg<MoveSetsRequest>(b, "request");
   co_return toJson(co_await c.co_getMoveSets(o, handle, request));
 }
 
-folly::coro::Task<std::string>
+folly::coro::movable_task<std::string>
 mEditProblemV2(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto handle = parseArg<Handle>(b, "handle");
   auto request = parseArg<EditProblemRequest>(b, "request");
   co_return toJson(co_await c.co_editProblemV2(o, handle, request));
 }
 
-folly::coro::Task<std::string>
+folly::coro::movable_task<std::string>
 mExportTable(ExplorerClient& c, const folly::dynamic& b, RpcOptions& o) {
   auto handle = parseArg<Handle>(b, "handle");
   auto request = parseArg<ExportTableRequest>(b, "request");
@@ -347,7 +347,7 @@ const std::unordered_map<std::string, MethodFn>& methodTable() {
 // backend, parses the request body, and runs the matching RPC. Throws
 // ProxyHttpError for client errors; other exceptions surface as backend
 // failures.
-folly::coro::Task<std::string> proxyCall(
+folly::coro::movable_task<std::string> proxyCall(
     const ProxyConfig* config,
     folly::EventBase* backendEvb,
     std::string method,

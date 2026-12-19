@@ -26,7 +26,7 @@ TableStore::TableStore(
   }
 }
 
-folly::coro::Task<const Table&> TableStore::get(
+folly::coro::movable_task<const Table&> TableStore::get(
     const std::string& tableName) const {
   const auto* table = co_await tryGet(tableName);
   if (!table) {
@@ -35,7 +35,7 @@ folly::coro::Task<const Table&> TableStore::get(
   co_return *table;
 }
 
-folly::coro::Task<const Table*> TableStore::tryGet(
+folly::coro::movable_task<const Table*> TableStore::tryGet(
     const std::string& tableName) const {
   const auto* entryPtr = folly::get_ptr(tableNameToEntry_, tableName);
   if (!entryPtr) {

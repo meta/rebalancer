@@ -18,20 +18,23 @@ namespace facebook::rebalancer::explorer {
 
 class TableStore {
  public:
-  using BuildTaskMap = entities::Map<std::string, folly::coro::Task<Table>>;
+  using BuildTaskMap =
+      entities::Map<std::string, folly::coro::movable_task<Table>>;
 
   TableStore(
       std::shared_ptr<folly::Executor> executor,
       BuildTaskMap tableNameToBuildTask);
-  folly::coro::Task<const Table&> get(const std::string& tableName) const;
-  folly::coro::Task<const Table*> tryGet(const std::string& tableName) const;
+  folly::coro::movable_task<const Table&> get(
+      const std::string& tableName) const;
+  folly::coro::movable_task<const Table*> tryGet(
+      const std::string& tableName) const;
 
  private:
   struct Entry {
-    explicit Entry(folly::coro::Task<Table> task)
+    explicit Entry(folly::coro::movable_task<Table> task)
         : buildTask(std::move(task)) {}
 
-    folly::coro::Task<Table> buildTask;
+    folly::coro::movable_task<Table> buildTask;
     std::atomic<bool> buildStarted{false};
     folly::coro::SharedPromise<std::shared_ptr<const Table>> table;
   };

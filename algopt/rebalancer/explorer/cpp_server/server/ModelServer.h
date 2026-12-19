@@ -94,9 +94,9 @@ class ModelServer {
   ~ModelServer();
 
   // query model
-  folly::coro::Task<Result> getData(const Query& query) const;
+  folly::coro::movable_task<Result> getData(const Query& query) const;
 
-  folly::coro::Task<TypeaheadResponse> getTypeahead(
+  folly::coro::movable_task<TypeaheadResponse> getTypeahead(
       const TypeaheadRequest& request) const;
 
   ProblemMetadata getProblemMetadata() const;
@@ -104,7 +104,7 @@ class ModelServer {
   MovesBetweenAssignmentsResponse getMovesBetweenAssignments(
       const MovesBetweenAssignmentsRequest& request) const;
 
-  folly::coro::Task<MetricDistributionResponse> getMetricDistribution(
+  folly::coro::movable_task<MetricDistributionResponse> getMetricDistribution(
       const MetricDistributionRequest& request) const;
 
   std::vector<interface::LocalSearchProfile> getLocalSearchProfiles() const;
@@ -133,7 +133,7 @@ class ModelServer {
 
   EditProblemResponse editProblem(const EditProblemRequest& request) const;
 
-  folly::coro::Task<ExportTableResponse> exportTable(
+  folly::coro::movable_task<ExportTableResponse> exportTable(
       const ExportTableRequest& request) const;
 
   int getExpressionCount() const;

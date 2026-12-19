@@ -28,13 +28,13 @@ StandaloneExplorerServiceHandler::StandaloneExplorerServiceHandler(
     int32_t port)
     : host_(std::move(host)), port_(port) {}
 
-folly::coro::Task<std::shared_ptr<const ModelServer>>
+folly::coro::movable_task<std::shared_ptr<const ModelServer>>
 StandaloneExplorerServiceHandler::getBackend(const Handle& handle) {
   // Throws if not loaded yet; clients poll getSandboxStatus() until LOADED.
   co_return co_await store_.getSandbox(*handle.manifoldId());
 }
 
-folly::coro::Task<std::unique_ptr<HandleResponse>>
+folly::coro::movable_task<std::unique_ptr<HandleResponse>>
 StandaloneExplorerServiceHandler::co_getHandle(
     std::unique_ptr<HandleRequest> request) {
   auto response = std::make_unique<HandleResponse>();
@@ -49,7 +49,7 @@ StandaloneExplorerServiceHandler::co_getHandle(
   co_return response;
 }
 
-folly::coro::Task<std::unique_ptr<SandboxStatusResponse>>
+folly::coro::movable_task<std::unique_ptr<SandboxStatusResponse>>
 StandaloneExplorerServiceHandler::co_getSandboxStatus(
     std::unique_ptr<Handle> handle) {
   auto response = std::make_unique<SandboxStatusResponse>();
@@ -57,7 +57,7 @@ StandaloneExplorerServiceHandler::co_getSandboxStatus(
   co_return response;
 }
 
-folly::coro::Task<std::unique_ptr<ServerStatus>>
+folly::coro::movable_task<std::unique_ptr<ServerStatus>>
 StandaloneExplorerServiceHandler::co_getServerStatus() {
   auto response = std::make_unique<ServerStatus>();
 

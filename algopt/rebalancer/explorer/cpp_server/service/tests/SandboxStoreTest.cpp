@@ -32,7 +32,7 @@ class SandboxLoadError : public std::runtime_error {
 
 class FakeSandboxFactory {
  public:
-  folly::coro::Task<std::shared_ptr<FakeSandbox>> create(std::string) {
+  folly::coro::movable_task<std::shared_ptr<FakeSandbox>> create(std::string) {
     totalLoads_.fetch_add(1);
     const int current = concurrentLoads_.fetch_add(1) + 1;
     // Atomic fetch-max so a concurrent peak is never lost (no std fetch_max).
@@ -72,7 +72,8 @@ using TestSandboxStore = SandboxStore<FakeSandboxFactory, FakeSandbox>;
 
 class FailingSandboxFactory {
  public:
-  static folly::coro::Task<std::shared_ptr<FakeSandbox>> create(std::string) {
+  static folly::coro::movable_task<std::shared_ptr<FakeSandbox>> create(
+      std::string) {
     totalLoads_.fetch_add(1);
     throw SandboxLoadError("test sandbox load failed");
     co_return nullptr;
@@ -94,7 +95,8 @@ using FailingSandboxStore = SandboxStore<FailingSandboxFactory, FakeSandbox>;
 
 class ControlledFailingSandboxFactory {
  public:
-  static folly::coro::Task<std::shared_ptr<FakeSandbox>> create(std::string) {
+  static folly::coro::movable_task<std::shared_ptr<FakeSandbox>> create(
+      std::string) {
     co_await failureGate_;
     throw SandboxLoadError("delayed sandbox load failed");
   }
@@ -116,7 +118,8 @@ using ControlledFailingSandboxStore =
 
 class ControlledSuccessfulSandboxFactory {
  public:
-  static folly::coro::Task<std::shared_ptr<FakeSandbox>> create(std::string) {
+  static folly::coro::movable_task<std::shared_ptr<FakeSandbox>> create(
+      std::string) {
     co_await loadGate_;
     co_return std::make_shared<FakeSandbox>();
   }
@@ -138,7 +141,8 @@ using ControlledSuccessfulSandboxStore =
 
 class FailOnceSandboxFactory {
  public:
-  static folly::coro::Task<std::shared_ptr<FakeSandbox>> create(std::string) {
+  static folly::coro::movable_task<std::shared_ptr<FakeSandbox>> create(
+      std::string) {
     if (totalLoads_.fetch_add(1) == 0) {
       throw std::runtime_error("first load failed");
     }
@@ -167,7 +171,7 @@ class StatefulCompoundKeyFactory {
       std::shared_ptr<std::atomic<int>> totalLoads)
       : totalLoads_(std::move(totalLoads)) {}
 
-  folly::coro::Task<std::shared_ptr<FakeSandbox>> create(CompoundKey) {
+  folly::coro::movable_task<std::shared_ptr<FakeSandbox>> create(CompoundKey) {
     totalLoads_->fetch_add(1);
     co_return std::make_shared<FakeSandbox>();
   }

@@ -10,16 +10,16 @@ class ExplorerServerHandler : public RebalancerExplorerHandlerBase {
  public:
   explicit ExplorerServerHandler(std::shared_ptr<ModelServer> modelServer);
 
-  folly::coro::Task<std::unique_ptr<HandleResponse>> co_getHandle(
+  folly::coro::movable_task<std::unique_ptr<HandleResponse>> co_getHandle(
       std::unique_ptr<HandleRequest> request) override;
 
-  folly::coro::Task<std::unique_ptr<SandboxStatusResponse>> co_getSandboxStatus(
-      std::unique_ptr<Handle> handle) override;
+  folly::coro::movable_task<std::unique_ptr<SandboxStatusResponse>>
+  co_getSandboxStatus(std::unique_ptr<Handle> handle) override;
 
-  folly::coro::Task<std::unique_ptr<ServerStatus>> co_getServerStatus()
+  folly::coro::movable_task<std::unique_ptr<ServerStatus>> co_getServerStatus()
       override;
 
-  folly::coro::Task<std::shared_ptr<const ModelServer>> getBackend(
+  folly::coro::movable_task<std::shared_ptr<const ModelServer>> getBackend(
       const Handle& /* handle */) override;
 
  private:

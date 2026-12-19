@@ -1626,7 +1626,7 @@ TEST_F(ModelServerTest, GetDataUnknownEntityThrows) {
 CO_TEST_F(ModelServerTest, SupportsConcurrentAndRepeatedTableQueries) {
   const auto query = TestUtils::prepareQuery("host", std::vector<FilterRule>{});
   constexpr std::size_t kRequestCount = 100;
-  std::vector<folly::coro::Task<Result>> requests;
+  std::vector<folly::coro::movable_task<Result>> requests;
   requests.reserve(kRequestCount);
   for ([[maybe_unused]] const auto _ : folly::irange(kRequestCount)) {
     requests.push_back(model->getData(query));

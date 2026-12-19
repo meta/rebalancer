@@ -42,7 +42,7 @@ std::optional<ServerAddr> selectBestServer(
 //   2. Otherwise pick the least-loaded server (see selectBestServer).
 //   3. Return `std::nullopt` if discovery fails or no server responds, so the
 //      caller falls back to default ServiceRouter routing.
-folly::coro::Task<std::optional<ServerAddr>> resolveTargetServer(
+folly::coro::movable_task<std::optional<ServerAddr>> resolveTargetServer(
     std::string tier = std::string(kSmcTier),
     std::optional<std::string> manifoldId = std::nullopt,
     int timeoutMs = kStatusTimeoutMs);

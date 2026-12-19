@@ -171,7 +171,7 @@ class SandboxStore {
     }
   }
 
-  folly::coro::Task<std::shared_ptr<Sandbox>> getOrLoadSandbox(
+  folly::coro::movable_task<std::shared_ptr<Sandbox>> getOrLoadSandbox(
       SandboxKey key,
       std::string clientId = "") {
     if (shuttingDown_) {
@@ -191,7 +191,7 @@ class SandboxStore {
     co_return sandbox;
   }
 
-  folly::coro::Task<std::shared_ptr<Sandbox>> getSandbox(
+  folly::coro::movable_task<std::shared_ptr<Sandbox>> getSandbox(
       const SandboxKey& key) {
     const auto holder = findSandboxHolder(key);
     if (holder == nullptr ||
@@ -377,7 +377,7 @@ class SandboxStore {
     }
   }
 
-  folly::coro::Task<void> loadSandbox(
+  folly::coro::movable_task<void> loadSandbox(
       SandboxKey key,
       std::string clientId,
       std::shared_ptr<SandboxHolder> holder) {
@@ -528,7 +528,7 @@ class SandboxStore {
     }
   }
 
-  folly::coro::Task<void> dropInactiveSandboxes(
+  folly::coro::movable_task<void> dropInactiveSandboxes(
       folly::CancellationToken token) {
     while (!token.isCancellationRequested()) {
       co_await folly::coro::sleepReturnEarlyOnCancel(

@@ -32,7 +32,7 @@ pinnedClient(const std::string& tier, const ServerAddr& addr, int timeoutMs) {
 }
 
 // Query one server's load, returning std::nullopt if it is unreachable.
-folly::coro::Task<std::optional<ServerStatus>>
+folly::coro::movable_task<std::optional<ServerStatus>>
 probeStatus(std::string tier, ServerAddr addr, int timeoutMs) {
   try {
     auto client = pinnedClient(tier, addr, timeoutMs);
@@ -46,7 +46,7 @@ probeStatus(std::string tier, ServerAddr addr, int timeoutMs) {
 
 // Rank a server for a manifoldId by its sandbox status: 2 = already loaded,
 // 1 = exists but loading/errored, 0 = not loaded or unreachable.
-folly::coro::Task<int> probePriority(
+folly::coro::movable_task<int> probePriority(
     std::string tier,
     ServerAddr addr,
     std::string manifoldId,
@@ -91,12 +91,12 @@ std::vector<ServerAddr> discoverServers(const std::string& tier) {
   return addrs;
 }
 
-folly::coro::Task<std::optional<ServerAddr>> findAlreadyLoaded(
+folly::coro::movable_task<std::optional<ServerAddr>> findAlreadyLoaded(
     const std::string& tier,
     const std::vector<ServerAddr>& addrs,
     const std::string& manifoldId,
     int timeoutMs) {
-  std::vector<folly::coro::Task<int>> tasks;
+  std::vector<folly::coro::movable_task<int>> tasks;
   tasks.reserve(addrs.size());
   for (const auto& addr : addrs) {
     tasks.push_back(probePriority(tier, addr, manifoldId, timeoutMs));
@@ -139,7 +139,7 @@ std::optional<ServerAddr> selectBestServer(
   return best;
 }
 
-folly::coro::Task<std::optional<ServerAddr>> resolveTargetServer(
+folly::coro::movable_task<std::optional<ServerAddr>> resolveTargetServer(
     std::string tier,
     std::optional<std::string> manifoldId,
     int timeoutMs) {
@@ -156,7 +156,7 @@ folly::coro::Task<std::optional<ServerAddr>> resolveTargetServer(
     }
   }
 
-  std::vector<folly::coro::Task<std::optional<ServerStatus>>> tasks;
+  std::vector<folly::coro::movable_task<std::optional<ServerStatus>>> tasks;
   tasks.reserve(addrs.size());
   for (const auto& addr : addrs) {
     tasks.push_back(probeStatus(tier, addr, timeoutMs));

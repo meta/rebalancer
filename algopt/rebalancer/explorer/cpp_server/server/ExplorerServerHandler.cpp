@@ -11,24 +11,24 @@ ExplorerServerHandler::ExplorerServerHandler(
     std::shared_ptr<ModelServer> modelServer)
     : modelServer_(std::move(modelServer)) {}
 
-folly::coro::Task<std::shared_ptr<const ModelServer>>
+folly::coro::movable_task<std::shared_ptr<const ModelServer>>
 ExplorerServerHandler::getBackend(const Handle& /*handle*/) {
   co_return modelServer_;
 }
 
-folly::coro::Task<std::unique_ptr<HandleResponse>>
+folly::coro::movable_task<std::unique_ptr<HandleResponse>>
 ExplorerServerHandler::co_getHandle(
     std::unique_ptr<HandleRequest> /*request*/) {
   throw std::runtime_error("co_getHandle() is not supported in local server");
 }
 
-folly::coro::Task<std::unique_ptr<SandboxStatusResponse>>
+folly::coro::movable_task<std::unique_ptr<SandboxStatusResponse>>
 ExplorerServerHandler::co_getSandboxStatus(std::unique_ptr<Handle> /*handle*/) {
   throw std::runtime_error(
       "co_getSandboxStatus() is not supported in local server");
 }
 
-folly::coro::Task<std::unique_ptr<ServerStatus>>
+folly::coro::movable_task<std::unique_ptr<ServerStatus>>
 ExplorerServerHandler::co_getServerStatus() {
   throw std::runtime_error(
       "co_getServerStatus() is not supported in local server");

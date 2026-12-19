@@ -57,8 +57,8 @@ std::string resolveBundlePath(const std::string& manifoldId) {
 
 } // namespace
 
-folly::coro::Task<std::shared_ptr<ModelServer>> FileSandboxFactory::create(
-    std::string manifoldId) {
+folly::coro::movable_task<std::shared_ptr<ModelServer>>
+FileSandboxFactory::create(std::string manifoldId) {
   const auto path = resolveBundlePath(manifoldId);
   std::string content;
   if (!folly::readFile(path.c_str(), content)) {

@@ -68,7 +68,7 @@ struct ObjectAssignments {
 
 struct NamedTableBuildTask {
   std::string tableName;
-  folly::coro::Task<Table> buildTask;
+  folly::coro::movable_task<Table> buildTask;
 };
 
 struct TableStoreBuildResult {
@@ -242,7 +242,7 @@ static std::vector<std::shared_ptr<const Column>> buildPartitionCols(
   return columns;
 }
 
-static folly::coro::Task<Table> buildDynamicDimensionTable(
+static folly::coro::movable_task<Table> buildDynamicDimensionTable(
     std::shared_ptr<const Universe> universePtr,
     const DimensionId dimensionId,
     const int scalarIndex,
@@ -558,7 +558,7 @@ getScopeItemToInitialAndFinalRelativeUtils(
 }
 
 template <typename RowKey>
-static folly::coro::Task<std::vector<std::shared_ptr<const Column>>>
+static folly::coro::movable_task<std::vector<std::shared_ptr<const Column>>>
 buildUtilizationCols(
     const TableBuilder<RowKey>& builder,
     const Universe& universe,
@@ -713,7 +713,7 @@ static std::shared_ptr<const Column> buildScopeNameColumn(
       });
 }
 
-static folly::coro::Task<Table> buildContainerTable(
+static folly::coro::movable_task<Table> buildContainerTable(
     std::shared_ptr<const Universe> universePtr,
     std::shared_ptr<const ObjectAssignments> objectAssignments,
     std::shared_ptr<algopt::treeprof::ExecutorWrapper> executor) {
@@ -740,7 +740,7 @@ static folly::coro::Task<Table> buildContainerTable(
   co_return builder.build();
 }
 
-static folly::coro::Task<Table> buildScopeTable(
+static folly::coro::movable_task<Table> buildScopeTable(
     std::shared_ptr<const Universe> universePtr,
     const ScopeId scopeId,
     std::shared_ptr<const ObjectAssignments> objectAssignments,
@@ -783,7 +783,7 @@ static std::vector<NamedTableBuildTask> buildDynamicDimensionTableTasks(
   return tasks;
 }
 
-static folly::coro::Task<DynamicObjectDimensionColumns>
+static folly::coro::movable_task<DynamicObjectDimensionColumns>
 buildDynamicObjectDimensionColumnsAsync(
     const TableBuilder<ObjectId>& builder,
     const Universe& universe,
@@ -831,7 +831,7 @@ buildDynamicObjectDimensionColumnsAsync(
       .source = std::move(source), .destination = std::move(destination)};
 }
 
-static folly::coro::Task<std::vector<DynamicObjectDimensionColumns>>
+static folly::coro::movable_task<std::vector<DynamicObjectDimensionColumns>>
 buildAllDynamicObjectDimensionColumnsAsync(
     const TableBuilder<ObjectId>& builder,
     const Universe& universe,
@@ -840,7 +840,8 @@ buildAllDynamicObjectDimensionColumnsAsync(
   const algopt::treeprof::EventRecorder event(
       "Build dynamic object dimension cols async");
 
-  std::vector<folly::coro::TaskWithExecutor<DynamicObjectDimensionColumns>>
+  std::vector<
+      folly::coro::movable_task_with_executor<DynamicObjectDimensionColumns>>
       tasks;
 
   const auto& objects = universe.getObjects();
@@ -868,7 +869,7 @@ buildAllDynamicObjectDimensionColumnsAsync(
   co_return co_await folly::coro::collectAllRange(std::move(tasks));
 }
 
-static folly::coro::Task<Table> buildObjectTable(
+static folly::coro::movable_task<Table> buildObjectTable(
     std::shared_ptr<const Universe> universePtr,
     std::shared_ptr<const ObjectAssignments> objectAssignmentsPtr,
     std::shared_ptr<const EquivalenceSetsData> equivalenceSetsDataPtr,
@@ -907,7 +908,7 @@ static TableStoreBuildResult buildTableStore(
   TableStore::BuildTaskMap tableNameToBuildTask;
   const auto addTable = [&tableNameToBuildTask](
                             const std::string& tableName,
-                            folly::coro::Task<Table> buildTask) {
+                            folly::coro::movable_task<Table> buildTask) {
     const auto [it, inserted] =
         tableNameToBuildTask.emplace(tableName, std::move(buildTask));
     if (!inserted) {
