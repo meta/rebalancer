@@ -1187,6 +1187,12 @@ void ProblemChecker::addSpec(const RoutingLatencySpec& spec) {
         "The field 'metric' in RoutingLatencySpec is deprecated; use `RoutingLatencySpec.latencyMetric` instead");
   }
 
+  if (auto weight = spec.includeWeightedAvgLatencyMetricIfLimitViolated()) {
+    checkNonNegativeValue(
+        *weight,
+        "includeWeightedAvgLatencyMetricIfLimitViolated of RoutingLatencySpec");
+  }
+
   auto& metric = *spec.latencyMetric();
   if (*metric.type() == interface::RoutingLatencyMetric::PERCENTILE) {
     if (!metric.percentile()) {

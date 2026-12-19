@@ -493,6 +493,32 @@ TEST_P(RoutingLatencyTest, BasicP99) {
   }
 }
 
+TEST_P(RoutingLatencyTest, NegativeWeightForExtraAvgLatency) {
+  // Both services exceed the latency limit 0: their P99 latencies are 10ms and
+  // 50ms and their average latencies 9.95ms and 45ms (see BasicP99).
+  auto metric = thriftUtils::makeRoutingLatencyMetric(
+      interface::RoutingLatencyMetric::PERCENTILE, 99);
+  const auto setUp = [&]() {
+    setUpProblem(
+        false,
+        metric,
+        std::nullopt,
+        0.0 /*globalLimit*/,
+        -2.0 /*weightForExtraAvgLatency*/);
+  };
+
+  if (includeAvgLatencyMetricIfViolated()) {
+    EXPECT_THAT(
+        setUp,
+        testing::ThrowsMessage<std::runtime_error>(testing::HasSubstr(
+            "expected includeWeightedAvgLatencyMetricIfLimitViolated of RoutingLatencySpec to be non-negative but got -2")));
+  } else {
+    setUp();
+    auto solution = solver_->solve();
+    EXPECT_NEAR(60, *solution.initialObjective()->value(), 1e-8);
+  }
+}
+
 TEST_P(RoutingLatencyTest, BasicMAX) {
   // minimize sum of MAX/P100 latencies of the tenants
   auto metric = thriftUtils::makeRoutingLatencyMetric(
