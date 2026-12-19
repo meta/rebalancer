@@ -66,13 +66,13 @@ SpecParameters LargeShardSpecBuilder::getSpecInfo() const {
           : 0};
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 LargeShardSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("LargeShardSpec is not supported as a constraint");
 }
 
-folly::coro::Task<ExprPtr> LargeShardSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> LargeShardSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto candidateLargeShardOpt =
       findLargestMovableShardIn(unassignedScopeItemId_);
@@ -134,7 +134,7 @@ folly::coro::Task<ExprPtr> LargeShardSpecBuilder::goalCoro(
       *universe_);
 }
 
-folly::coro::Task<std::optional<ScopeItemId>>
+folly::coro::movable_task<std::optional<ScopeItemId>>
 LargeShardSpecBuilder::findCandidateScopeItemToDrain(
     ExpressionBuilder& expressionBuilder,
     const std::vector<ScopeItemId>& assignableScopeItemIds,
@@ -198,7 +198,7 @@ LargeShardSpecBuilder::findCandidateScopeItemToDrain(
   co_return candidateScopeItemId;
 }
 
-folly::coro::Task<Map<ScopeItemId, LargeShardSpecBuilder::DrainMetric>>
+folly::coro::movable_task<Map<ScopeItemId, LargeShardSpecBuilder::DrainMetric>>
 LargeShardSpecBuilder::computeDrainMetricForScopeItems(
     ExpressionBuilder& expressionBuilder,
     const std::vector<ScopeItemId>& assignableScopeItemIds,
@@ -263,7 +263,7 @@ LargeShardSpecBuilder::computeDrainMetricForScopeItems(
   co_return scopeItemIdToDrainMetric;
 }
 
-folly::coro::Task<std::optional<LargeShardSpecBuilder::RawDrainMetric>>
+folly::coro::movable_task<std::optional<LargeShardSpecBuilder::RawDrainMetric>>
 LargeShardSpecBuilder::computeRawDrainMetric(
     ExpressionBuilder& expressionBuilder,
     const std::vector<ObjectIdValue>& objectDimValues,

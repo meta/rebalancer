@@ -31,7 +31,7 @@ LogicalAndSpecBuilder::LogicalAndSpecBuilder(
     interface::LogicalAndSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 LogicalAndSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   // An AND of no specs is vacuously true.
   if (spec_.genericSpecs()->empty()) {
@@ -52,7 +52,7 @@ LogicalAndSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   co_return constraints;
 }
 
-folly::coro::Task<ExprPtr> LogicalAndSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> LogicalAndSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("LogicalAndSpec not supported as a goal");
 }

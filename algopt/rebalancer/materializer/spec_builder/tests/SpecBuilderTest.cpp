@@ -34,12 +34,12 @@ class TestSpecBuilder final : public SpecBuilder {
       : SpecBuilder(std::move(universe)),
         penaltyValueRequirement_(penaltyValueRequirement) {}
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& /*expressionBuilder*/) const override {
     co_return nullptr;
   }
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& /*expressionBuilder*/) const override {
     co_return std::vector<ConstraintInfo>{};
   }

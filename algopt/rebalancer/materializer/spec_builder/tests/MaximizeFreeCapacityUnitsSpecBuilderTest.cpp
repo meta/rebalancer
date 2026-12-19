@@ -73,7 +73,7 @@ class MaximizeFreeCapacityUnitsSpecBuilderTest
     EXPECT_DOUBLE_EQ(expectedValue(expected), actual);
   }
 
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     entities::Map<std::string, std::vector<std::string>> assignment = {
         {"host0", {}}, {"host1", {}}, {"host2", {}}};
     for (const auto i : folly::irange(18)) {

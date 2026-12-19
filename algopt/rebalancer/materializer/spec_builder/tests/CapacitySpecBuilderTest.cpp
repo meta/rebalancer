@@ -37,7 +37,7 @@ namespace interface = facebook::rebalancer::interface;
 
 class CapacitySpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse(
         {{"host0", {"task0", "task1"}},
          {"host1", {"task2"}},
@@ -86,7 +86,7 @@ class CapacitySpecBuilderTest : public SpecBuilderTestBase<> {
     return collectInvalidPairs(filter);
   }
 
-  folly::coro::Task<ExprPtr> buildGoalForDefinitionTestCoro(
+  folly::coro::movable_task<ExprPtr> buildGoalForDefinitionTestCoro(
       interface::CapacitySpecDefinition definition) {
     interface::CapacitySpec capacitySpec;
     capacitySpec.scope() = "host";
@@ -152,7 +152,7 @@ class BundledCapacitySpecBuilderTest : public SpecBuilderTestBase<> {
       "candidate1",
       "candidateIneligible"};
 
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse(
         {// r0 holds 3 eligible servers but no complete bundle.
          {"r0", {"mixed0", "mixed1", "mixedIneligible", "fragmentA0"}},
@@ -267,7 +267,7 @@ class BundledCapacitySpecBuilderTest : public SpecBuilderTestBase<> {
         getUniversePtr(), spec);
   }
 
-  folly::coro::Task<ConstraintInfo> buildConstraint(
+  folly::coro::movable_task<ConstraintInfo> buildConstraint(
       const interface::CapacitySpec& spec) {
     auto& builder = expressionBuilder();
     const CapacitySpecBuilder specBuilder(getUniversePtr(), spec);

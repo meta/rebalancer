@@ -24,12 +24,12 @@ ObjectAffinitiesSpecBuilder::ObjectAffinitiesSpecBuilder(
     facebook::rebalancer::interface::ObjectAffinitiesSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> ObjectAffinitiesSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> ObjectAffinitiesSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("ObjectAffinitiesSpec not supported as a goal");
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 ObjectAffinitiesSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   std::vector<ConstraintInfo> result;

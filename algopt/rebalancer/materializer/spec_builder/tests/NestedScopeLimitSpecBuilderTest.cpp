@@ -23,7 +23,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class NestedScopeLimitSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse(
         {{"host0", {"task0", "task1", "task2", "task3"}},
          {"host1", {}},

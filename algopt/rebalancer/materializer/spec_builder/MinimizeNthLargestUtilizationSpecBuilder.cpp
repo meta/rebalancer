@@ -27,14 +27,15 @@ MinimizeNthLargestUtilizationSpecBuilder::
         facebook::rebalancer::interface::MinimizeNthLargestUtilizationSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 MinimizeNthLargestUtilizationSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error(
       "MinimizeNthLargestUtilizationSpec is not supported as a constraint");
 }
 
-folly::coro::Task<ExprPtr> MinimizeNthLargestUtilizationSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr>
+MinimizeNthLargestUtilizationSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto dimensionId = universe_->getDimensionId(*spec_.dimension());
   auto scopeId = universe_->getScopeId(*spec_.scope());

@@ -35,7 +35,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class ColocateGroupsSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpBasicUniverse() {
+  folly::coro::movable_task<void> setUpBasicUniverse() {
     setUpUniverse(
         {{"host0", {"task0", "task1"}},
          {"host1", {"task2"}},

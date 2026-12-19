@@ -29,7 +29,7 @@ LogicalOrSpecBuilder::LogicalOrSpecBuilder(
     interface::LogicalOrSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 LogicalOrSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   std::vector<ExprPtr> constraintExprs;
   for (auto& spec : *spec_.genericSpecs()) {
@@ -46,7 +46,7 @@ LogicalOrSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
       ConstraintInfo(min(constraintExprs, *universe_))};
 }
 
-folly::coro::Task<ExprPtr> LogicalOrSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> LogicalOrSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("LogicalOrSpec not supported as a goal");
 }

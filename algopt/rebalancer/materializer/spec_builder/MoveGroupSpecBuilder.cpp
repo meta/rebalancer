@@ -33,12 +33,12 @@ MoveGroupSpecBuilder::MoveGroupSpecBuilder(
     MoveGroupSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> MoveGroupSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> MoveGroupSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("MoveGroupSpec not supported as a goal");
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 MoveGroupSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   auto scopeId = universe_->getScopeId(universe_->getContainerTypeName());
   auto& scope = universe_->getScope(scopeId);

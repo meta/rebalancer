@@ -23,7 +23,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class GroupIsolationLimitSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse({
         {"host0", {"task0", "task1", "task2"}},
         {"host1", {"task3", "task4", "task5"}},

@@ -26,11 +26,11 @@ class MaximizeFreeCapacityUnitsSpecBuilder : public SpecBuilder {
       interface::MaximizeFreeCapacityUnitsSpec spec,
       bool continuousExpressions);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  [[noreturn]] folly::coro::Task<std::vector<ConstraintInfo>> constraints(
-      ExpressionBuilder& expressionBuilder) const override;
+  [[noreturn]] folly::coro::movable_task<std::vector<ConstraintInfo>>
+  constraints(ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
 

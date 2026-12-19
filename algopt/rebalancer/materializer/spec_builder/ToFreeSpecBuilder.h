@@ -26,10 +26,10 @@ class ToFreeSpecBuilder : public SpecBuilder {
       interface::ToFreeSpec spec,
       bool continuousExpressions);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -37,16 +37,18 @@ class ToFreeSpecBuilder : public SpecBuilder {
   SpecParameters getSpecInfo() const override;
 
  private:
-  folly::coro::Task<ExprPtr> getObjectiveExpr(
+  folly::coro::movable_task<ExprPtr> getObjectiveExpr(
       ExpressionBuilder& expressionBuilder) const;
 
-  folly::coro::Task<ExprPtr> getMinimizeTotalUtilFormulaExpr(
+  folly::coro::movable_task<ExprPtr> getMinimizeTotalUtilFormulaExpr(
       ExpressionBuilder& expressionBuilder) const;
 
-  folly::coro::Task<ExprPtr> getMinimizeOccupiedContainersDiscreteFormulaExpr(
+  folly::coro::movable_task<ExprPtr>
+  getMinimizeOccupiedContainersDiscreteFormulaExpr(
       ExpressionBuilder& expressionBuilder) const;
 
-  folly::coro::Task<ExprPtr> getMinimizeOccupiedContainersContinuousFormulaExpr(
+  folly::coro::movable_task<ExprPtr>
+  getMinimizeOccupiedContainersContinuousFormulaExpr(
       ExpressionBuilder& expressionBuilder) const;
 
   inline entities::Set<entities::ContainerId> nonAcceptingContainers()

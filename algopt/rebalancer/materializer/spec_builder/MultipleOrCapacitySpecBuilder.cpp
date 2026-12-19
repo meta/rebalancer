@@ -29,7 +29,7 @@ MultipleOrCapacitySpecBuilder::MultipleOrCapacitySpecBuilder(
     interface::MultipleOrCapacitySpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 MultipleOrCapacitySpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   std::vector<ExprPtr> constraints;
@@ -47,7 +47,7 @@ MultipleOrCapacitySpecBuilder::constraints(
       ConstraintInfo(min(constraints, *universe_))};
 }
 
-folly::coro::Task<ExprPtr> MultipleOrCapacitySpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> MultipleOrCapacitySpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("MultipleOrCapacitySpec not supported as a goal");
 }

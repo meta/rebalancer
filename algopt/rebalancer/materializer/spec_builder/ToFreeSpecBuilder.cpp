@@ -75,7 +75,7 @@ ToFreeSpecBuilder::ToFreeSpecBuilder(
   }
 }
 
-folly::coro::Task<ExprPtr> ToFreeSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> ToFreeSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   // Note that when used as a goal, ToFree just minimizes the total number of
   // objects in the containers that need to be freed (it does not explicitly
@@ -84,8 +84,8 @@ folly::coro::Task<ExprPtr> ToFreeSpecBuilder::goalCoro(
   co_return co_await getObjectiveExpr(expressionBuilder);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>> ToFreeSpecBuilder::constraints(
-    ExpressionBuilder& expressionBuilder) const {
+folly::coro::movable_task<std::vector<ConstraintInfo>>
+ToFreeSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   if (spec_.formula() !=
       interface::ToFreeSpecFormula::MINIMIZE_TOTAL_UTILIZATION) {
     throw std::runtime_error(
@@ -125,7 +125,7 @@ folly::coro::Task<std::vector<ConstraintInfo>> ToFreeSpecBuilder::constraints(
   co_return exprs;
 }
 
-folly::coro::Task<ExprPtr> ToFreeSpecBuilder::getObjectiveExpr(
+folly::coro::movable_task<ExprPtr> ToFreeSpecBuilder::getObjectiveExpr(
     ExpressionBuilder& expressionBuilder) const {
   if (spec_.containers()->empty()) {
     // If there are no containers to free, return 0
@@ -145,7 +145,8 @@ folly::coro::Task<ExprPtr> ToFreeSpecBuilder::getObjectiveExpr(
   }
 }
 
-folly::coro::Task<ExprPtr> ToFreeSpecBuilder::getMinimizeTotalUtilFormulaExpr(
+folly::coro::movable_task<ExprPtr>
+ToFreeSpecBuilder::getMinimizeTotalUtilFormulaExpr(
     ExpressionBuilder& expressionBuilder) const {
   ExprPtr objective = const_expr(0, *universe_);
   for (auto& containerName : *spec_.containers()) {
@@ -159,7 +160,7 @@ folly::coro::Task<ExprPtr> ToFreeSpecBuilder::getMinimizeTotalUtilFormulaExpr(
   co_return objective;
 }
 
-folly::coro::Task<ExprPtr>
+folly::coro::movable_task<ExprPtr>
 ToFreeSpecBuilder::getMinimizeOccupiedContainersContinuousFormulaExpr(
     ExpressionBuilder& expressionBuilder) const {
   auto& objectDimension = universe_->getObjects().getDimension(dimensionId_);
@@ -216,7 +217,7 @@ ToFreeSpecBuilder::getMinimizeOccupiedContainersContinuousFormulaExpr(
   co_return coeff1* totalAfterUtil - coeff2* sumOverUtilSquared;
 }
 
-folly::coro::Task<ExprPtr>
+folly::coro::movable_task<ExprPtr>
 ToFreeSpecBuilder::getMinimizeOccupiedContainersDiscreteFormulaExpr(
     ExpressionBuilder& expressionBuilder) const {
   // When continuous expressions are not required, we can directly minimize the

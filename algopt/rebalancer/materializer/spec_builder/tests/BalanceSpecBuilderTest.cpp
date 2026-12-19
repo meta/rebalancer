@@ -36,7 +36,7 @@ class BalanceSpecBuilderTest : public SpecBuilderTestBase<> {
     return limits;
   }
 
-  folly::coro::Task<void> setUpDefaultUniverse() {
+  folly::coro::movable_task<void> setUpDefaultUniverse() {
     setUpUniverse({
         {"host0", {"task0", "task2"}},
         {"host1", {"task1"}},
@@ -57,7 +57,7 @@ class BalanceSpecBuilderTest : public SpecBuilderTestBase<> {
     co_return;
   }
 
-  folly::coro::Task<void> setUpExampleUniverse() {
+  folly::coro::movable_task<void> setUpExampleUniverse() {
     // Set universe based on example given in this wiki
     // https://www.internalfb.com/intern/wiki/ReBalancer/API/Tutorial:_Intro_to_Rebalancer/
     // Specifically, the example will have 2 scope items, "rack0" and "rack1"
@@ -301,7 +301,7 @@ CO_TEST_F(
 
 class TrickyBalanceScenarioTest : public BalanceSpecBuilderTest {
  protected:
-  folly::coro::Task<void> setUpTrickyUniverse() {
+  folly::coro::movable_task<void> setUpTrickyUniverse() {
     // There are 5 hosts and 84 tasks. Initially, tasks are all in host 4.
     entities::Map<std::string, std::vector<std::string>> assignment = {
         {"host0", {}},
@@ -434,7 +434,7 @@ CO_TEST_F(TrickyBalanceScenarioTest, trickyScenarioWithIdealWithFixAverage) {
 
 class BalanceWithZeroCapacityContainersTest : public BalanceSpecBuilderTest {
  protected:
-  folly::coro::Task<void> setUpUniverseWithZeroCapacityContainers() {
+  folly::coro::movable_task<void> setUpUniverseWithZeroCapacityContainers() {
     setUpUniverse({
         {"host0", {"task0", "task2"}},
         {"host1", {"task1"}},

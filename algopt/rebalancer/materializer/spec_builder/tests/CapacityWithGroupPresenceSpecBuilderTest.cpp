@@ -207,7 +207,7 @@ class CapacityWithGroupPresenceSpecBuilderTest
   static constexpr double kNormTenant2NoRoundUp =
       0.5 * 0.115 / (3 * kMaxDimValue);
 
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse(
         {
             {"host1", {"trafficObject8"}},

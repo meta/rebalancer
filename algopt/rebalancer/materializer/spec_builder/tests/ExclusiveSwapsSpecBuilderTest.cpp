@@ -26,7 +26,7 @@ namespace interface = facebook::rebalancer::interface;
 
 class ExclusiveSwapsSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse(
         {{"host0", {"task0", "task1"}},
          {"host1", {"task2"}},

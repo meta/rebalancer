@@ -26,10 +26,10 @@ class MinimizeContainersSpecBuilder : public SpecBuilder {
       interface::MinimizeContainersSpec spec,
       bool continuousExpressions);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -37,16 +37,16 @@ class MinimizeContainersSpecBuilder : public SpecBuilder {
   SpecParameters getSpecInfo() const override;
 
  private:
-  folly::coro::Task<ExprPtr> getObjectiveExpr(
+  folly::coro::movable_task<ExprPtr> getObjectiveExpr(
       ExpressionBuilder& expressionBuilder) const;
 
-  folly::coro::Task<ExprPtr> getMinimizeContainersContinuousFormulaExpr(
+  folly::coro::movable_task<ExprPtr> getMinimizeContainersContinuousFormulaExpr(
       ExpressionBuilder& expressionBuilder) const;
 
-  folly::coro::Task<ExprPtr> getMinimizeContainersDiscreteFormulaExpr(
+  folly::coro::movable_task<ExprPtr> getMinimizeContainersDiscreteFormulaExpr(
       ExpressionBuilder& expressionBuilder) const;
 
-  folly::coro::Task<ExprPtr> getMinimizeContainerLegacyFormulaExpr(
+  folly::coro::movable_task<ExprPtr> getMinimizeContainerLegacyFormulaExpr(
       ExpressionBuilder& expressionBuilder) const;
 
   // translates the stopping condition to the minimum number of used scopeItems

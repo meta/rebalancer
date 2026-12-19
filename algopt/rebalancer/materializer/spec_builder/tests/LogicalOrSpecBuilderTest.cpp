@@ -23,7 +23,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class LogicalOrSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse({
         {"host0", {"task0", "task1", "task2", "task3"}},
         {"host1", {"task4", "task5"}},
@@ -74,7 +74,8 @@ class LogicalOrSpecBuilderTest : public SpecBuilderTestBase<> {
     return specBuilder;
   }
 
-  folly::coro::Task<std::shared_ptr<Expression>> getSingleConstraintCoro() {
+  folly::coro::movable_task<std::shared_ptr<Expression>>
+  getSingleConstraintCoro() {
     const auto constraints =
         co_await getSpecBuilder().constraints(expressionBuilder());
     EXPECT_EQ(1, constraints.size());

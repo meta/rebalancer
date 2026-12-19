@@ -25,7 +25,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class MinimizeSquaresSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse({{"h1", {"t1", "t2", "t3"}}, {"h2", {"t4"}}, {"h3", {}}});
 
     const entities::Map<entities::ObjectId, double> objectValues = {

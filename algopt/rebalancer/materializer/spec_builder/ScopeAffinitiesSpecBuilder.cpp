@@ -23,7 +23,7 @@ ScopeAffinitiesSpecBuilder::ScopeAffinitiesSpecBuilder(
     facebook::rebalancer::interface::ScopeAffinitiesSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> ScopeAffinitiesSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> ScopeAffinitiesSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto scopeId = universe_->getScopeId(*spec_.scope());
   auto dimensionId = universe_->getDimensionId(*spec_.dimension());
@@ -38,7 +38,7 @@ folly::coro::Task<ExprPtr> ScopeAffinitiesSpecBuilder::goalCoro(
   co_return result;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 ScopeAffinitiesSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("ScopeAffinitiesSpec not supported as a constraint");

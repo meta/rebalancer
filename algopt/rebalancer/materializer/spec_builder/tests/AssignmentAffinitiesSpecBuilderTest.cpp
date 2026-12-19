@@ -28,7 +28,7 @@ enum class AffinityInput { LIST, DIMENSION };
 class AssignmentAffinitiesSpecBuilderTest
     : public SpecBuilderTestBase<AffinityInput> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse({
         {"host0", {"task0", "task1"}},
         {"host1", {"task2"}},
@@ -62,7 +62,7 @@ class AssignmentAffinitiesSpecBuilderTest
     return spec;
   }
 
-  folly::coro::Task<void> useSelectedInput(
+  folly::coro::movable_task<void> useSelectedInput(
       interface::AssignmentAffinitiesSpec& spec) {
     switch (GetParam()) {
       case AffinityInput::LIST:

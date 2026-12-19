@@ -24,7 +24,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class GroupMoveLimitSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse({
         {"host0", {"task0", "task2", "task4"}},
         {"host1", {"task1", "task3"}},

@@ -26,7 +26,7 @@ UtilIncreaseCostSpecBuilder::UtilIncreaseCostSpecBuilder(
     interface::UtilIncreaseCostSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> UtilIncreaseCostSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> UtilIncreaseCostSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto scopeId = universe_->getScopeId(*spec_.scope());
   auto dimensionId = universe_->getDimensionId(*spec_.dimension());
@@ -52,7 +52,7 @@ folly::coro::Task<ExprPtr> UtilIncreaseCostSpecBuilder::goalCoro(
   co_return goalExpr;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 UtilIncreaseCostSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error(

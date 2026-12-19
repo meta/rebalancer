@@ -51,7 +51,7 @@ ValueRequirement SpecBuilder::getPenaltyValueRequirement() const {
   return ValueRequirement::NON_NEGATIVE;
 }
 
-folly::coro::Task<GoalInfo> SpecBuilder::goal(
+folly::coro::movable_task<GoalInfo> SpecBuilder::goal(
     ExpressionBuilder& expressionBuilder) const {
   co_return GoalInfo{
       .objectiveExpr = co_await goalCoro(expressionBuilder),

@@ -26,7 +26,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class ObjectAffinitiesSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse({
         {"host0", {"task0"}},
         {"host1", {"task1"}},

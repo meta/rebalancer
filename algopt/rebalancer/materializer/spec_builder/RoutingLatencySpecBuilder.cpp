@@ -26,13 +26,13 @@ RoutingLatencySpecBuilder::RoutingLatencySpecBuilder(
     interface::RoutingLatencySpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> RoutingLatencySpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> RoutingLatencySpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 RoutingLatencySpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   auto scopeId = universe_->getScopeId(*spec_.scope());

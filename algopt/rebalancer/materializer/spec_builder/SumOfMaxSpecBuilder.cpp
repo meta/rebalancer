@@ -26,12 +26,13 @@ SumOfMaxSpecBuilder::SumOfMaxSpecBuilder(
     interface::SumOfMaxSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<std::vector<ConstraintInfo>> SumOfMaxSpecBuilder::constraints(
+folly::coro::movable_task<std::vector<ConstraintInfo>>
+SumOfMaxSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("SumOfMaxSpec not supported as a constraint");
 }
 
-folly::coro::Task<ExprPtr> SumOfMaxSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> SumOfMaxSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto scopeId = universe_->getScopeId(*spec_.scope());
   auto partitionId = universe_->getPartitionId(*spec_.partitionName());

@@ -25,7 +25,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class DisasterRecoveryCapacitySpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse({
         {"host0", {"task0", "task1", "task2", "task3"}},
         {"host1", {"task4", "task5", "task6", "task7"}},
@@ -208,7 +208,7 @@ CO_TEST_F(DisasterRecoveryCapacitySpecBuilderTest, DisasterGroupAndDeltaTest) {
 class DisasterRecoveryCapacitySpecBuilderMultiDimTest
     : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse({
         {"host0", {"r1_p", "r5_s"}},
         {"host1", {"r2_p"}},
@@ -390,7 +390,7 @@ CO_TEST_F(
 
 class DisasterRecoveryMultipleSecondaryTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     // define initial assignment
     initialAssignment = {
         {"host0", {"r1_p", "r4_s1", "r3_s2"}},

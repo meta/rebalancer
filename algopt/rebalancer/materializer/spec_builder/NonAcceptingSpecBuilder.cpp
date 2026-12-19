@@ -27,12 +27,12 @@ NonAcceptingSpecBuilder::NonAcceptingSpecBuilder(
     interface::NonAcceptingSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> NonAcceptingSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> NonAcceptingSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("NonAcceptingSpec not supported as a goal");
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 NonAcceptingSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   std::vector<ConstraintInfo> result;

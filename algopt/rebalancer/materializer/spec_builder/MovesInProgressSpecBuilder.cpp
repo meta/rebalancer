@@ -26,12 +26,12 @@ MovesInProgressSpecBuilder::MovesInProgressSpecBuilder(
     interface::MovesInProgressSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> MovesInProgressSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> MovesInProgressSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("MovesInProgressSpec not supported as a goal");
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 MovesInProgressSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   ExprPtr validMoves = const_expr(0, *universe_);

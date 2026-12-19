@@ -40,7 +40,7 @@ ApproximationHint MinimizeSquaresSpecBuilder::getApproximationHint() const {
       .piece_count = static_cast<size_t>(*spec_.pieceCount())};
 }
 
-folly::coro::Task<ExprPtr> MinimizeSquaresSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> MinimizeSquaresSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   ExprPtr goal = const_expr(0, *universe_);
   auto hint = getApproximationHint();
@@ -61,7 +61,7 @@ folly::coro::Task<ExprPtr> MinimizeSquaresSpecBuilder::goalCoro(
   co_return goal;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 MinimizeSquaresSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("MinimizeSquaresSpec not supported as a constraint");

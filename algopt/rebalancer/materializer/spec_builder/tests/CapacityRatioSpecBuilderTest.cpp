@@ -24,7 +24,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class CapacityRatioSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse(
         {{"h1", {"t1"}}, {"h2", {}}, {"h3", {"t2", "t3"}}, {"h4", {"t4"}}});
 

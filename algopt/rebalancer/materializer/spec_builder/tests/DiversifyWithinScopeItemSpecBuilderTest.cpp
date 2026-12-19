@@ -28,7 +28,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class DiversifyWithinScopeItemSpecTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse(
         {
             {"host1", {"trafficObject8"}},

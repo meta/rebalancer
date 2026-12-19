@@ -58,16 +58,16 @@ class SpecBuilder {
   SpecBuilder& operator=(SpecBuilder&&) = default;
   virtual ~SpecBuilder();
 
-  virtual folly::coro::Task<ExprPtr> goalCoro(
+  virtual folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const = 0;
 
   // Materialization calls either goalCoro() or goal(), never both.
   // Builders with additionalPenaltyExpr must override this to exclude it from
   // objectiveExpr.
-  virtual folly::coro::Task<GoalInfo> goal(
+  virtual folly::coro::movable_task<GoalInfo> goal(
       ExpressionBuilder& expressionBuilder) const;
 
-  virtual folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  virtual folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const = 0;
 
   virtual std::string description() const = 0;

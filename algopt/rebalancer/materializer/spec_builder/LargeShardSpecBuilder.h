@@ -25,10 +25,10 @@ class LargeShardSpecBuilder : public SpecBuilder {
       std::shared_ptr<const entities::Universe> universe,
       interface::LargeShardSpec spec);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -47,19 +47,20 @@ class LargeShardSpecBuilder : public SpecBuilder {
   using RawDrainMetric = std::pair<double, int>;
   using DrainMetric = std::pair<int, int>;
 
-  folly::coro::Task<std::optional<entities::ScopeItemId>>
+  folly::coro::movable_task<std::optional<entities::ScopeItemId>>
   findCandidateScopeItemToDrain(
       ExpressionBuilder& expressionBuilder,
       const std::vector<entities::ScopeItemId>& assignableScopeItemIds,
       double candidateLargeShardSize) const;
 
-  folly::coro::Task<entities::Map<entities::ScopeItemId, DrainMetric>>
+  folly::coro::movable_task<entities::Map<entities::ScopeItemId, DrainMetric>>
   computeDrainMetricForScopeItems(
       ExpressionBuilder& expressionBuilder,
       const std::vector<entities::ScopeItemId>& assignableScopeItemIds,
       double candidateLargeShardSize) const;
 
-  folly::coro::Task<std::optional<RawDrainMetric>> computeRawDrainMetric(
+  folly::coro::movable_task<std::optional<RawDrainMetric>>
+  computeRawDrainMetric(
       ExpressionBuilder& expressionBuilder,
       const std::vector<ObjectIdValue>& objectDimValues,
       double candidateLargeShardSize,

@@ -29,7 +29,7 @@ MinimizeMovementSpecBuilder::MinimizeMovementSpecBuilder(
     interface::MinimizeMovementSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 MinimizeMovementSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   ExprPtr result = const_expr(0, *universe_);
@@ -80,7 +80,7 @@ MinimizeMovementSpecBuilder::constraints(
   co_return std::vector<ConstraintInfo>{ConstraintInfo(result)};
 }
 
-folly::coro::Task<ExprPtr> MinimizeMovementSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> MinimizeMovementSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto constraintInfo = co_await constraints(expressionBuilder);
   co_return constraintInfo.at(0).constraintExpr;

@@ -74,7 +74,7 @@ NestedScopeLimitSpecBuilder::NestedScopeLimitSpecBuilder(
     interface::NestedScopeLimitSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 NestedScopeLimitSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   std::vector<ConstraintInfo> constraints;
@@ -108,7 +108,7 @@ NestedScopeLimitSpecBuilder::constraints(
   co_return constraints;
 }
 
-folly::coro::Task<ExprPtr> NestedScopeLimitSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> NestedScopeLimitSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("NestedScopeLimit not supported as goal");
 }

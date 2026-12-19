@@ -25,7 +25,7 @@ WorkingSetSpecBuilder::WorkingSetSpecBuilder(
     facebook::rebalancer::interface::WorkingSetSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> WorkingSetSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> WorkingSetSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto dimensionId = universe_->getDimensionId(*spec_.dimension());
   auto scopeId = universe_->getScopeId(*spec_.scope());
@@ -75,7 +75,7 @@ folly::coro::Task<ExprPtr> WorkingSetSpecBuilder::goalCoro(
   co_return result;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 WorkingSetSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("WorkingSetSpec not supported as a constraint");

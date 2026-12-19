@@ -77,7 +77,8 @@ MaximizeFreeCapacityUnitsSpecBuilder::MaximizeFreeCapacityUnitsSpecBuilder(
   }
 }
 
-folly::coro::Task<ExprPtr> MaximizeFreeCapacityUnitsSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr>
+MaximizeFreeCapacityUnitsSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   const auto scopeId = universe_->getScopeId(*spec_.scope());
   const auto& scopeDimension =
@@ -134,7 +135,7 @@ folly::coro::Task<ExprPtr> MaximizeFreeCapacityUnitsSpecBuilder::goalCoro(
   co_return objective;
 }
 
-[[noreturn]] folly::coro::Task<std::vector<ConstraintInfo>>
+[[noreturn]] folly::coro::movable_task<std::vector<ConstraintInfo>>
 MaximizeFreeCapacityUnitsSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error(

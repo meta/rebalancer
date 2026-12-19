@@ -105,7 +105,7 @@ int64_t MinimizeContainersSpecBuilder::numUsedScopeItemLimit(
   }
 }
 
-folly::coro::Task<ExprPtr>
+folly::coro::movable_task<ExprPtr>
 MinimizeContainersSpecBuilder::getMinimizeContainersContinuousFormulaExpr(
     ExpressionBuilder& expressionBuilder) const {
   const ScopeItemFilterWrapper filter(*universe_, *spec_.filter(), scopeId_);
@@ -203,7 +203,8 @@ MinimizeContainersSpecBuilder::getMinimizeContainersContinuousFormulaExpr(
       coeff1 * totalAfterUtil - coeff2 * sumOverUtilSquared, isAboveLimit);
 }
 
-folly::coro::Task<ExprPtr> MinimizeContainersSpecBuilder::getObjectiveExpr(
+folly::coro::movable_task<ExprPtr>
+MinimizeContainersSpecBuilder::getObjectiveExpr(
     ExpressionBuilder& expressionBuilder) const {
   if (!continuousExpressions_) {
     co_return co_await getMinimizeContainersDiscreteFormulaExpr(
@@ -220,7 +221,7 @@ folly::coro::Task<ExprPtr> MinimizeContainersSpecBuilder::getObjectiveExpr(
   }
 }
 
-folly::coro::Task<ExprPtr>
+folly::coro::movable_task<ExprPtr>
 MinimizeContainersSpecBuilder::getMinimizeContainersDiscreteFormulaExpr(
     ExpressionBuilder& expressionBuilder) const {
   const ScopeItemFilterWrapper filter(*universe_, *spec_.filter(), scopeId_);
@@ -242,7 +243,7 @@ MinimizeContainersSpecBuilder::getMinimizeContainersDiscreteFormulaExpr(
   co_return max({const_expr(0, *universe_), result - usedLimit}, *universe_);
 }
 
-folly::coro::Task<ExprPtr>
+folly::coro::movable_task<ExprPtr>
 MinimizeContainersSpecBuilder::getMinimizeContainerLegacyFormulaExpr(
     ExpressionBuilder& expressionBuilder) const {
   const ScopeItemFilterWrapper filter(*universe_, *spec_.filter(), scopeId_);
@@ -281,12 +282,12 @@ MinimizeContainersSpecBuilder::getMinimizeContainerLegacyFormulaExpr(
   co_return (-1 * result) / dimensionSum;
 }
 
-folly::coro::Task<ExprPtr> MinimizeContainersSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> MinimizeContainersSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return co_await getObjectiveExpr(expressionBuilder);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 MinimizeContainersSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error(

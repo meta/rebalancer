@@ -26,7 +26,7 @@ SRBufferCapacitySpecBuilder::SRBufferCapacitySpecBuilder(
     interface::SRBufferCapacitySpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> SRBufferCapacitySpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> SRBufferCapacitySpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto result = const_expr(0, *universe_);
   auto exprs = co_await constraints(expressionBuilder);
@@ -36,7 +36,7 @@ folly::coro::Task<ExprPtr> SRBufferCapacitySpecBuilder::goalCoro(
   co_return result;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 SRBufferCapacitySpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   auto scopeId = universe_->getScopeId(*spec_.scope());

@@ -26,7 +26,7 @@ MaximizeAllocationSpecBuilder::MaximizeAllocationSpecBuilder(
     interface::MaximizeAllocationSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> MaximizeAllocationSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> MaximizeAllocationSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto scopeId = universe_->getScopeId(*spec_.scope());
   auto dimensionId = universe_->getDimensionId(*spec_.dimension());
@@ -49,7 +49,7 @@ folly::coro::Task<ExprPtr> MaximizeAllocationSpecBuilder::goalCoro(
   co_return result;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 MaximizeAllocationSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error(

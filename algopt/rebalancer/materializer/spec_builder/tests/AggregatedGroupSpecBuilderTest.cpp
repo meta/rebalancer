@@ -27,7 +27,7 @@ namespace interface = facebook::rebalancer::interface;
 
 class AggregatedGroupSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse(
         {{"container1", {"obj1", "obj2", "obj3"}}, {"container2", {"obj4"}}},
         "obj",

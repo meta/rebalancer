@@ -27,7 +27,7 @@ class LogicalAndSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
   // Our universe is created with "taskX" objects and "hostY" containers.
   // It also has a single scope "host".
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     // This is the initial assignment of tasks to hosts.
     setUpUniverse({
         {"host0", {"task0", "task1", "task2", "task3"}},
@@ -81,7 +81,8 @@ class LogicalAndSpecBuilderTest : public SpecBuilderTestBase<> {
     return specBuilder;
   }
 
-  folly::coro::Task<std::shared_ptr<Expression>> getAggregatedConstraintCoro() {
+  folly::coro::movable_task<std::shared_ptr<Expression>>
+  getAggregatedConstraintCoro() {
     const auto constraints =
         co_await getSpecBuilder().constraints(expressionBuilder());
     co_return SpecBuilder::getAggregatedConstraintViolation(

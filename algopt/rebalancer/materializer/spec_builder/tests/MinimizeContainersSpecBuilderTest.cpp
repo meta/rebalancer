@@ -34,7 +34,7 @@ void setMaxFreeLimit(interface::MinimizeContainersSpec& spec, int32_t limit) {
 
 class MinimizeContainersSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  static folly::coro::Task<void> setUpCoro() {
+  static folly::coro::movable_task<void> setUpCoro() {
     co_return;
   }
 

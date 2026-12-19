@@ -24,7 +24,7 @@ namespace facebook::rebalancer::materializer::tests {
 
 class CapacityWithSupplyAndDrSpecBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse({
         {"r0", {"p0"}},
         {"r1", {"p1", "s4"}},

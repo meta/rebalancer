@@ -29,7 +29,7 @@ class LargeShardSpecBuilderTest : public SpecBuilderTestBase<> {
     return scopeId("host");
   }
 
-  folly::coro::Task<void> addDefaultMemoryDimension() {
+  folly::coro::movable_task<void> addDefaultMemoryDimension() {
     const entities::Map<entities::ObjectId, double> objectValues = {
         {objectId("task0"), 0.5},
         {objectId("task1"), 1},
@@ -50,7 +50,7 @@ class LargeShardSpecBuilderTest : public SpecBuilderTestBase<> {
     co_return;
   }
 
-  folly::coro::Task<void> setUpProblem(
+  folly::coro::movable_task<void> setUpProblem(
       const entities::Map<std::string, std::vector<std::string>>&
           initialAssignment = defaultInitialAssignment_) {
     setUpUniverse(initialAssignment);
