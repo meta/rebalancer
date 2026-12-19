@@ -20,6 +20,8 @@
 
 #include <folly/String.h>
 
+#include <iterator>
+
 using namespace facebook::rebalancer::entities;
 
 namespace facebook::rebalancer::materializer {
@@ -35,19 +37,19 @@ LogicalAndSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   if (spec_.genericSpecs()->empty()) {
     co_return std::vector<ConstraintInfo>{};
   }
-  std::vector<ExprPtr> constraints;
+  // The "and" condition means all of genericSpecs must be satisfied, so every
+  // component of every nested spec is a component of its own, as if the nested
+  // specs were added as separate constraints.
+  std::vector<ConstraintInfo> constraints;
   for (auto& spec : *spec_.genericSpecs()) {
     const GenericSpecBuilder builder(universe_, spec);
-    constraints.push_back(getAggregatedConstraintViolation(
-        co_await builder.constraints(expressionBuilder), *universe_));
+    auto nestedConstraints = co_await builder.constraints(expressionBuilder);
+    constraints.insert(
+        constraints.end(),
+        std::make_move_iterator(nestedConstraints.begin()),
+        std::make_move_iterator(nestedConstraints.end()));
   }
-
-  // The "and" condition means all of genericConstraints must be
-  // satisfied. Given the convention that positive values mean the constraints
-  // are broken, this is equivalent to enforcing that the maximum of
-  // genericConstraints is non-positive.
-  co_return std::vector<ConstraintInfo>{
-      ConstraintInfo(max(constraints, *universe_))};
+  co_return constraints;
 }
 
 folly::coro::Task<ExprPtr> LogicalAndSpecBuilder::goalCoro(

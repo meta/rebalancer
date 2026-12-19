@@ -233,3 +233,23 @@ TEST_P(LogicalSpecTest, EmptyOrIsRejected) {
       solver->addConstraint(moc),
       "MultipleOrCapacitySpec 'empty multiple or' must have at least one capacitySpec");
 }
+
+TEST_P(LogicalSpecTest, DoNotWorsenNestedConstraintsOfBrokenAnd) {
+  // host0 has 4 tasks (at most 1 allowed), host1 has none (at most 2 allowed)
+  LogicalAndSpec las;
+  addCapSpecToAndSpec(
+      las, makeCapacitySpec(CapacitySpecBound::MAX, 1, "host0"));
+  addCapSpecToAndSpec(
+      las, makeCapacitySpec(CapacitySpecBound::MAX, 2, "host1"));
+  solver->addConstraint(las);
+
+  MaximizeAllocationSpec preferHost1;
+  preferHost1.scope() = "host";
+  preferHost1.dimension() = "task_count";
+  preferHost1.filter()->itemsWhitelist() = {std::vector<std::string>{"host1"}};
+  solver->addGoal(preferHost1, /*weight=*/1, /*tuplePos=*/1);
+
+  solveAndSummarise();
+  // host1's limit stays hard; host0 keeps the excess it cannot shed
+  checkTasksPerHost({{"host0", 2}, {"host1", 2}});
+}

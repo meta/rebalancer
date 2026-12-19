@@ -81,12 +81,11 @@ class LogicalAndSpecBuilderTest : public SpecBuilderTestBase<> {
     return specBuilder;
   }
 
-  folly::coro::Task<std::shared_ptr<Expression>> getSingleConstraintCoro() {
+  folly::coro::Task<std::shared_ptr<Expression>> getAggregatedConstraintCoro() {
     const auto constraints =
         co_await getSpecBuilder().constraints(expressionBuilder());
-    EXPECT_EQ(1, constraints.size());
-    const auto& constraint = constraints[0].constraintExpr;
-    co_return constraint;
+    co_return SpecBuilder::getAggregatedConstraintViolation(
+        constraints, *universe_);
   }
 
  protected:
@@ -115,7 +114,7 @@ CO_TEST_F(LogicalAndSpecBuilderTest, Min) {
   //   all hosts have >= 2 tasks
   addCapacitySpec(makeCapacitySpec(interface::CapacitySpecBound::MIN, 2));
 
-  const auto constraint = co_await getSingleConstraintCoro();
+  const auto constraint = co_await getAggregatedConstraintCoro();
   entities::Map<std::string, std::string> changes;
 
   // 1. Initially condition is NOT satisfied:
@@ -160,7 +159,7 @@ CO_TEST_F(LogicalAndSpecBuilderTest, Max) {
   //   all hosts have <= 3 tasks
   addCapacitySpec(makeCapacitySpec(interface::CapacitySpecBound::MAX, 3));
 
-  const auto constraint = co_await getSingleConstraintCoro();
+  const auto constraint = co_await getAggregatedConstraintCoro();
   entities::Map<std::string, std::string> changes;
 
   // 1. Initially condition is NOT satisfied:
@@ -201,7 +200,7 @@ CO_TEST_F(LogicalAndSpecBuilderTest, MinAndMax) {
   addCapacitySpec(
       makeCapacitySpec(interface::CapacitySpecBound::MAX, 2, "host1"));
 
-  const auto constraint = co_await getSingleConstraintCoro();
+  const auto constraint = co_await getAggregatedConstraintCoro();
   entities::Map<std::string, std::string> changes;
 
   // 1. Initially condition is satisfied:
