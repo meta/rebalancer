@@ -110,7 +110,7 @@ ExprPtr GroupCountSpecBuilder::buildObjectPartition(
       std::move(utilScopeParams));
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 GroupCountSpecBuilder::buildOptimizedGroupCountExprs(
     ExpressionBuilder& expressionBuilder,
     const std::vector<ScopeItemId>& scopeItemIds,
@@ -163,7 +163,7 @@ GroupCountSpecBuilder::buildOptimizedGroupCountExprsForStaticDimensions(
   return exprs;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 GroupCountSpecBuilder::buildOptimizedGroupCountExprsForDynamicDimensions(
     ExpressionBuilder& expressionBuilder,
     const std::vector<ScopeItemId>& scopeItemIds,
@@ -200,7 +200,7 @@ GroupCountSpecBuilder::buildOptimizedGroupCountExprsForDynamicDimensions(
   co_return exprs;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 GroupCountSpecBuilder::buildIndividualGroupRequirement(
     ExpressionBuilder& expressionBuilder,
     GroupCountSpecDefinition definition,
@@ -263,7 +263,8 @@ GroupCountSpecBuilder::buildIndividualGroupRequirement(
   co_return exprs;
 }
 
-folly::coro::Task<ExprPtr> GroupCountSpecBuilder::buildSingleRequirement(
+folly::coro::movable_task<ExprPtr>
+GroupCountSpecBuilder::buildSingleRequirement(
     ExpressionBuilder& expressionBuilder,
     GroupCountSpecDefinition definition,
     interface::GroupCountSpecBound bound,
@@ -352,7 +353,7 @@ folly::coro::Task<ExprPtr> GroupCountSpecBuilder::buildSingleRequirement(
   co_return expr;
 }
 
-folly::coro::Task<ExprPtr> GroupCountSpecBuilder::buildLimitExpr(
+folly::coro::movable_task<ExprPtr> GroupCountSpecBuilder::buildLimitExpr(
     ExpressionBuilder& expressionBuilder,
     LimitType limitType,
     ScopeItemId scopeItemId,
@@ -411,7 +412,7 @@ folly::coro::Task<ExprPtr> GroupCountSpecBuilder::buildLimitExpr(
   }
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 GroupCountSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   auto bound = *spec_.bound();
   auto definition = *spec_.definition();
@@ -445,7 +446,7 @@ GroupCountSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   co_return exprs;
 }
 
-folly::coro::Task<ExprPtr> GroupCountSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> GroupCountSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);

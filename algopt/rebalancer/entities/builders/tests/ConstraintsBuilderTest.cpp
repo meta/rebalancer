@@ -104,14 +104,14 @@ CO_TEST_P(ConstraintsBuilderTest, ConcurrentAdd) {
         constraintsBuilder.makeConstraintId(fmt::format("constraint_{}", i)));
   }
 
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(nConstraints);
   for (const auto i : folly::irange(nConstraints)) {
     tasks.push_back(
         folly::coro::co_invoke(
             [&constraintsBuilder,
              constraintId = constraintIds[i],
-             i]() -> folly::coro::Task<void> {
+             i]() -> folly::coro::movable_task<void> {
               executeRandomDelay();
               const double invalidCost = static_cast<double>(i) * 10.0;
               const double invalidState = static_cast<double>(i) / 1000.0;

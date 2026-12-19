@@ -115,7 +115,7 @@ class AsyncUniverseBuilder {
   // Scopes
   // -------------------------------------------------------------
   template <typename ScopeItemToContainers>
-  folly::coro::Task<void> addScope(
+  folly::coro::movable_task<void> addScope(
       ScopeId scopeId,
       ScopeItemToContainers scopeItemToContainers)
     requires IsIterableOverPairs<
@@ -128,7 +128,7 @@ class AsyncUniverseBuilder {
   }
 
   template <typename ContainerToScopeItem>
-  folly::coro::Task<void> addScope(
+  folly::coro::movable_task<void> addScope(
       ScopeId scopeId,
       ContainerToScopeItem containerToScopeItem)
     requires IsIterableOverPairs<ContainerToScopeItem, std::string, std::string>
@@ -137,7 +137,7 @@ class AsyncUniverseBuilder {
         scopeId, std::move(containerToScopeItem), getContainers());
   }
 
-  folly::coro::Task<std::shared_ptr<const ScopeData>> getScope(
+  folly::coro::movable_task<std::shared_ptr<const ScopeData>> getScope(
       ScopeId id) const {
     co_return co_await scopesBuilder_.get(id);
   }
@@ -145,14 +145,14 @@ class AsyncUniverseBuilder {
   // -------------------------------------------------------------
   // Dimensions
   // -------------------------------------------------------------
-  folly::coro::Task<void> addObjectDimension(
+  folly::coro::movable_task<void> addObjectDimension(
       DimensionId dimensionId,
       ObjectDimensionData dimension) {
     co_return co_await dimensionsBuilder_.add(
         dimensionId, std::move(dimension));
   }
 
-  folly::coro::Task<void> addScopeDimension(
+  folly::coro::movable_task<void> addScopeDimension(
       DimensionId dimensionId,
       ScopeId scopeId,
       ScopeDimensionData dimension) {
@@ -164,7 +164,7 @@ class AsyncUniverseBuilder {
   // Partitions
   // -------------------------------------------------------------
   template <typename GroupToObjects>
-  folly::coro::Task<void> addPartition(
+  folly::coro::movable_task<void> addPartition(
       PartitionId partitionId,
       GroupToObjects groupNameToObjectNames)
     requires IsIterableOverPairs<
@@ -177,7 +177,7 @@ class AsyncUniverseBuilder {
   }
 
   template <typename ObjectToGroup>
-  folly::coro::Task<void> addPartition(
+  folly::coro::movable_task<void> addPartition(
       PartitionId partitionId,
       ObjectToGroup objectNameToGroupName)
     requires IsIterableOverPairs<ObjectToGroup, std::string, std::string>
@@ -186,7 +186,7 @@ class AsyncUniverseBuilder {
         partitionId, std::move(objectNameToGroupName), getObjects());
   }
 
-  folly::coro::Task<std::shared_ptr<const PartitionData>> getPartition(
+  folly::coro::movable_task<std::shared_ptr<const PartitionData>> getPartition(
       PartitionId partitionId) const {
     co_return co_await partitionsBuilder_.get(partitionId);
   }
@@ -194,11 +194,11 @@ class AsyncUniverseBuilder {
   // -------------------------------------------------------------
   // Goals and Constraints
   // -------------------------------------------------------------
-  folly::coro::Task<void> addGoal(GoalId goalId, GoalData goalData) {
+  folly::coro::movable_task<void> addGoal(GoalId goalId, GoalData goalData) {
     co_return co_await goalsBuilder_.add(goalId, std::move(goalData));
   }
 
-  folly::coro::Task<void> addConstraint(
+  folly::coro::movable_task<void> addConstraint(
       ConstraintId constraintId,
       ConstraintData constraintData) {
     co_return co_await constraintsBuilder_.add(
@@ -208,14 +208,14 @@ class AsyncUniverseBuilder {
   // -------------------------------------------------------------
   // RoutingConfigs
   // -------------------------------------------------------------
-  folly::coro::Task<void> addRoutingConfig(
+  folly::coro::movable_task<void> addRoutingConfig(
       RoutingConfigId routingConfigId,
       RoutingConfigData routingConfigData) {
     co_return co_await routingConfigBuilder_.add(
         routingConfigId, std::move(routingConfigData));
   }
-  folly::coro::Task<std::shared_ptr<const RoutingConfigData>> getRoutingConfig(
-      RoutingConfigId routingConfigId) const {
+  folly::coro::movable_task<std::shared_ptr<const RoutingConfigData>>
+  getRoutingConfig(RoutingConfigId routingConfigId) const {
     co_return co_await routingConfigBuilder_.get(routingConfigId);
   }
 
@@ -259,21 +259,22 @@ class AsyncUniverseBuilder {
   // -------------------------------------------------------------
   // Build
   // -------------------------------------------------------------
-  folly::coro::Task<std::shared_ptr<const Universe>> build();
+  folly::coro::movable_task<std::shared_ptr<const Universe>> build();
 
   void printSummary() const;
   std::string getSummary() const;
 
  private:
   template <typename ContainerToObjects>
-  folly::coro::Task<void> setInitialAssignmentImpl(
+  folly::coro::movable_task<void> setInitialAssignmentImpl(
       const ContainerToObjects& containerNameToObjectNames);
 
-  folly::coro::Task<void> buildTrivialScope();
+  folly::coro::movable_task<void> buildTrivialScope();
 
-  folly::coro::Task<void> buildObjectCountDimension(std::size_t totalObjects);
+  folly::coro::movable_task<void> buildObjectCountDimension(
+      std::size_t totalObjects);
 
-  folly::coro::Task<std::string> buildSummaryString() const;
+  folly::coro::movable_task<std::string> buildSummaryString() const;
 
  private:
   IdBuilder idBuilder_;
@@ -311,7 +312,7 @@ void AsyncUniverseBuilder::setInitialAssignment(
 }
 
 template <typename ContainerToObjects>
-folly::coro::Task<void> AsyncUniverseBuilder::setInitialAssignmentImpl(
+folly::coro::movable_task<void> AsyncUniverseBuilder::setInitialAssignmentImpl(
     const ContainerToObjects& containerNameToObjectNames) {
   const bool isFirstAssignment = !assignmentBuilder_.wasPreviouslySet();
   assignmentBuilder_.set(containerNameToObjectNames);

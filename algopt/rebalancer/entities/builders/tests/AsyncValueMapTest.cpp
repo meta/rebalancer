@@ -88,7 +88,7 @@ CO_TEST_P(AsyncValueMapTest, ConcurrentSetGet) {
 
   // register all keys serially and concurrently call get/set on them
   constexpr int nTasks = 50e3;
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(nTasks);
   for (const auto i : folly::irange(nTasks)) {
     const auto key = fmt::format("name_{}", i);
@@ -98,20 +98,21 @@ CO_TEST_P(AsyncValueMapTest, ConcurrentSetGet) {
 
     tasks.push_back(
         folly::coro::co_invoke(
-            [i, key, &nameToIdMap]() -> folly::coro::Task<void> {
+            [i, key, &nameToIdMap]() -> folly::coro::movable_task<void> {
               nameToIdMap.set(key, IdData{i, fmt::format("data_{}", i)});
               co_return;
             }));
 
-    tasks.push_back(folly::coro::co_invoke([&]() -> folly::coro::Task<void> {
-      executeRandomDelay();
-      const auto idInt = folly::Random::rand32(nTasks);
-      auto taskNameToAwait = fmt::format("name_{}", idInt);
-      const auto idData = co_await nameToIdMap.get(taskNameToAwait);
-      EXPECT_EQ(idData->id, idInt);
-      EXPECT_EQ(idData->data, fmt::format("data_{}", idInt));
-      co_return;
-    }));
+    tasks.push_back(
+        folly::coro::co_invoke([&]() -> folly::coro::movable_task<void> {
+          executeRandomDelay();
+          const auto idInt = folly::Random::rand32(nTasks);
+          auto taskNameToAwait = fmt::format("name_{}", idInt);
+          const auto idData = co_await nameToIdMap.get(taskNameToAwait);
+          EXPECT_EQ(idData->id, idInt);
+          EXPECT_EQ(idData->data, fmt::format("data_{}", idInt));
+          co_return;
+        }));
   }
 
   std::set<std::string> expectedKeys;
@@ -206,7 +207,7 @@ CO_TEST_P(AsyncValueMapTest, ConcurrentSetGetWithRead) {
 
   // register all keys serially and concurrently call get/set on them
   constexpr int nTasks = 50e3;
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(nTasks);
   for (const auto i : folly::irange(nTasks)) {
     const auto key = fmt::format("name_{}", i);
@@ -216,20 +217,21 @@ CO_TEST_P(AsyncValueMapTest, ConcurrentSetGetWithRead) {
 
     tasks.push_back(
         folly::coro::co_invoke(
-            [i, key, &nameToIdMap]() -> folly::coro::Task<void> {
+            [i, key, &nameToIdMap]() -> folly::coro::movable_task<void> {
               nameToIdMap.set(key, IdData{i, fmt::format("data_{}", i)});
               co_return;
             }));
 
-    tasks.push_back(folly::coro::co_invoke([&]() -> folly::coro::Task<void> {
-      executeRandomDelay();
-      const auto idInt = folly::Random::rand32(nTasks);
-      auto taskNameToAwait = fmt::format("name_{}", idInt);
-      const auto idData = co_await nameToIdMap.get(taskNameToAwait);
-      EXPECT_EQ(idData->id, idInt);
-      EXPECT_EQ(idData->data, fmt::format("data_{}", idInt));
-      co_return;
-    }));
+    tasks.push_back(
+        folly::coro::co_invoke([&]() -> folly::coro::movable_task<void> {
+          executeRandomDelay();
+          const auto idInt = folly::Random::rand32(nTasks);
+          auto taskNameToAwait = fmt::format("name_{}", idInt);
+          const auto idData = co_await nameToIdMap.get(taskNameToAwait);
+          EXPECT_EQ(idData->id, idInt);
+          EXPECT_EQ(idData->data, fmt::format("data_{}", idInt));
+          co_return;
+        }));
   }
 
   // run all tasks on the executor

@@ -26,13 +26,13 @@ CapacityWithSupplyAndDrSpecBuilder::CapacityWithSupplyAndDrSpecBuilder(
     facebook::rebalancer::interface::CapacityWithSupplyAndDrSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> CapacityWithSupplyAndDrSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> CapacityWithSupplyAndDrSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 CapacityWithSupplyAndDrSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   std::vector<ConstraintInfo> result;

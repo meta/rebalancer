@@ -40,7 +40,7 @@ AsyncConfig::~AsyncConfig() {
   }
 }
 
-void AsyncConfig::add(folly::coro::Task<void>&& task) {
+void AsyncConfig::add(folly::coro::movable_task<void>&& task) {
   asyncScope_.add(co_withExecutor(executor_.get(), std::move(task)));
 }
 

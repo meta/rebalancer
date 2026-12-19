@@ -112,7 +112,7 @@ TEST_P(CoroUtilsTest, runEachTask) {
       CoroUtils::runEachTask<int>(
           0,
           taskCount_,
-          [&](auto /*unused*/) -> folly::coro::Task<void> {
+          [&](auto /*unused*/) -> folly::coro::movable_task<void> {
             overallSum += fib(10);
             co_return;
           },
@@ -131,7 +131,7 @@ TEST_P(CoroUtilsTest, runEachTaskBatchedVisitsEachIndexOnce) {
       CoroUtils::runEachTaskBatched<int>(
           begin,
           end,
-          [&](int i) -> folly::coro::Task<void> {
+          [&](int i) -> folly::coro::movable_task<void> {
             visitCount[i - begin].fetch_add(1);
             co_return;
           },
@@ -161,7 +161,9 @@ TEST_P(CoroUtilsTest, runEachTaskAndUpdate) {
       CoroUtils::runEachTaskAndUpdate<int>(
           0,
           taskCount_,
-          [&](auto i) -> folly::coro::Task<int64_t> { co_return fib(i % 10); },
+          [&](auto i) -> folly::coro::movable_task<int64_t> {
+            co_return fib(i % 10);
+          },
           [&ans](auto result, auto i) { ans[i] = result; },
           executor_));
 
@@ -275,7 +277,7 @@ TEST_P(CoroUtilsTest, verifyParallelExecution) {
 
   constexpr int kTries = 10;
   const auto executionOrders = getExecutionOrders<int64_t>(
-      kTries, [&]() -> folly::coro::Task<std::vector<int64_t>> {
+      kTries, [&]() -> folly::coro::movable_task<std::vector<int64_t>> {
         folly::Synchronized<std::vector<int64_t>> executionOrder;
         co_await CoroUtils::runEachFunc<int>(
             0,
@@ -308,7 +310,7 @@ TEST_P(CoroUtilsTest, verifySerialExecution) {
 
   constexpr int kTries = 3;
   const auto executionOrders = getExecutionOrders<int64_t>(
-      kTries, [&]() -> folly::coro::Task<std::vector<int64_t>> {
+      kTries, [&]() -> folly::coro::movable_task<std::vector<int64_t>> {
         folly::Synchronized<std::vector<int64_t>> executionOrder;
         co_await CoroUtils::runEachFunc<int>(
             0,

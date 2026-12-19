@@ -29,7 +29,8 @@ std::shared_ptr<const ContainersData> AssignmentBuilder::getContainers() const {
   return containers_;
 }
 
-folly::coro::Task<AssignmentBuilderResult> AssignmentBuilder::build() const {
+folly::coro::movable_task<AssignmentBuilderResult> AssignmentBuilder::build()
+    const {
   throwIfObjectsNotSet();
   throwIfContainersNotSet();
 
@@ -56,7 +57,7 @@ void AssignmentBuilder::throwIfContainersNotSet() const {
   }
 }
 
-folly::coro::Task<std::string> AssignmentBuilder::summarize() const {
+folly::coro::movable_task<std::string> AssignmentBuilder::summarize() const {
   throwIfObjectsNotSet();
   throwIfContainersNotSet();
 

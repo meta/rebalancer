@@ -35,10 +35,10 @@ class GroupCountSpecBuilder : public SpecBuilder {
       std::shared_ptr<const entities::Universe> universe,
       interface::GroupCountSpec spec);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -50,7 +50,8 @@ class GroupCountSpecBuilder : public SpecBuilder {
       const Assignment& updatedInitialAssignment) const override;
 
  private:
-  folly::coro::Task<std::vector<ConstraintInfo>> buildOptimizedGroupCountExprs(
+  folly::coro::movable_task<std::vector<ConstraintInfo>>
+  buildOptimizedGroupCountExprs(
       ExpressionBuilder& expressionBuilder,
       const std::vector<entities::ScopeItemId>& scopeItemIds,
       interface::GroupCountSpecDefinition definition,
@@ -62,14 +63,14 @@ class GroupCountSpecBuilder : public SpecBuilder {
       interface::GroupCountSpecDefinition definition,
       interface::GroupCountSpecBound bound) const;
 
-  folly::coro::Task<std::vector<ConstraintInfo>>
+  folly::coro::movable_task<std::vector<ConstraintInfo>>
   buildOptimizedGroupCountExprsForDynamicDimensions(
       ExpressionBuilder& expressionBuilder,
       const std::vector<entities::ScopeItemId>& scopeItemIds,
       interface::GroupCountSpecDefinition definition,
       interface::GroupCountSpecBound bound) const;
 
-  folly::coro::Task<std::vector<ConstraintInfo>>
+  folly::coro::movable_task<std::vector<ConstraintInfo>>
   buildIndividualGroupRequirement(
       ExpressionBuilder& expressionBuilder,
       interface::GroupCountSpecDefinition definition,
@@ -79,7 +80,7 @@ class GroupCountSpecBuilder : public SpecBuilder {
       ExpressionBuilder& expressionBuilder,
       std::optional<entities::ScopeItemId> scopeItemId) const;
 
-  folly::coro::Task<ExprPtr> buildLimitExpr(
+  folly::coro::movable_task<ExprPtr> buildLimitExpr(
       ExpressionBuilder& expressionBuilder,
       interface::LimitType limitType,
       entities::ScopeItemId scopeItemId,
@@ -87,7 +88,7 @@ class GroupCountSpecBuilder : public SpecBuilder {
       double limitConstant,
       interface::GroupCountSpecDefinition definition) const;
 
-  folly::coro::Task<ExprPtr> buildSingleRequirement(
+  folly::coro::movable_task<ExprPtr> buildSingleRequirement(
       ExpressionBuilder& expressionBuilder,
       interface::GroupCountSpecDefinition definition,
       interface::GroupCountSpecBound bound,

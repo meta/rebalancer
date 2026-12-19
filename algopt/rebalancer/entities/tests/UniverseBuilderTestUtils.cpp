@@ -140,28 +140,28 @@ RoutingConfigId UniverseBuilderTestUtils::routingConfigId(
   return universeBuilder_.getRoutingConfigId(name);
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addPartition(
+folly::coro::movable_task<void> UniverseBuilderTestUtils::addPartition(
     const std::string& partitionName,
     const Map<std::string, std::vector<std::string>>& groupToObjects) {
   co_await universeBuilder_.addPartition(
       universeBuilder_.makePartitionId(partitionName), groupToObjects);
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addRoutingConfig(
+folly::coro::movable_task<void> UniverseBuilderTestUtils::addRoutingConfig(
     const std::string& name,
     RoutingConfigData routingConfigData) {
   co_await universeBuilder_.addRoutingConfig(
       universeBuilder_.makeRoutingConfigId(name), std::move(routingConfigData));
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addScope(
+folly::coro::movable_task<void> UniverseBuilderTestUtils::addScope(
     const std::string& scopeName,
     const Map<std::string, std::vector<std::string>>& scopeItemToContainers) {
   co_await universeBuilder_.addScope(
       universeBuilder_.makeScopeId(scopeName), scopeItemToContainers);
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addObjectDimension(
+folly::coro::movable_task<void> UniverseBuilderTestUtils::addObjectDimension(
     const std::string& dimensionName,
     ObjectDimensionData objectDimensionData) {
   co_await universeBuilder_.addObjectDimension(
@@ -169,7 +169,7 @@ folly::coro::Task<void> UniverseBuilderTestUtils::addObjectDimension(
       std::move(objectDimensionData));
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addObjectDimension(
+folly::coro::movable_task<void> UniverseBuilderTestUtils::addObjectDimension(
     const std::string& dimensionName,
     const Map<std::string, double>& objectNameToValue,
     const double defaultValue) {
@@ -186,7 +186,7 @@ folly::coro::Task<void> UniverseBuilderTestUtils::addObjectDimension(
               ObjectIdToDoubleMap(objectToValue, defaultValue, numObjects))});
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addObjectDimension(
+folly::coro::movable_task<void> UniverseBuilderTestUtils::addObjectDimension(
     const std::string& dimensionName,
     const Map<ObjectId, double>& objectToValue,
     const double defaultValue) {
@@ -198,7 +198,7 @@ folly::coro::Task<void> UniverseBuilderTestUtils::addObjectDimension(
               ObjectIdToDoubleMap(objectToValue, defaultValue, numObjects))});
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addObjectDimension(
+folly::coro::movable_task<void> UniverseBuilderTestUtils::addObjectDimension(
     const std::string& dimensionName,
     const std::vector<Map<ObjectId, double>>& values,
     const std::vector<double>& defaultValues) {
@@ -219,7 +219,8 @@ folly::coro::Task<void> UniverseBuilderTestUtils::addObjectDimension(
               std::make_shared<const ObjectDimension>(std::move(valueMaps))});
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addDynamicObjectDimension(
+folly::coro::movable_task<void>
+UniverseBuilderTestUtils::addDynamicObjectDimension(
     const std::string& dimensionName,
     const ScopeId theScopeId,
     const Map<std::string, Map<std::string, double>>&
@@ -249,7 +250,8 @@ folly::coro::Task<void> UniverseBuilderTestUtils::addDynamicObjectDimension(
               numObjects)});
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addDynamicObjectDimension(
+folly::coro::movable_task<void>
+UniverseBuilderTestUtils::addDynamicObjectDimension(
     const std::string& dimensionName,
     const ScopeId theScopeId,
     const Map<std::string, std::shared_ptr<const Map<ObjectId, double>>>&
@@ -274,7 +276,7 @@ folly::coro::Task<void> UniverseBuilderTestUtils::addDynamicObjectDimension(
               numObjects)});
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addScopeDimension(
+folly::coro::movable_task<void> UniverseBuilderTestUtils::addScopeDimension(
     const std::string& dimensionName,
     ScopeId scopeId,
     const Map<std::string, double>& scopeItemNameToValue,
@@ -298,7 +300,7 @@ void UniverseBuilderTestUtils::addDestinationsToExploreOptions(
   universeBuilder_.addDestinationsToExploreOptions(name, std::move(options));
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addGoal(
+folly::coro::movable_task<void> UniverseBuilderTestUtils::addGoal(
     const std::string& name,
     interface::GoalSpecs spec,
     const double weight,
@@ -309,7 +311,7 @@ folly::coro::Task<void> UniverseBuilderTestUtils::addGoal(
           .goal = std::make_unique<Goal>(std::move(spec), weight, tupleIndex)});
 }
 
-folly::coro::Task<void> UniverseBuilderTestUtils::addConstraint(
+folly::coro::movable_task<void> UniverseBuilderTestUtils::addConstraint(
     const std::string& name,
     interface::ConstraintSpecs spec,
     const interface::ConstraintPolicy policy,

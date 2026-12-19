@@ -50,7 +50,7 @@ class ScopesBuilder {
   explicit ScopesBuilder(IdBuilder& idBuilder) : idBuilder_(idBuilder) {}
 
   template <typename ScopeItemToContainers>
-  folly::coro::Task<void> add(
+  folly::coro::movable_task<void> add(
       ScopeId scopeId,
       ScopeItemToContainers scopeItemToContainers,
       std::shared_ptr<const ContainersData> containers)
@@ -60,14 +60,15 @@ class ScopesBuilder {
         std::vector<std::string>>;
 
   template <typename ContainerToScopeItem>
-  folly::coro::Task<void> add(
+  folly::coro::movable_task<void> add(
       ScopeId scopeId,
       ContainerToScopeItem containerToScopeItem,
       std::shared_ptr<const ContainersData> containers)
     requires IsIterableOverPairs<ContainerToScopeItem, std::string, std::string>
   ;
 
-  folly::coro::Task<std::shared_ptr<const ScopeData>> get(ScopeId id) const {
+  folly::coro::movable_task<std::shared_ptr<const ScopeData>> get(
+      ScopeId id) const {
     co_return co_await scopeIdToData_.get(id);
   }
 
@@ -77,9 +78,9 @@ class ScopesBuilder {
     return scopeNameToId_.rlock()->at(scopeName);
   }
 
-  folly::coro::Task<ScopesBuilderResult> build() const;
+  folly::coro::movable_task<ScopesBuilderResult> build() const;
 
-  folly::coro::Task<std::string> summarize() const;
+  folly::coro::movable_task<std::string> summarize() const;
 
  private:
   IdBuilder& idBuilder_;
@@ -88,7 +89,7 @@ class ScopesBuilder {
 };
 
 template <typename ScopeItemToContainers>
-folly::coro::Task<void> ScopesBuilder::add(
+folly::coro::movable_task<void> ScopesBuilder::add(
     ScopeId scopeId,
     ScopeItemToContainers scopeItemToContainerNames,
     std::shared_ptr<const ContainersData> containers)
@@ -132,7 +133,7 @@ folly::coro::Task<void> ScopesBuilder::add(
 }
 
 template <typename ContainerToScopeItem>
-folly::coro::Task<void> ScopesBuilder::add(
+folly::coro::movable_task<void> ScopesBuilder::add(
     ScopeId scopeId,
     ContainerToScopeItem containerToScopeItem,
     std::shared_ptr<const ContainersData> containers)

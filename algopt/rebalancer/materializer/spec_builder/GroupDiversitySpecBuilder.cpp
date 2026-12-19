@@ -38,13 +38,13 @@ ValueRequirement GroupDiversitySpecBuilder::getPenaltyValueRequirement() const {
   return ValueRequirement::NONE;
 }
 
-folly::coro::Task<ExprPtr> GroupDiversitySpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> GroupDiversitySpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);
 }
 
-folly::coro::Task<GoalInfo> GroupDiversitySpecBuilder::goal(
+folly::coro::movable_task<GoalInfo> GroupDiversitySpecBuilder::goal(
     ExpressionBuilder& expressionBuilder) const {
   // GroupDiversitySpec allows negative dimension so skip value requirement.
   // TODO(@yangsea): investigate if negative dimension is valid use case or if
@@ -82,7 +82,7 @@ ExprPtr GroupDiversitySpecBuilder::buildLookup(
       /*minBound=*/false);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 GroupDiversitySpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   const LimitWrapper limits(*universe_, *spec_.limit(), scopeId_);
@@ -116,7 +116,8 @@ GroupDiversitySpecBuilder::constraints(
   co_return result;
 }
 
-folly::coro::Task<ExprPtr> GroupDiversitySpecBuilder::getContinuousPenaltyExpr(
+folly::coro::movable_task<ExprPtr>
+GroupDiversitySpecBuilder::getContinuousPenaltyExpr(
     ExpressionBuilder& expressionBuilder,
     entities::ScopeItemId scopeItemId,
     interface::GroupDiversityBound bound) const {

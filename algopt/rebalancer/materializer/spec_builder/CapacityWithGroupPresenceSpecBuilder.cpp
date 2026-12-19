@@ -232,19 +232,20 @@ CapacityWithGroupPresenceSpecBuilder::CapacityWithGroupPresenceSpecBuilder(
   }
 }
 
-folly::coro::Task<ExprPtr> CapacityWithGroupPresenceSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr>
+CapacityWithGroupPresenceSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);
 }
 
-folly::coro::Task<GoalInfo> CapacityWithGroupPresenceSpecBuilder::goal(
+folly::coro::movable_task<GoalInfo> CapacityWithGroupPresenceSpecBuilder::goal(
     ExpressionBuilder& expressionBuilder) const {
   co_return getSeparatedConstraintViolation(
       co_await constraints(expressionBuilder), expressionBuilder);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 CapacityWithGroupPresenceSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   std::vector<ConstraintInfo> allConstraints;
@@ -272,7 +273,7 @@ CapacityWithGroupPresenceSpecBuilder::constraints(
   co_return allConstraints;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 CapacityWithGroupPresenceSpecBuilder::scopeItemConstraints(
     UtilMetric metric,
     ExpressionBuilder& expressionBuilder) const {
@@ -373,7 +374,7 @@ ExprPtr CapacityWithGroupPresenceSpecBuilder::getAdditionalPenaltyExpr(
   throw std::runtime_error("Unknown bound type");
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 CapacityWithGroupPresenceSpecBuilder::groupAndScopeItemConstraints(
     UtilMetric metric,
     ExpressionBuilder& expressionBuilder) const {
@@ -401,7 +402,7 @@ CapacityWithGroupPresenceSpecBuilder::groupAndScopeItemConstraints(
   co_await CoroUtils::runEachTaskBatched<size_t>(
       0,
       constraints.size(),
-      [&](size_t constraintIdx) -> folly::coro::Task<void> {
+      [&](size_t constraintIdx) -> folly::coro::movable_task<void> {
         const auto pairIdx =
             isMinBound ? nonZeroPairs[constraintIdx] : constraintIdx;
         const auto mainScopeItemId = scopeItemIds[pairIdx / numGroups];
@@ -448,7 +449,7 @@ void CapacityWithGroupPresenceSpecBuilder::addUtilExprs(
   }
 }
 
-folly::coro::Task<CapacityWithGroupPresenceSpecBuilder::UtilExprs>
+folly::coro::movable_task<CapacityWithGroupPresenceSpecBuilder::UtilExprs>
 CapacityWithGroupPresenceSpecBuilder::getScopeItemUtil(
     UtilMetric metric,
     entities::ScopeItemId mainScopeItemId,
@@ -632,7 +633,7 @@ CapacityWithGroupPresenceSpecBuilder::
   return utilExprs;
 }
 
-folly::coro::Task<CapacityWithGroupPresenceSpecBuilder::UtilExprs>
+folly::coro::movable_task<CapacityWithGroupPresenceSpecBuilder::UtilExprs>
 CapacityWithGroupPresenceSpecBuilder::getGroupUtilInMainScopeItem(
     UtilMetric metric,
     entities::GroupId mainGroupId,
@@ -658,7 +659,7 @@ CapacityWithGroupPresenceSpecBuilder::getGroupUtilInMainScopeItem(
   co_return utilExprs;
 }
 
-folly::coro::Task<CapacityWithGroupPresenceSpecBuilder::UtilExprs>
+folly::coro::movable_task<CapacityWithGroupPresenceSpecBuilder::UtilExprs>
 CapacityWithGroupPresenceSpecBuilder::getGroupUtilContributionToScopeItemUtil(
     UtilMetric metric,
     entities::GroupId aggregationGroupId,

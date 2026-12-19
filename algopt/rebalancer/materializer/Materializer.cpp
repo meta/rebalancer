@@ -148,7 +148,7 @@ std::shared_ptr<MaterializedProblem> Materializer::materialize() {
   const auto constraintIds = universe_->getConstraints().getConstraintIds();
   const auto goalIds = universe_->getGoals().getGoalIds();
   auto* const invalidMoveFilter = invalidMoveFilter_.get();
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(constraintIds.size() + goalIds.size());
   for (auto constraintId : constraintIds) {
     tasks.emplace_back(materializeConstraintCoro(
@@ -217,7 +217,7 @@ Map<ObjectId, ContainerId> Materializer::getUpdatesInInitialAssignment() {
   return updatesInInitialAssignment;
 }
 
-folly::coro::Task<void> Materializer::materializeConstraintCoro(
+folly::coro::movable_task<void> Materializer::materializeConstraintCoro(
     ExpressionBuilder& expressionBuilder,
     entities::ConstraintId constraintId,
     InvalidMoveFilter* invalidMoveFilter) {
@@ -407,7 +407,7 @@ SplitConstraint Materializer::splitConstraintComponent(
   }
 }
 
-folly::coro::Task<void> Materializer::materializeGoalCoro(
+folly::coro::movable_task<void> Materializer::materializeGoalCoro(
     ExpressionBuilder& expressionBuilder,
     entities::GoalId goalId) {
   auto& goal = universe_->getGoals().getGoal(goalId);

@@ -25,10 +25,10 @@ class DisasterRecoveryCapacitySpecBuilder : public SpecBuilder {
       std::shared_ptr<const entities::Universe> universe,
       facebook::rebalancer::interface::DisasterRecoveryCapacitySpec spec);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -45,7 +45,7 @@ class DisasterRecoveryCapacitySpecBuilder : public SpecBuilder {
   std::vector<entities::Map<entities::ObjectId, ExprPtr>>
   getObjectsInDisasterGroupExprs(ExpressionBuilder& expressionBuilder) const;
 
-  folly::coro::Task<entities::Map<entities::ScopeItemId, ExprPtr>>
+  folly::coro::movable_task<entities::Map<entities::ScopeItemId, ExprPtr>>
   getTotalDisasterUsageForDimensionIndex(
       int dimensionIndex,
       ExpressionBuilder& expressionBuilder,
@@ -57,12 +57,12 @@ class DisasterRecoveryCapacitySpecBuilder : public SpecBuilder {
       int dimensionIndex,
       std::optional<entities::ScopeItemId> scopeItemId) const;
 
-  folly::coro::Task<entities::Map<entities::ScopeItemId, ExprPtr>>
+  folly::coro::movable_task<entities::Map<entities::ScopeItemId, ExprPtr>>
   getPrimaryUsageAtScopeItems(
       ExpressionBuilder& expressionBuilder,
       int dimensionIndex) const;
 
-  folly::coro::Task<entities::Map<entities::ScopeItemId, ExprPtr>>
+  folly::coro::movable_task<entities::Map<entities::ScopeItemId, ExprPtr>>
   getExcessLoadAtScopeItems(
       ExpressionBuilder& expressionBuilder,
       const entities::Map<entities::ObjectId, ExprPtr>&
@@ -70,7 +70,7 @@ class DisasterRecoveryCapacitySpecBuilder : public SpecBuilder {
       int disasterGroupIndex,
       int dimensionIndex) const;
 
-  folly::coro::Task<entities::Map<entities::ScopeItemId, ExprPtr>>
+  folly::coro::movable_task<entities::Map<entities::ScopeItemId, ExprPtr>>
   getMaxDisasterUsageAtScopeItems(
       ExpressionBuilder& expressionBuilder,
       int dimensionIndex,

@@ -167,7 +167,7 @@ CO_TEST_P(PartitionsBuilderTest, ConcurrentAddAndGet) {
   const auto objectNameToGroupName =
       generateObjectNameToGroupName(nGroups, *objects);
 
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(nPartitions * 2);
   for (const auto i : folly::irange(nPartitions)) {
     if (i % 2 == 0) {
@@ -181,7 +181,7 @@ CO_TEST_P(PartitionsBuilderTest, ConcurrentAddAndGet) {
     tasks.push_back(
         folly::coro::co_invoke(
             [&partitionsBuilder, nGroups, i, partitionId = partitionIds[i]]()
-                -> folly::coro::Task<void> {
+                -> folly::coro::movable_task<void> {
               executeRandomDelay();
               const auto data = co_await partitionsBuilder.get(partitionId);
               EXPECT_EQ(nGroups, data->groupNameToId->size());

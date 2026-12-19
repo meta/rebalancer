@@ -115,14 +115,14 @@ CO_TEST_P(RoutingConfigsBuilderTest, ConcurrentAdd) {
         routingConfigsBuilder.makeRoutingConfigId(fmt::format("config_{}", i)));
   }
 
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(nConfigs);
   for (const auto i : folly::irange(nConfigs)) {
     tasks.push_back(
         folly::coro::co_invoke(
             [&routingConfigsBuilder,
              configId = configIds[i],
-             i]() -> folly::coro::Task<void> {
+             i]() -> folly::coro::movable_task<void> {
               executeRandomDelay();
               const auto scopeId = ScopeId(i % 10);
               const auto partitionId = PartitionId(i % 5);

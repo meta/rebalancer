@@ -58,7 +58,8 @@ DimensionId DimensionsBuilder::getOrMakeDimensionId(const std::string& name) {
   });
 }
 
-folly::coro::Task<DimensionsBuilderResult> DimensionsBuilder::build() const {
+folly::coro::movable_task<DimensionsBuilderResult> DimensionsBuilder::build()
+    const {
   DimensionsBuilderResult result;
 
   auto objectDimRead =
@@ -82,7 +83,7 @@ folly::coro::Task<DimensionsBuilderResult> DimensionsBuilder::build() const {
   co_return result;
 }
 
-folly::coro::Task<std::string> DimensionsBuilder::summarize() const {
+folly::coro::movable_task<std::string> DimensionsBuilder::summarize() const {
   const auto dimensionNames = dimensionNameToId_.rlock();
   if (dimensionNames->empty()) {
     co_return "";

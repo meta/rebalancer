@@ -48,7 +48,7 @@ class PartitionsBuilder {
   explicit PartitionsBuilder(IdBuilder& idBuilder) : idBuilder_(idBuilder) {}
 
   template <typename GroupToObjects>
-  folly::coro::Task<void> add(
+  folly::coro::movable_task<void> add(
       PartitionId partitionId,
       GroupToObjects groupNameToObjectNames,
       std::shared_ptr<const ObjectsData> objects)
@@ -58,13 +58,13 @@ class PartitionsBuilder {
         std::vector<std::string>>;
 
   template <typename ObjectToGroup>
-  folly::coro::Task<void> add(
+  folly::coro::movable_task<void> add(
       PartitionId partitionId,
       ObjectToGroup objectNameToGroupName,
       std::shared_ptr<const ObjectsData> objects)
     requires IsIterableOverPairs<ObjectToGroup, std::string, std::string>;
 
-  folly::coro::Task<std::shared_ptr<const PartitionData>> get(
+  folly::coro::movable_task<std::shared_ptr<const PartitionData>> get(
       PartitionId partitionId) const {
     co_return co_await partitionIdToData_.get(partitionId);
   }
@@ -75,9 +75,9 @@ class PartitionsBuilder {
     return partitionNameToId_.rlock()->at(partitionName);
   }
 
-  folly::coro::Task<PartitionsBuilderResult> build() const;
+  folly::coro::movable_task<PartitionsBuilderResult> build() const;
 
-  folly::coro::Task<std::string> summarize() const;
+  folly::coro::movable_task<std::string> summarize() const;
 
  private:
   IdBuilder& idBuilder_;
@@ -87,7 +87,7 @@ class PartitionsBuilder {
 
 // implementations
 template <typename GroupToObjects>
-folly::coro::Task<void> PartitionsBuilder::add(
+folly::coro::movable_task<void> PartitionsBuilder::add(
     PartitionId partitionId,
     GroupToObjects groupNameToObjectNames,
     std::shared_ptr<const ObjectsData> objects)
@@ -125,7 +125,7 @@ folly::coro::Task<void> PartitionsBuilder::add(
 }
 
 template <typename ObjectToGroup>
-folly::coro::Task<void> PartitionsBuilder::add(
+folly::coro::movable_task<void> PartitionsBuilder::add(
     PartitionId partitionId,
     ObjectToGroup objectNameToGroupName,
     std::shared_ptr<const ObjectsData> objects)

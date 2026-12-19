@@ -47,11 +47,13 @@ class DimensionsBuilder {
  public:
   explicit DimensionsBuilder(IdBuilder& idBuilder) : idBuilder_(idBuilder) {}
 
-  folly::coro::Task<void> add(DimensionId id, ObjectDimensionData dimension) {
+  folly::coro::movable_task<void> add(
+      DimensionId id,
+      ObjectDimensionData dimension) {
     co_return objectDimensionIdToData_.set(id, std::move(dimension));
   }
 
-  folly::coro::Task<void>
+  folly::coro::movable_task<void>
   add(DimensionId dimensionId, ScopeId scopeId, ScopeDimensionData dimension) {
     co_return scopeDimensionIdToData_.set(
         std::make_pair(dimensionId, scopeId), std::move(dimension));
@@ -64,9 +66,9 @@ class DimensionsBuilder {
     return dimensionNameToId_.rlock()->at(name);
   }
 
-  folly::coro::Task<DimensionsBuilderResult> build() const;
+  folly::coro::movable_task<DimensionsBuilderResult> build() const;
 
-  folly::coro::Task<std::string> summarize() const;
+  folly::coro::movable_task<std::string> summarize() const;
 
  private:
   DimensionId getOrMakeDimensionId(const std::string& name);

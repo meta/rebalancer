@@ -78,51 +78,51 @@ class UniverseBuilderTestUtils {
     universeBuilder_.setInitialAssignment(containerToObjects);
   }
 
-  folly::coro::Task<void> addPartition(
+  folly::coro::movable_task<void> addPartition(
       const std::string& partitionName,
       const Map<std::string, std::vector<std::string>>& groupToObjects);
 
-  folly::coro::Task<void> addScopeDimension(
+  folly::coro::movable_task<void> addScopeDimension(
       const std::string& dimensionName,
       ScopeId scopeId,
       const Map<std::string, double>& scopeItemNameToValue,
       double defaultValue);
 
-  folly::coro::Task<void> addRoutingConfig(
+  folly::coro::movable_task<void> addRoutingConfig(
       const std::string& name,
       RoutingConfigData routingConfigData);
 
-  folly::coro::Task<void> addScope(
+  folly::coro::movable_task<void> addScope(
       const std::string& scopeName,
       const Map<std::string, std::vector<std::string>>& scopeItemToContainers);
 
-  folly::coro::Task<void> addObjectDimension(
+  folly::coro::movable_task<void> addObjectDimension(
       const std::string& dimensionName,
       ObjectDimensionData objectDimensionData);
 
-  folly::coro::Task<void> addObjectDimension(
+  folly::coro::movable_task<void> addObjectDimension(
       const std::string& dimensionName,
       const Map<std::string, double>& objectNameToValue,
       double defaultValue);
 
-  folly::coro::Task<void> addObjectDimension(
+  folly::coro::movable_task<void> addObjectDimension(
       const std::string& dimensionName,
       const Map<ObjectId, double>& objectToValue,
       double defaultValue);
 
-  folly::coro::Task<void> addObjectDimension(
+  folly::coro::movable_task<void> addObjectDimension(
       const std::string& dimensionName,
       const std::vector<Map<ObjectId, double>>& values,
       const std::vector<double>& defaultValues);
 
-  folly::coro::Task<void> addDynamicObjectDimension(
+  folly::coro::movable_task<void> addDynamicObjectDimension(
       const std::string& dimensionName,
       ScopeId scopeId,
       const Map<std::string, Map<std::string, double>>&
           scopeItemNameToObjectToValue,
       double defaultValue);
 
-  folly::coro::Task<void> addDynamicObjectDimension(
+  folly::coro::movable_task<void> addDynamicObjectDimension(
       const std::string& dimensionName,
       ScopeId scopeId,
       const Map<std::string, std::shared_ptr<const Map<ObjectId, double>>>&
@@ -133,13 +133,13 @@ class UniverseBuilderTestUtils {
       const std::string& name,
       interface::DestinationsToExploreOptions options);
 
-  folly::coro::Task<void> addGoal(
+  folly::coro::movable_task<void> addGoal(
       const std::string& name,
       interface::GoalSpecs spec,
       double weight,
       int tupleIndex);
 
-  folly::coro::Task<void> addConstraint(
+  folly::coro::movable_task<void> addConstraint(
       const std::string& name,
       interface::ConstraintSpecs spec,
       interface::ConstraintPolicy policy,

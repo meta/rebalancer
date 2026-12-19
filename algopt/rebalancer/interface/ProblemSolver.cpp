@@ -110,7 +110,7 @@ void AsyncManifoldUploadHandle::wait() {
   joined_ = true;
 }
 
-void AsyncManifoldUploadHandle::add(folly::coro::Task<void> task) {
+void AsyncManifoldUploadHandle::add(folly::coro::movable_task<void> task) {
   if (joined_) [[unlikely]] {
     throw std::runtime_error(
         "Unexpected call to add() w.r.t. a previously joined AsyncManifoldUploadHandle");
@@ -119,7 +119,7 @@ void AsyncManifoldUploadHandle::add(folly::coro::Task<void> task) {
 }
 
 #ifndef REBALANCER_OSS_BUILD
-static folly::coro::Task<void> uploadToManifoldCoro(
+static folly::coro::movable_task<void> uploadToManifoldCoro(
     AssignmentProblem problem,
     std::shared_ptr<const entities::Universe> universe,
     std::optional<AssignmentSolution> solution,

@@ -25,10 +25,10 @@ class GroupMoveLimitSpecBuilder : public SpecBuilder {
       std::shared_ptr<const entities::Universe> universe,
       interface::GroupMoveLimitSpec spec);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   entities::Set<entities::ObjectId> fixedObjects() const override;

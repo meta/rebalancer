@@ -27,7 +27,7 @@ GoalId GoalsBuilder::makeGoalId(const std::string& goalName) {
       goalName, goalNameToId_, goalIdToData_, kMakeGoalId);
 }
 
-folly::coro::Task<GoalsBuilderResult> GoalsBuilder::build() const {
+folly::coro::movable_task<GoalsBuilderResult> GoalsBuilder::build() const {
   GoalsBuilderResult result;
   co_await goalIdToData_.waitAndReadFromEach(
       [&](GoalId id, const GoalData& data) {
@@ -38,7 +38,7 @@ folly::coro::Task<GoalsBuilderResult> GoalsBuilder::build() const {
   co_return result;
 }
 
-folly::coro::Task<std::string> GoalsBuilder::summarize() const {
+folly::coro::movable_task<std::string> GoalsBuilder::summarize() const {
   co_return summarizeNames("Goals", *goalNameToId_.rlock());
 }
 

@@ -30,10 +30,10 @@ class GroupCapacitySpecBuilder : public SpecBuilder {
       std::shared_ptr<const entities::Universe> universe,
       interface::GroupCapacitySpec spec);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -44,7 +44,7 @@ class GroupCapacitySpecBuilder : public SpecBuilder {
   entities::Map<entities::GroupId, std::vector<entities::GroupId>>
   getMainGroupIdToContributionGroupIds() const;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> getConstraint(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> getConstraint(
       ExpressionBuilder& expressionBuilder,
       interface::GroupCapacitySpecDefinition definition,
       const std::vector<entities::ScopeItemId>& scopeItemIds,
@@ -58,7 +58,7 @@ class GroupCapacitySpecBuilder : public SpecBuilder {
           relevantContainersPtr,
       const Assignment& updatedInitialAssignment) const;
 
-  folly::coro::Task<ExprPtr> getDuringUtilForMainGroup(
+  folly::coro::movable_task<ExprPtr> getDuringUtilForMainGroup(
       ExpressionBuilder& expressionBuilder,
       const std::vector<entities::GroupId>& contributionGroupIds,
       const std::vector<entities::ScopeItemId>& scopeItemIds) const;

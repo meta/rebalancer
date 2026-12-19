@@ -68,7 +68,7 @@ class AsyncManifoldUploadHandle {
   void wait();
 
  protected:
-  void add(folly::coro::Task<void> task);
+  void add(folly::coro::movable_task<void> task);
 
  private:
   friend class ProblemSolver;

@@ -49,13 +49,13 @@ class CapacityWithGroupPresenceSpecBuilder : public SpecBuilder {
       interface::CapacityWithGroupPresenceSpec spec,
       bool needsContinuousExpressions);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<GoalInfo> goal(
+  folly::coro::movable_task<GoalInfo> goal(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -71,11 +71,12 @@ class CapacityWithGroupPresenceSpecBuilder : public SpecBuilder {
   };
 
   // Builds one constraint per scope item.
-  folly::coro::Task<std::vector<ConstraintInfo>> scopeItemConstraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> scopeItemConstraints(
       UtilMetric metric,
       ExpressionBuilder& expressionBuilder) const;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> groupAndScopeItemConstraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>>
+  groupAndScopeItemConstraints(
       UtilMetric metric,
       ExpressionBuilder& expressionBuilder) const;
 
@@ -96,7 +97,7 @@ class CapacityWithGroupPresenceSpecBuilder : public SpecBuilder {
 
   static void addUtilExprs(UtilExprs& acc, UtilExprs contribution);
 
-  folly::coro::Task<UtilExprs> getScopeItemUtil(
+  folly::coro::movable_task<UtilExprs> getScopeItemUtil(
       UtilMetric metric,
       entities::ScopeItemId mainScopeItemId,
       ExpressionBuilder& expressionBuilder,
@@ -128,13 +129,13 @@ class CapacityWithGroupPresenceSpecBuilder : public SpecBuilder {
       entities::ScopeItemId aggregationScopeItemId,
       const Assignment& updatedInitialAssignment) const;
 
-  folly::coro::Task<UtilExprs> getGroupUtilInMainScopeItem(
+  folly::coro::movable_task<UtilExprs> getGroupUtilInMainScopeItem(
       UtilMetric metric,
       entities::GroupId mainGroupId,
       entities::ScopeItemId mainScopeItemId,
       ExpressionBuilder& expressionBuilder) const;
 
-  folly::coro::Task<UtilExprs> getGroupUtilContributionToScopeItemUtil(
+  folly::coro::movable_task<UtilExprs> getGroupUtilContributionToScopeItemUtil(
       UtilMetric metric,
       entities::GroupId aggregationGroupId,
       entities::ScopeItemId aggregationScopeItemId,

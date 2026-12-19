@@ -31,8 +31,8 @@ RoutingConfigId RoutingConfigsBuilder::makeRoutingConfigId(
       kMakeRoutingConfigId);
 }
 
-folly::coro::Task<RoutingConfigsBuilderResult> RoutingConfigsBuilder::build()
-    const {
+folly::coro::movable_task<RoutingConfigsBuilderResult>
+RoutingConfigsBuilder::build() const {
   RoutingConfigsBuilderResult result;
   co_await routingConfigIdToData_.waitAndReadFromEach(
       [&](RoutingConfigId id, const RoutingConfigData& data) {
@@ -44,7 +44,8 @@ folly::coro::Task<RoutingConfigsBuilderResult> RoutingConfigsBuilder::build()
   co_return result;
 }
 
-folly::coro::Task<std::string> RoutingConfigsBuilder::summarize() const {
+folly::coro::movable_task<std::string> RoutingConfigsBuilder::summarize()
+    const {
   co_return summarizeNames("RoutingConfigs", *routingConfigNameToId_.rlock());
 }
 

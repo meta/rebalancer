@@ -43,7 +43,7 @@ class AsyncConfig {
   AsyncConfig(AsyncConfig&&) = delete;
   AsyncConfig& operator=(AsyncConfig&&) = delete;
 
-  void add(folly::coro::Task<void>&& task);
+  void add(folly::coro::movable_task<void>&& task);
   void waitForAllPending();
 
   const std::shared_ptr<folly::ThreadPoolExecutor>& executor() const {
@@ -292,14 +292,14 @@ class UniverseProblemBuilder {
   interface::ColocateGroupsSpec toColocateGroupsSpec(PairAffinitiesSpec spec);
 
   template <typename ScopeItemToObjectToValue>
-  folly::coro::Task<void> addDynamicObjectDimensionImpl(
+  folly::coro::movable_task<void> addDynamicObjectDimensionImpl(
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,
       ScopeItemToObjectToValue scopeItemToObjectToValue,
       double defaultValue);
 
   template <typename ScopeItemToGroupToValue>
-  folly::coro::Task<void> addDynamicObjectDimensionImpl(
+  folly::coro::movable_task<void> addDynamicObjectDimensionImpl(
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,
       entities::PartitionId partitionId,
@@ -307,13 +307,13 @@ class UniverseProblemBuilder {
       double defaultValue);
 
   template <typename ObjectToGroup>
-  folly::coro::Task<void> addPartitionImpl(
+  folly::coro::movable_task<void> addPartitionImpl(
       entities::PartitionId partitionId,
       ObjectToGroup objectToGroup)
     requires IsIterableOverPairs<ObjectToGroup, std::string, std::string>;
 
   template <typename GroupToObjects>
-  folly::coro::Task<void> addPartitionImpl(
+  folly::coro::movable_task<void> addPartitionImpl(
       entities::PartitionId partitionId,
       GroupToObjects groupToObjects)
     requires IsIterableOverPairs<
@@ -322,7 +322,7 @@ class UniverseProblemBuilder {
         std::vector<std::string>>;
 
   template <typename ObjectToValue>
-  folly::coro::Task<void> addObjectDimensionImpl(
+  folly::coro::movable_task<void> addObjectDimensionImpl(
       entities::DimensionId dimensionId,
       ObjectToValue objectToValue,
       double defaultValue,
@@ -337,7 +337,7 @@ class UniverseProblemBuilder {
       std::size_t totalObjects);
 
   template <typename GroupToValue>
-  folly::coro::Task<void> addObjectDimensionImpl(
+  folly::coro::movable_task<void> addObjectDimensionImpl(
       entities::DimensionId dimensionId,
       entities::PartitionId partitionId,
       GroupToValue groupToValue,
@@ -345,7 +345,7 @@ class UniverseProblemBuilder {
     requires IsIterableOverPairs<GroupToValue, std::string, double>;
 
   template <typename ObjectToValues>
-  folly::coro::Task<void> addObjectDimensionImpl(
+  folly::coro::movable_task<void> addObjectDimensionImpl(
       entities::DimensionId dimensionId,
       ObjectToValues objectToValues,
       double defaultValue)
@@ -354,7 +354,7 @@ class UniverseProblemBuilder {
         std::string,
         std::vector<double>>;
 
-  void maybeExecuteAsync(folly::coro::Task<void>&& task) {
+  void maybeExecuteAsync(folly::coro::movable_task<void>&& task) {
     if (asyncConfig_) {
       asyncConfig_->add(std::move(task));
     } else {
@@ -403,7 +403,8 @@ void UniverseProblemBuilder::addDynamicObjectDimension(
 }
 
 template <typename ScopeItemToObjectToValue>
-folly::coro::Task<void> UniverseProblemBuilder::addDynamicObjectDimensionImpl(
+folly::coro::movable_task<void>
+UniverseProblemBuilder::addDynamicObjectDimensionImpl(
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId,
     ScopeItemToObjectToValue scopeItemToObjectToValue,
@@ -477,7 +478,8 @@ void UniverseProblemBuilder::addDynamicObjectDimension(
 }
 
 template <typename ScopeItemToGroupToValue>
-folly::coro::Task<void> UniverseProblemBuilder::addDynamicObjectDimensionImpl(
+folly::coro::movable_task<void>
+UniverseProblemBuilder::addDynamicObjectDimensionImpl(
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId,
     entities::PartitionId partitionId,
@@ -576,7 +578,7 @@ void UniverseProblemBuilder::addPartition(
 }
 
 template <typename ObjectToGroup>
-folly::coro::Task<void> UniverseProblemBuilder::addPartitionImpl(
+folly::coro::movable_task<void> UniverseProblemBuilder::addPartitionImpl(
     entities::PartitionId partitionId,
     ObjectToGroup objectToGroup)
   requires IsIterableOverPairs<ObjectToGroup, std::string, std::string>
@@ -599,7 +601,7 @@ void UniverseProblemBuilder::addPartition(
 }
 
 template <typename GroupToObjects>
-folly::coro::Task<void> UniverseProblemBuilder::addPartitionImpl(
+folly::coro::movable_task<void> UniverseProblemBuilder::addPartitionImpl(
     entities::PartitionId partitionId,
     GroupToObjects groupToObjects)
   requires IsIterableOverPairs<
@@ -674,7 +676,7 @@ void UniverseProblemBuilder::addObjectDimension(
 }
 
 template <typename ObjectToValue>
-folly::coro::Task<void> UniverseProblemBuilder::addObjectDimensionImpl(
+folly::coro::movable_task<void> UniverseProblemBuilder::addObjectDimensionImpl(
     entities::DimensionId dimensionId,
     ObjectToValue objectToValue,
     double defaultValue,
@@ -756,7 +758,7 @@ void UniverseProblemBuilder::addObjectDimension(
 }
 
 template <typename GroupToValue>
-folly::coro::Task<void> UniverseProblemBuilder::addObjectDimensionImpl(
+folly::coro::movable_task<void> UniverseProblemBuilder::addObjectDimensionImpl(
     entities::DimensionId dimensionId,
     entities::PartitionId partitionId,
     GroupToValue groupToValue,
@@ -795,7 +797,7 @@ void UniverseProblemBuilder::addObjectDimension(
 }
 
 template <typename ObjectToValues>
-folly::coro::Task<void> UniverseProblemBuilder::addObjectDimensionImpl(
+folly::coro::movable_task<void> UniverseProblemBuilder::addObjectDimensionImpl(
     entities::DimensionId dimensionId,
     ObjectToValues objectToValues,
     double defaultValue)

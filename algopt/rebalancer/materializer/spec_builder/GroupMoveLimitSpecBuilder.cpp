@@ -76,12 +76,12 @@ GroupMoveLimitSpecBuilder::GroupMoveLimitSpecBuilder(
       destinationContainersFilter.getExcludedScopeItemIds(), *universe_);
 }
 
-folly::coro::Task<ExprPtr> GroupMoveLimitSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> GroupMoveLimitSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("GroupMoveLimitSpec not supported as goal");
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 GroupMoveLimitSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   co_return std::vector<ConstraintInfo>{

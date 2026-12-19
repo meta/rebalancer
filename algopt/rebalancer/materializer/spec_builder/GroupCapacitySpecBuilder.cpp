@@ -61,7 +61,7 @@ GroupCapacitySpecBuilder::GroupCapacitySpecBuilder(
   }
 }
 
-folly::coro::Task<ExprPtr> GroupCapacitySpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> GroupCapacitySpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);
@@ -100,7 +100,7 @@ SpecParameters GroupCapacitySpecBuilder::getSpecInfo() const {
           : 0};
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 GroupCapacitySpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   std::vector<GroupCapacitySpecDefinition> definitionTypes;
@@ -134,7 +134,7 @@ GroupCapacitySpecBuilder::constraints(
   co_return exprs;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 GroupCapacitySpecBuilder::getConstraint(
     ExpressionBuilder& expressionBuilder,
     GroupCapacitySpecDefinition definition,
@@ -242,7 +242,8 @@ ExprPtr GroupCapacitySpecBuilder::getAfterUtilForMainGroup(
   return groupUtil;
 }
 
-folly::coro::Task<ExprPtr> GroupCapacitySpecBuilder::getDuringUtilForMainGroup(
+folly::coro::movable_task<ExprPtr>
+GroupCapacitySpecBuilder::getDuringUtilForMainGroup(
     ExpressionBuilder& expressionBuilder,
     const std::vector<entities::GroupId>& contributionGroupIds,
     const std::vector<entities::ScopeItemId>& scopeItemIds) const {

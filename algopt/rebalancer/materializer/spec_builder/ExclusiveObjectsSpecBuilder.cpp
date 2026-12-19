@@ -27,13 +27,13 @@ ExclusiveObjectsSpecBuilder::ExclusiveObjectsSpecBuilder(
     interface::ExclusiveObjectsSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> ExclusiveObjectsSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> ExclusiveObjectsSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 ExclusiveObjectsSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   std::vector<ConstraintInfo> result;

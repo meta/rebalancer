@@ -301,15 +301,15 @@ CapacitySpecBuilder::getUtilMetrics(
   throw std::runtime_error("unsupported capacity definition");
 }
 
-folly::coro::Task<ExprPtr> CapacitySpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> CapacitySpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto metrics = getUtilMetrics(*spec_.definition(), true);
   auto exprs = co_await getConstraint(expressionBuilder, metrics);
   co_return getAggregatedConstraintViolation(exprs, *universe_);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>> CapacitySpecBuilder::constraints(
-    ExpressionBuilder& expressionBuilder) const {
+folly::coro::movable_task<std::vector<ConstraintInfo>>
+CapacitySpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   // initialize scopeItemsInitiallyAtOrAboveDuringLimit_ when used as a
   // constraint
   scopeItemsInitiallyAtOrAboveDuringLimit_.emplace();
@@ -317,7 +317,7 @@ folly::coro::Task<std::vector<ConstraintInfo>> CapacitySpecBuilder::constraints(
   co_return co_await getConstraint(expressionBuilder, metrics);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 CapacitySpecBuilder::getConstraint(
     ExpressionBuilder& expressionBuilder,
     const std::vector<InnerUtilMetric>& metrics) const {
@@ -329,7 +329,7 @@ CapacitySpecBuilder::getConstraint(
   co_return result;
 }
 
-folly::coro::Task<ExprPtr> CapacitySpecBuilder::getMaybeBoundedUtil(
+folly::coro::movable_task<ExprPtr> CapacitySpecBuilder::getMaybeBoundedUtil(
     ExpressionBuilder& expressionBuilder,
     UtilMetric metric,
     entities::ScopeItemId scopeItemId) const {
@@ -355,7 +355,8 @@ folly::coro::Task<ExprPtr> CapacitySpecBuilder::getMaybeBoundedUtil(
       metric, dimensionId_, scopeId_, scopeItemId);
 }
 
-folly::coro::Task<std::optional<ExprPtr>> CapacitySpecBuilder::getExpression(
+folly::coro::movable_task<std::optional<ExprPtr>>
+CapacitySpecBuilder::getExpression(
     ExpressionBuilder& expressionBuilder,
     UtilMetric metric,
     entities::ScopeItemId scopeItemId,
@@ -399,7 +400,7 @@ folly::coro::Task<std::optional<ExprPtr>> CapacitySpecBuilder::getExpression(
   co_return expr;
 }
 
-folly::coro::Task<std::pair<std::vector<ConstraintInfo>, bool>>
+folly::coro::movable_task<std::pair<std::vector<ConstraintInfo>, bool>>
 CapacitySpecBuilder::getConstraintsForScopeItem(
     ExpressionBuilder& expressionBuilder,
     InnerUtilMetric innerMetric,
@@ -510,7 +511,7 @@ std::string CapacitySpecBuilder::description() const {
       *spec_.scope());
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 CapacitySpecBuilder::getConstraint(
     ExpressionBuilder& expressionBuilder,
     InnerUtilMetric metric) const {
@@ -659,7 +660,7 @@ void CapacitySpecBuilder::initilizePerGroupUtilizationBounds(
       LimitWrapper(*universe_, *bound.perGroupValues(), scopeId_, partitionId);
 }
 
-folly::coro::Task<ExprPtr> CapacitySpecBuilder::getBoundedUtil(
+folly::coro::movable_task<ExprPtr> CapacitySpecBuilder::getBoundedUtil(
     ExpressionBuilder& expressionBuilder,
     UtilMetric metric,
     entities::ScopeItemId scopeItemId,

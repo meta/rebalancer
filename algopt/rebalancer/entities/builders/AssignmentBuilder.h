@@ -81,9 +81,9 @@ class AssignmentBuilder {
   std::shared_ptr<const ObjectsData> getObjects() const;
   std::shared_ptr<const ContainersData> getContainers() const;
 
-  folly::coro::Task<AssignmentBuilderResult> build() const;
+  folly::coro::movable_task<AssignmentBuilderResult> build() const;
 
-  folly::coro::Task<std::string> summarize() const;
+  folly::coro::movable_task<std::string> summarize() const;
 
  private:
   // Rebuilds the container->objects mapping using the same set of object

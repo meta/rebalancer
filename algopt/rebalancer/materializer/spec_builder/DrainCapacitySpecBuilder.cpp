@@ -25,13 +25,13 @@ DrainCapacitySpecBuilder::DrainCapacitySpecBuilder(
     facebook::rebalancer::interface::DrainCapacitySpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> DrainCapacitySpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> DrainCapacitySpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 DrainCapacitySpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   std::vector<ConstraintInfo> result;
@@ -86,7 +86,7 @@ DrainCapacitySpecBuilder::constraints(
   co_return result;
 }
 
-folly::coro::Task<std::vector<ExprPtr>>
+folly::coro::movable_task<std::vector<ExprPtr>>
 DrainCapacitySpecBuilder::getUsagePerDimensionIndex(
     ExpressionBuilder& expressionBuilder,
     entities::DimensionId dimensionId,

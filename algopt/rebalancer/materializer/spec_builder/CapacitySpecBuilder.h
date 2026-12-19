@@ -28,10 +28,10 @@ class CapacitySpecBuilder : public SpecBuilder {
       std::shared_ptr<const entities::Universe> universe,
       facebook::rebalancer::interface::CapacitySpec spec);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -64,15 +64,15 @@ class CapacitySpecBuilder : public SpecBuilder {
     MOVED,
   };
 
-  folly::coro::Task<std::vector<ConstraintInfo>> getConstraint(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> getConstraint(
       ExpressionBuilder& expressionBuilder,
       InnerUtilMetric metric) const;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> getConstraint(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> getConstraint(
       ExpressionBuilder& expressionBuilder,
       const std::vector<InnerUtilMetric>& metrics) const;
 
-  folly::coro::Task<std::pair<std::vector<ConstraintInfo>, bool>>
+  folly::coro::movable_task<std::pair<std::vector<ConstraintInfo>, bool>>
   getConstraintsForScopeItem(
       ExpressionBuilder& expressionBuilder,
       InnerUtilMetric innerMetric,
@@ -80,7 +80,7 @@ class CapacitySpecBuilder : public SpecBuilder {
       double threshold,
       double normCoef) const;
 
-  folly::coro::Task<std::optional<ExprPtr>> getExpression(
+  folly::coro::movable_task<std::optional<ExprPtr>> getExpression(
       ExpressionBuilder& expressionBuilder,
       UtilMetric metric,
       entities::ScopeItemId scopeItemId,
@@ -93,7 +93,7 @@ class CapacitySpecBuilder : public SpecBuilder {
 
   static UtilMetric getMappedUtilMetric(InnerUtilMetric innerMetric);
 
-  folly::coro::Task<ExprPtr> getMaybeBoundedUtil(
+  folly::coro::movable_task<ExprPtr> getMaybeBoundedUtil(
       ExpressionBuilder& expressionBuilder,
       UtilMetric metric,
       entities::ScopeItemId scopeItemId) const;
@@ -101,7 +101,7 @@ class CapacitySpecBuilder : public SpecBuilder {
   void initilizePerGroupUtilizationBounds(
       const interface::GroupUtilizationBound& bound);
 
-  folly::coro::Task<ExprPtr> getBoundedUtil(
+  folly::coro::movable_task<ExprPtr> getBoundedUtil(
       ExpressionBuilder& expressionBuilder,
       UtilMetric metric,
       entities::ScopeItemId scopeItemId,

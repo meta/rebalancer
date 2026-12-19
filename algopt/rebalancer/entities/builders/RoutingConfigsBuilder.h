@@ -40,14 +40,14 @@ class RoutingConfigsBuilder {
   explicit RoutingConfigsBuilder(IdBuilder& idBuilder)
       : idBuilder_(idBuilder) {}
 
-  folly::coro::Task<void> add(
+  folly::coro::movable_task<void> add(
       RoutingConfigId routingConfigId,
       RoutingConfigData routingConfigData) {
     co_return routingConfigIdToData_.set(
         routingConfigId, std::move(routingConfigData));
   }
 
-  folly::coro::Task<std::shared_ptr<const RoutingConfigData>> get(
+  folly::coro::movable_task<std::shared_ptr<const RoutingConfigData>> get(
       RoutingConfigId routingConfigId) const {
     co_return co_await routingConfigIdToData_.get(routingConfigId);
   }
@@ -59,9 +59,9 @@ class RoutingConfigsBuilder {
     return routingConfigNameToId_.rlock()->at(routingConfigName);
   }
 
-  folly::coro::Task<RoutingConfigsBuilderResult> build() const;
+  folly::coro::movable_task<RoutingConfigsBuilderResult> build() const;
 
-  folly::coro::Task<std::string> summarize() const;
+  folly::coro::movable_task<std::string> summarize() const;
 
  private:
   IdBuilder& idBuilder_;

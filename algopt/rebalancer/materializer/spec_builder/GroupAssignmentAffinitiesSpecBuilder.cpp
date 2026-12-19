@@ -25,7 +25,8 @@ GroupAssignmentAffinitiesSpecBuilder::GroupAssignmentAffinitiesSpecBuilder(
     interface::GroupAssignmentAffinitiesSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> GroupAssignmentAffinitiesSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr>
+GroupAssignmentAffinitiesSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto scopeId = universe_->getScopeId(*spec_.scope());
   auto partitionId = universe_->getPartitionId(*spec_.partition());
@@ -70,7 +71,7 @@ folly::coro::Task<ExprPtr> GroupAssignmentAffinitiesSpecBuilder::goalCoro(
   co_return result;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 GroupAssignmentAffinitiesSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("not supported as a constraint");

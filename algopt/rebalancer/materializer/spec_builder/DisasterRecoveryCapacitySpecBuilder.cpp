@@ -173,7 +173,7 @@ Given a dimension index, getPrimaryUsageAtScopeItems(..) computes the
 primaryUsage---i.e., sum of loads associated with primaryObjects---for every
 scopeItem.
 */
-folly::coro::Task<entities::Map<entities::ScopeItemId, ExprPtr>>
+folly::coro::movable_task<entities::Map<entities::ScopeItemId, ExprPtr>>
 DisasterRecoveryCapacitySpecBuilder::getPrimaryUsageAtScopeItems(
     ExpressionBuilder& expressionBuilder,
     int dimensionIndex) const {
@@ -211,7 +211,7 @@ Given a dimension index and disasterGroup, getExcessLoadAtScopeItems(..)
 computes the excess load that each scopeItem has to handle w.r.t. the given
 disasterGroup.
 */
-folly::coro::Task<entities::Map<entities::ScopeItemId, ExprPtr>>
+folly::coro::movable_task<entities::Map<entities::ScopeItemId, ExprPtr>>
 DisasterRecoveryCapacitySpecBuilder::getExcessLoadAtScopeItems(
     ExpressionBuilder& expressionBuilder,
     const entities::Map<entities::ObjectId, ExprPtr>&
@@ -302,7 +302,7 @@ Given a dimension index, getMaxDisasterUsageAtScopeItems(..) computes the
 maxDisasterUsage---i.e., the max excess load because of a disaster
 scenario---for all the scopeItems.
 */
-folly::coro::Task<entities::Map<entities::ScopeItemId, ExprPtr>>
+folly::coro::movable_task<entities::Map<entities::ScopeItemId, ExprPtr>>
 DisasterRecoveryCapacitySpecBuilder::getMaxDisasterUsageAtScopeItems(
     ExpressionBuilder& expressionBuilder,
     int dimensionIndex,
@@ -336,7 +336,7 @@ DisasterRecoveryCapacitySpecBuilder::getMaxDisasterUsageAtScopeItems(
   co_return maxDisasterUsage;
 }
 
-folly::coro::Task<entities::Map<entities::ScopeItemId, ExprPtr>>
+folly::coro::movable_task<entities::Map<entities::ScopeItemId, ExprPtr>>
 DisasterRecoveryCapacitySpecBuilder::getTotalDisasterUsageForDimensionIndex(
     int dimensionIndex,
     ExpressionBuilder& expressionBuilder,
@@ -359,7 +359,7 @@ DisasterRecoveryCapacitySpecBuilder::getTotalDisasterUsageForDimensionIndex(
   co_return totalUsageAtDimensionIndex;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 DisasterRecoveryCapacitySpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   auto& scope = universe_->getScope(scopeId_);
@@ -412,7 +412,8 @@ DisasterRecoveryCapacitySpecBuilder::constraints(
   co_return constraints;
 }
 
-folly::coro::Task<ExprPtr> DisasterRecoveryCapacitySpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr>
+DisasterRecoveryCapacitySpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);

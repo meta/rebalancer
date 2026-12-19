@@ -27,13 +27,13 @@ class ColocateGroupsSpecBuilder : public SpecBuilder {
       interface::ColocateGroupsSpec spec,
       bool needContinuousExpressions = false);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<GoalInfo> goal(
+  folly::coro::movable_task<GoalInfo> goal(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;

@@ -30,13 +30,13 @@ AggregatedGroupSpecBuilder::AggregatedGroupSpecBuilder(
     interface::AggregatedGroupSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> AggregatedGroupSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> AggregatedGroupSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 AggregatedGroupSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   auto dimensionId = !spec_.dimension()->empty()

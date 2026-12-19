@@ -28,7 +28,7 @@ AvoidMovingSpecBuilder::AvoidMovingSpecBuilder(
     interface::AvoidMovingSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> AvoidMovingSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> AvoidMovingSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("AvoidMovingSpec not supported as a goal");
 }
@@ -68,7 +68,7 @@ static ExprPtr getStayedObjectCountExpr(
       expressionBuilder.getUpdatedInitialAssignment());
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 AvoidMovingSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   entities::Map<entities::ObjectId, entities::ContainerId> initialAssignment;

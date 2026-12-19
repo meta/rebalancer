@@ -65,16 +65,17 @@ CO_TEST_P(IdBuilderTest, ConcurrentNextIdProducesUniqueIds) {
   constexpr int nTasks = 10000;
   folly::Synchronized<std::set<EntityIdType>> allIds;
 
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(nTasks);
 
   for ([[maybe_unused]] const auto _ : folly::irange(nTasks)) {
-    tasks.push_back(folly::coro::co_invoke([&]() -> folly::coro::Task<void> {
-      executeRandomDelay();
-      const auto id = idBuilder.next<ObjectId>();
-      allIds.wlock()->insert(id.asInt());
-      co_return;
-    }));
+    tasks.push_back(
+        folly::coro::co_invoke([&]() -> folly::coro::movable_task<void> {
+          executeRandomDelay();
+          const auto id = idBuilder.next<ObjectId>();
+          allIds.wlock()->insert(id.asInt());
+          co_return;
+        }));
   }
 
   co_await folly::coro::co_withExecutor(

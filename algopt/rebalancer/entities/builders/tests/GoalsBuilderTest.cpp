@@ -78,14 +78,14 @@ CO_TEST_P(GoalsBuilderTest, ConcurrentAdd) {
     goalIds.push_back(goalsBuilder.makeGoalId(fmt::format("goal_{}", i)));
   }
 
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(nGoals);
   for (const auto i : folly::irange(nGoals)) {
     tasks.push_back(
         folly::coro::co_invoke(
             [&goalsBuilder,
              goalId = goalIds[i],
-             i]() -> folly::coro::Task<void> {
+             i]() -> folly::coro::movable_task<void> {
               executeRandomDelay();
               const double weight = static_cast<double>(i) / 100.0;
               const int tupleIndex = i % 3;

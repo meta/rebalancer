@@ -555,7 +555,7 @@ CO_TEST_P(AsyncUniverseBuilderTest, ConcurrentAddThenBuild) {
       generateGroupNameToObjectNames(kNumGroups, *objects);
 
   // Build tasks for concurrent execution
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(
       kNumScopes + kNumObjectDimensions + kNumScopeDimensions + kNumPartitions +
       kNumGoals + kNumConstraints + kNumRoutingConfigs);
@@ -566,7 +566,7 @@ CO_TEST_P(AsyncUniverseBuilderTest, ConcurrentAddThenBuild) {
         folly::coro::co_invoke(
             [&largeUniverse,
              scopeId = scopeIds[i],
-             &scopeItemToContainers]() -> folly::coro::Task<void> {
+             &scopeItemToContainers]() -> folly::coro::movable_task<void> {
               executeRandomDelay();
               co_await largeUniverse.addScope(scopeId, scopeItemToContainers);
             }));
@@ -576,7 +576,7 @@ CO_TEST_P(AsyncUniverseBuilderTest, ConcurrentAddThenBuild) {
   for (const auto i : folly::irange(kNumObjectDimensions)) {
     tasks.push_back(
         folly::coro::co_invoke(
-            [&largeUniverse, i, this]() -> folly::coro::Task<void> {
+            [&largeUniverse, i, this]() -> folly::coro::movable_task<void> {
               const auto dimId = largeUniverse.makeObjectDimensionId(
                   fmt::format("obj_dim_{}", i));
               executeRandomDelay();
@@ -599,7 +599,7 @@ CO_TEST_P(AsyncUniverseBuilderTest, ConcurrentAddThenBuild) {
     tasks.push_back(
         folly::coro::co_invoke(
             [&largeUniverse, dimId = scopeDimId, scopeId, i]()
-                -> folly::coro::Task<void> {
+                -> folly::coro::movable_task<void> {
               executeRandomDelay();
               co_await largeUniverse.addScopeDimension(
                   dimId,
@@ -617,7 +617,7 @@ CO_TEST_P(AsyncUniverseBuilderTest, ConcurrentAddThenBuild) {
         folly::coro::co_invoke(
             [&largeUniverse,
              partitionId = partitionIds[i],
-             &groupToObjects]() -> folly::coro::Task<void> {
+             &groupToObjects]() -> folly::coro::movable_task<void> {
               executeRandomDelay();
               co_await largeUniverse.addPartition(partitionId, groupToObjects);
             }));
@@ -629,7 +629,7 @@ CO_TEST_P(AsyncUniverseBuilderTest, ConcurrentAddThenBuild) {
         folly::coro::co_invoke(
             [&largeUniverse,
              goalId = goalIds[i],
-             i]() -> folly::coro::Task<void> {
+             i]() -> folly::coro::movable_task<void> {
               executeRandomDelay();
               const double weight = static_cast<double>(i) / 100.0;
               const int tupleIndex = i % 3;
@@ -644,7 +644,7 @@ CO_TEST_P(AsyncUniverseBuilderTest, ConcurrentAddThenBuild) {
         folly::coro::co_invoke(
             [&largeUniverse,
              constraintId = constraintIds[i],
-             i]() -> folly::coro::Task<void> {
+             i]() -> folly::coro::movable_task<void> {
               executeRandomDelay();
               const double invalidCost = static_cast<double>(i) * 10.0;
               const double invalidState = static_cast<double>(i) / 1000.0;
@@ -666,7 +666,7 @@ CO_TEST_P(AsyncUniverseBuilderTest, ConcurrentAddThenBuild) {
             [&largeUniverse,
              routingConfigId = routingConfigIds[i],
              scopeId,
-             partitionId]() -> folly::coro::Task<void> {
+             partitionId]() -> folly::coro::movable_task<void> {
               executeRandomDelay();
               const Map<GroupId, std::vector<RoutingRing>> groupToRoutingRings;
               co_await largeUniverse.addRoutingConfig(

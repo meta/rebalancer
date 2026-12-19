@@ -31,7 +31,8 @@ ConstraintId ConstraintsBuilder::makeConstraintId(
       kMakeConstraintId);
 }
 
-folly::coro::Task<ConstraintsBuilderResult> ConstraintsBuilder::build() const {
+folly::coro::movable_task<ConstraintsBuilderResult> ConstraintsBuilder::build()
+    const {
   ConstraintsBuilderResult result;
   co_await constraintIdToData_.waitAndReadFromEach(
       [&](ConstraintId id, const ConstraintData& data) {
@@ -42,7 +43,7 @@ folly::coro::Task<ConstraintsBuilderResult> ConstraintsBuilder::build() const {
   co_return result;
 }
 
-folly::coro::Task<std::string> ConstraintsBuilder::summarize() const {
+folly::coro::movable_task<std::string> ConstraintsBuilder::summarize() const {
   co_return summarizeNames("Constraints", *constraintNameToId_.rlock());
 }
 

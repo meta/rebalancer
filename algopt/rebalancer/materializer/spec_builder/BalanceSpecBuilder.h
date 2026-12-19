@@ -30,10 +30,10 @@ class BalanceSpecBuilder : public SpecBuilder {
       interface::BalanceSpec spec,
       bool continuousExpressions);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -46,7 +46,7 @@ class BalanceSpecBuilder : public SpecBuilder {
     ExprPtr util;
   };
 
-  folly::coro::Task<std::pair<ExprPtr, std::size_t>>
+  folly::coro::movable_task<std::pair<ExprPtr, std::size_t>>
   getTotalAbsoluteOrRelativeUtil(
       UtilMetric metric,
       const std::vector<entities::ScopeItemId>& scopeItemIds,

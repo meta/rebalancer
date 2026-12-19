@@ -25,14 +25,14 @@ FlowSpecBuilder::FlowSpecBuilder(
     facebook::rebalancer::interface::FlowSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> FlowSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> FlowSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>> FlowSpecBuilder::constraints(
-    ExpressionBuilder& expressionBuilder) const {
+folly::coro::movable_task<std::vector<ConstraintInfo>>
+FlowSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   std::vector<ConstraintInfo> result;
 
   auto scopeId = universe_->getScopeId(*spec_.scope());

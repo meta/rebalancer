@@ -138,11 +138,11 @@ CO_TEST_P(DimensionsBuilderTest, ConcurrentAdd) {
         fmt::format("scope_dim_{}", i), scopeId));
   }
 
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve((nSharedDimensions + nDistinctDimensions) * 2);
 
   auto addObjectDimensionTask =
-      [&dimensionsBuilder](DimensionId id) -> folly::coro::Task<void> {
+      [&dimensionsBuilder](DimensionId id) -> folly::coro::movable_task<void> {
     executeRandomDelay();
     co_await dimensionsBuilder.add(
         id,
@@ -155,7 +155,8 @@ CO_TEST_P(DimensionsBuilderTest, ConcurrentAdd) {
   };
 
   auto addScopeDimensionTask =
-      [&dimensionsBuilder, scopeId](DimensionId id) -> folly::coro::Task<void> {
+      [&dimensionsBuilder,
+       scopeId](DimensionId id) -> folly::coro::movable_task<void> {
     executeRandomDelay();
     co_await dimensionsBuilder.add(
         id,

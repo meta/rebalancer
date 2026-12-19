@@ -58,12 +58,12 @@ ExclusiveSwapsSpecBuilder::ExclusiveSwapsSpecBuilder(
     facebook::rebalancer::interface::ExclusiveSwapsSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> ExclusiveSwapsSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> ExclusiveSwapsSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("ExclusiveSwapsSpec not supported as a goal");
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 ExclusiveSwapsSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   entities::Map<entities::ObjectId, entities::ContainerId>

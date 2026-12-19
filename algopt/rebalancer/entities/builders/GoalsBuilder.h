@@ -39,15 +39,15 @@ class GoalsBuilder {
  public:
   explicit GoalsBuilder(IdBuilder& idBuilder) : idBuilder_(idBuilder) {}
 
-  folly::coro::Task<void> add(GoalId goalId, GoalData goalData) {
+  folly::coro::movable_task<void> add(GoalId goalId, GoalData goalData) {
     co_return goalIdToData_.set(goalId, std::move(goalData));
   }
 
   GoalId makeGoalId(const std::string& name);
 
-  folly::coro::Task<GoalsBuilderResult> build() const;
+  folly::coro::movable_task<GoalsBuilderResult> build() const;
 
-  folly::coro::Task<std::string> summarize() const;
+  folly::coro::movable_task<std::string> summarize() const;
 
  private:
   IdBuilder& idBuilder_;

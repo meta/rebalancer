@@ -28,7 +28,8 @@ PartitionId PartitionsBuilder::makePartitionId(
       partitionName, partitionNameToId_, partitionIdToData_, kMakePartitionId);
 }
 
-folly::coro::Task<PartitionsBuilderResult> PartitionsBuilder::build() const {
+folly::coro::movable_task<PartitionsBuilderResult> PartitionsBuilder::build()
+    const {
   PartitionsBuilderResult result;
   co_await partitionIdToData_.waitAndReadFromEach(
       [&](PartitionId id, const PartitionData& data) {
@@ -40,7 +41,7 @@ folly::coro::Task<PartitionsBuilderResult> PartitionsBuilder::build() const {
   co_return result;
 }
 
-folly::coro::Task<std::string> PartitionsBuilder::summarize() const {
+folly::coro::movable_task<std::string> PartitionsBuilder::summarize() const {
   const auto partitionNames = partitionNameToId_.rlock();
   if (partitionNames->empty()) {
     co_return "";

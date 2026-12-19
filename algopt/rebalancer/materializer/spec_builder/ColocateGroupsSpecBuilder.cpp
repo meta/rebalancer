@@ -75,7 +75,7 @@ ValueRequirement ColocateGroupsSpecBuilder::getPenaltyValueRequirement() const {
   return ValueRequirement::NONE;
 }
 
-folly::coro::Task<ExprPtr> ColocateGroupsSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> ColocateGroupsSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   const auto& groupIds = partition_.getGroupIds();
   const auto& updatedInitialAssignment =
@@ -92,7 +92,7 @@ folly::coro::Task<ExprPtr> ColocateGroupsSpecBuilder::goalCoro(
   co_return aggregatedViolation;
 }
 
-folly::coro::Task<GoalInfo> ColocateGroupsSpecBuilder::goal(
+folly::coro::movable_task<GoalInfo> ColocateGroupsSpecBuilder::goal(
     ExpressionBuilder& expressionBuilder) const {
   // ColocateGroupsSpec uses `util-0.1*util^2` as continuous penalty which has
   // lower bound smaller than 0, so skip value requirement.
@@ -125,7 +125,7 @@ folly::coro::Task<GoalInfo> ColocateGroupsSpecBuilder::goal(
       .penaltyExpr = std::move(penaltyExpr)};
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 ColocateGroupsSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   const auto& updatedInitialAssignment =

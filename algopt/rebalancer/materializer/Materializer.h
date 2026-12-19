@@ -62,7 +62,7 @@ class Materializer {
 
   std::shared_ptr<MaterializedProblem> materialize();
 
-  folly::coro::Task<void> materializeConstraintCoro(
+  folly::coro::movable_task<void> materializeConstraintCoro(
       ExpressionBuilder& expressionBuilder,
       entities::ConstraintId constraintId,
       InvalidMoveFilter* invalidMoveFilter);
@@ -75,7 +75,7 @@ class Materializer {
       std::shared_ptr<const entities::Universe> universe,
       bool useSeparatedLocalSearchPenaltyObjective);
 
-  folly::coro::Task<void> materializeGoalCoro(
+  folly::coro::movable_task<void> materializeGoalCoro(
       ExpressionBuilder& expressionBuilder,
       entities::GoalId goalId);
 

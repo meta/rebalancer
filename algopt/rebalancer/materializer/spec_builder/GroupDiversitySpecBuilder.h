@@ -26,13 +26,13 @@ class GroupDiversitySpecBuilder : public SpecBuilder {
       interface::GroupDiversitySpec spec,
       bool needContinuousExpressions);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<GoalInfo> goal(
+  folly::coro::movable_task<GoalInfo> goal(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -50,7 +50,7 @@ class GroupDiversitySpecBuilder : public SpecBuilder {
       ObjectPartitionLookupPenaltyTransform transform,
       double coefficient = 1.0) const;
 
-  folly::coro::Task<ExprPtr> getContinuousPenaltyExpr(
+  folly::coro::movable_task<ExprPtr> getContinuousPenaltyExpr(
       ExpressionBuilder& expressionBuilder,
       entities::ScopeItemId scopeItemId,
       interface::GroupDiversityBound bound) const;

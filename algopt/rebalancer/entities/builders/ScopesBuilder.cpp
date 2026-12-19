@@ -27,7 +27,7 @@ ScopeId ScopesBuilder::makeScopeId(const std::string& scopeName) {
       scopeName, scopeNameToId_, scopeIdToData_, kMakeScopeId);
 }
 
-folly::coro::Task<ScopesBuilderResult> ScopesBuilder::build() const {
+folly::coro::movable_task<ScopesBuilderResult> ScopesBuilder::build() const {
   ScopesBuilderResult result;
   co_await scopeIdToData_.waitAndReadFromEach(
       [&](ScopeId id, const ScopeData& data) {
@@ -40,7 +40,7 @@ folly::coro::Task<ScopesBuilderResult> ScopesBuilder::build() const {
   co_return result;
 }
 
-folly::coro::Task<std::string> ScopesBuilder::summarize() const {
+folly::coro::movable_task<std::string> ScopesBuilder::summarize() const {
   const auto scopeNames = scopeNameToId_.rlock();
   if (scopeNames->empty()) {
     co_return "";

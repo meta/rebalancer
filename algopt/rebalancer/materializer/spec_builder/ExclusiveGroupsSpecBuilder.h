@@ -27,10 +27,10 @@ class ExclusiveGroupsSpecBuilder : public SpecBuilder {
       interface::ExclusiveGroupsSpec spec,
       std::shared_ptr<LogCollector> logger);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   // NOTE: scopeItem to group mapping is built when constraint() or goal() is
@@ -41,7 +41,7 @@ class ExclusiveGroupsSpecBuilder : public SpecBuilder {
 
   // We pre-assign scope items to groups based on 3 metrics (deficit, moves,
   // deviation). This function computes and returns that mapping
-  folly::coro::Task<PackerMap<std::string, std::string>>
+  folly::coro::movable_task<PackerMap<std::string, std::string>>
   computeScopeItemToGroupAssignment(ExpressionBuilder& expressionBuilder) const;
 
  private:

@@ -86,7 +86,7 @@ AssignmentAffinitiesSpecBuilder::AssignmentAffinitiesSpecBuilder(
                                  : *spec_.scope())),
       dimension_(getAffinityDimension(*universe_, spec_, scopeId_)) {}
 
-folly::coro::Task<ExprPtr> AssignmentAffinitiesSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> AssignmentAffinitiesSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto penalties = dimension_ ? buildPenaltiesFromDimension()
                               : buildPenaltiesFromAffinityList();
@@ -217,7 +217,7 @@ AssignmentAffinitiesSpecBuilder::buildPenaltiesFromDimension() const {
           std::move(scopeItemIdToObjectIdToPenalty)};
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 AssignmentAffinitiesSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("not supported as a constraint");

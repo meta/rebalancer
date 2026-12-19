@@ -36,10 +36,10 @@ class DiversifyWithinScopeItemSpec : public SpecBuilder {
       std::shared_ptr<const entities::Universe> universe,
       interface::DiversifyWithinScopeItemSpec spec);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -47,17 +47,17 @@ class DiversifyWithinScopeItemSpec : public SpecBuilder {
   SpecParameters getSpecInfo() const override;
 
  private:
-  folly::coro::Task<ExprPtr> getObjectiveExpr(
+  folly::coro::movable_task<ExprPtr> getObjectiveExpr(
       ExpressionBuilder& expressionBuilder,
       entities::GroupId groupId,
       const std::vector<entities::ScopeItemId>& scopeItemsIds) const;
 
-  folly::coro::Task<ExprPtr> getDiversificationExpr(
+  folly::coro::movable_task<ExprPtr> getDiversificationExpr(
       ExpressionBuilder& expressionBuilder,
       entities::GroupId groupId,
       entities::ScopeItemId scopeItemId) const;
 
-  folly::coro::Task<ExprPtr> getSpreadingFormula(
+  folly::coro::movable_task<ExprPtr> getSpreadingFormula(
       ExpressionBuilder& expressionBuilder,
       entities::GroupId groupId,
       entities::ScopeItemId scopeItemId) const;

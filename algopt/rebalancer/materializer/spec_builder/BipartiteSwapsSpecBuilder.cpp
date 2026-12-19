@@ -28,12 +28,12 @@ BipartiteSwapsSpecBuilder::BipartiteSwapsSpecBuilder(
     interface::BipartiteSwapsSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> BipartiteSwapsSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> BipartiteSwapsSpecBuilder::goalCoro(
     ExpressionBuilder& /*expressionBuilder*/) const {
   throw std::runtime_error("not supported as a goal");
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 BipartiteSwapsSpecBuilder::constraints(
     ExpressionBuilder& /*expressionBuilder*/) const {
   Set<entities::ContainerId> leftSubset;

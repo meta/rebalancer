@@ -78,7 +78,7 @@ class AsyncValueMap {
     });
   }
 
-  folly::coro::Task<ConstValuePtr> get(const Key& key) const {
+  folly::coro::movable_task<ConstValuePtr> get(const Key& key) const {
     // extract out the semifuture while holding the lock
     auto semiFuture = keyToPromise_.withRLock([&key](auto& lockedKeyToPromise) {
       const auto promisePtr = folly::get_ptr(lockedKeyToPromise, key);
@@ -96,7 +96,7 @@ class AsyncValueMap {
   }
 
   template <typename Func>
-  folly::coro::Task<void> waitAndReadFromEach(Func&& func) const {
+  folly::coro::movable_task<void> waitAndReadFromEach(Func&& func) const {
     // get the semifutures while holding the read lock
     std::vector<std::pair<Key, folly::SemiFuture<ValuePtr>>> keySemiFuturePairs;
     keyToPromise_.withRLock([&keySemiFuturePairs](auto& lockedKeyToPromise) {

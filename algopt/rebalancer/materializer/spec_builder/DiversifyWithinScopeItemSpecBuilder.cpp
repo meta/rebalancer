@@ -56,14 +56,14 @@ DiversifyWithinScopeItemSpec::DiversifyWithinScopeItemSpec(
   }
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 DiversifyWithinScopeItemSpec::constraints(
     ExpressionBuilder& /*expressionBuilder*/) const {
   throw std::runtime_error(
       "DiversifyWithinScopeItemSpec is NOT supported as a constraint");
 }
 
-folly::coro::Task<ExprPtr> DiversifyWithinScopeItemSpec::goalCoro(
+folly::coro::movable_task<ExprPtr> DiversifyWithinScopeItemSpec::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto filteredScopeItemIds =
       ScopeItemFilterWrapper(*universe_, *spec_.scopeItemFilter(), scopeId_)
@@ -82,7 +82,8 @@ folly::coro::Task<ExprPtr> DiversifyWithinScopeItemSpec::goalCoro(
   co_return objective;
 }
 
-folly::coro::Task<ExprPtr> DiversifyWithinScopeItemSpec::getObjectiveExpr(
+folly::coro::movable_task<ExprPtr>
+DiversifyWithinScopeItemSpec::getObjectiveExpr(
     ExpressionBuilder& expressionBuilder,
     entities::GroupId groupId,
     const std::vector<entities::ScopeItemId>& scopeItemsIds) const {
@@ -97,7 +98,8 @@ folly::coro::Task<ExprPtr> DiversifyWithinScopeItemSpec::getObjectiveExpr(
   co_return groupObjExpr;
 }
 
-folly::coro::Task<ExprPtr> DiversifyWithinScopeItemSpec::getDiversificationExpr(
+folly::coro::movable_task<ExprPtr>
+DiversifyWithinScopeItemSpec::getDiversificationExpr(
     ExpressionBuilder& expressionBuilder,
     entities::GroupId groupId,
     entities::ScopeItemId scopeItemId) const {
@@ -119,7 +121,8 @@ folly::coro::Task<ExprPtr> DiversifyWithinScopeItemSpec::getDiversificationExpr(
       co_await getSpreadingFormula(expressionBuilder, groupId, scopeItemId));
 }
 
-folly::coro::Task<ExprPtr> DiversifyWithinScopeItemSpec::getSpreadingFormula(
+folly::coro::movable_task<ExprPtr>
+DiversifyWithinScopeItemSpec::getSpreadingFormula(
     ExpressionBuilder& expressionBuilder,
     entities::GroupId groupId,
     entities::ScopeItemId scopeItemId) const {

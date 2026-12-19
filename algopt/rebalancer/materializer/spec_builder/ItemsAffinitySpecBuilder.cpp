@@ -26,13 +26,13 @@ ItemsAffinitySpecBuilder::ItemsAffinitySpecBuilder(
     interface::ItemsAffinitySpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 ItemsAffinitySpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("ItemsAffinitySpec not supported as a constraint");
 }
 
-folly::coro::Task<ExprPtr> ItemsAffinitySpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> ItemsAffinitySpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto scopeId = universe_->getScopeId(*spec_.scope());
   auto partitionId = universe_->getPartitionId(*spec_.partitionName());

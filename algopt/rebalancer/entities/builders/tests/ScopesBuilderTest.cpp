@@ -155,7 +155,7 @@ CO_TEST_P(ScopesBuilderTest, ConcurrentAddAndGet) {
   const auto scopeItemNameToContainerNames =
       generateScopeItemNameToContainerNames(nScopeItems, *containers);
 
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(nScopes * 2);
   for (const auto i : folly::irange(nScopes)) {
     tasks.push_back(scopesBuilder.add(
@@ -164,7 +164,7 @@ CO_TEST_P(ScopesBuilderTest, ConcurrentAddAndGet) {
     tasks.push_back(
         folly::coro::co_invoke(
             [&scopesBuilder, nScopeItems, i, scopeId = scopeIds[i]]()
-                -> folly::coro::Task<void> {
+                -> folly::coro::movable_task<void> {
               executeRandomDelay();
               const auto data = co_await scopesBuilder.get(scopeId);
               EXPECT_EQ(nScopeItems, data->scopeItemNameToId->size());

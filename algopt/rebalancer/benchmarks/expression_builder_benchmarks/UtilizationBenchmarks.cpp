@@ -38,7 +38,7 @@ struct BenchmarkData {
 struct BenchmarkUniverse : public entities::tests::UniverseBuilderTestUtils {
   BenchmarkUniverse() : UniverseBuilderTestUtils("shard", "host") {}
 
-  folly::coro::Task<std::unique_ptr<BenchmarkData>> build(
+  folly::coro::movable_task<std::unique_ptr<BenchmarkData>> build(
       const int nShards,
       const int nHosts,
       const int nScopeItems,

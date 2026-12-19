@@ -58,7 +58,8 @@ BalanceSpecBuilder::BalanceSpecBuilder(
   }
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>> BalanceSpecBuilder::constraints(
+folly::coro::movable_task<std::vector<ConstraintInfo>>
+BalanceSpecBuilder::constraints(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("BalanceSpec not supported as a constraint");
 }
@@ -100,7 +101,7 @@ bool BalanceSpecBuilder::shouldFixAverageToInitial(
        totalContainersInScope == totalContainers);
 }
 
-folly::coro::Task<std::pair<ExprPtr, std::size_t>>
+folly::coro::movable_task<std::pair<ExprPtr, std::size_t>>
 BalanceSpecBuilder::getTotalAbsoluteOrRelativeUtil(
     UtilMetric metric,
     const std::vector<ScopeItemId>& scopeItemIds,
@@ -108,8 +109,8 @@ BalanceSpecBuilder::getTotalAbsoluteOrRelativeUtil(
     bool computeRelativeUtil) const {
   auto& scope = universe_->getScope(scopeId_);
   auto& scopeDimension = scope.getDimension(dimensionId_);
-  auto getScopeItemUtil =
-      [&](entities::ScopeItemId scopeItemId) -> folly::coro::Task<ExprPtr> {
+  auto getScopeItemUtil = [&](entities::ScopeItemId scopeItemId)
+      -> folly::coro::movable_task<ExprPtr> {
     co_return computeRelativeUtil
         ? co_await expressionBuilder.getRelativeUtil(
               metric, dimensionId_, scopeId_, scopeItemId)
@@ -274,7 +275,7 @@ static std::vector<double> getIdealAdjustments(
   return adjustments;
 }
 
-folly::coro::Task<ExprPtr> BalanceSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> BalanceSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   auto boundType = *spec_.boundType();
   auto formula = *spec_.formula();

@@ -25,10 +25,10 @@ class ExclusiveScopeItemsSpecBuilder : public SpecBuilder {
       std::shared_ptr<const entities::Universe> universe,
       interface::ExclusiveScopeItemsSpec spec);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -40,13 +40,14 @@ class ExclusiveScopeItemsSpecBuilder : public SpecBuilder {
   // concurrently. If an object partition is provided, we enforce this
   // constraint for each group of objects, otherwise we enforce one constraint
   // for all objects
-  folly::coro::Task<std::vector<ConstraintInfo>> buildConstraintPerGroup(
+  folly::coro::movable_task<std::vector<ConstraintInfo>>
+  buildConstraintPerGroup(
       ExpressionBuilder& expressionBuilder,
       entities::PartitionId partitionId) const;
 
   // This goal attempts to minimize the number of scopeItems that are
   // invalidated by other used scopeItems.
-  folly::coro::Task<ExprPtr> getMinimizeInvalidatedScopeItemsCountGoal(
+  folly::coro::movable_task<ExprPtr> getMinimizeInvalidatedScopeItemsCountGoal(
       ExpressionBuilder& expressionBuilder) const;
 
   // This goal is more aggressive in "packing" scopeItems to maximize the
@@ -63,7 +64,7 @@ class ExclusiveScopeItemsSpecBuilder : public SpecBuilder {
   //
   //     Then the objective score can be calculated as:
   //         Sum[w_i * P_i ^ 2] for all i
-  folly::coro::Task<ExprPtr> getAggressivePackingGoal(
+  folly::coro::movable_task<ExprPtr> getAggressivePackingGoal(
       ExpressionBuilder& expressionBuilder) const;
 
   interface::ExclusiveScopeItemsSpec spec_;

@@ -26,10 +26,10 @@ class DrainCapacitySpecBuilder : public SpecBuilder {
       std::shared_ptr<const entities::Universe> universe,
       facebook::rebalancer::interface::DrainCapacitySpec spec);
 
-  folly::coro::Task<ExprPtr> goalCoro(
+  folly::coro::movable_task<ExprPtr> goalCoro(
       ExpressionBuilder& expressionBuilder) const override;
 
-  folly::coro::Task<std::vector<ConstraintInfo>> constraints(
+  folly::coro::movable_task<std::vector<ConstraintInfo>> constraints(
       ExpressionBuilder& expressionBuilder) const override;
 
   std::string description() const override;
@@ -37,7 +37,7 @@ class DrainCapacitySpecBuilder : public SpecBuilder {
   SpecParameters getSpecInfo() const override;
 
  private:
-  folly::coro::Task<std::vector<ExprPtr>> getUsagePerDimensionIndex(
+  folly::coro::movable_task<std::vector<ExprPtr>> getUsagePerDimensionIndex(
       ExpressionBuilder& expressionBuilder,
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,

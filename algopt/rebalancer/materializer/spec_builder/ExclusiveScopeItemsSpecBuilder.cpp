@@ -36,7 +36,7 @@ ExclusiveScopeItemsSpecBuilder::ExclusiveScopeItemsSpecBuilder(
   }
 }
 
-folly::coro::Task<ExprPtr> ExclusiveScopeItemsSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> ExclusiveScopeItemsSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   switch (*spec_.formula()) {
     case interface::ExclusiveScopeItemsFormula::
@@ -49,7 +49,7 @@ folly::coro::Task<ExprPtr> ExclusiveScopeItemsSpecBuilder::goalCoro(
   }
 }
 
-folly::coro::Task<ExprPtr>
+folly::coro::movable_task<ExprPtr>
 ExclusiveScopeItemsSpecBuilder::getMinimizeInvalidatedScopeItemsCountGoal(
     ExpressionBuilder& expressionBuilder) const {
   folly::F14FastMap<std::string, folly::F14FastSet<std::string>>
@@ -89,7 +89,7 @@ ExclusiveScopeItemsSpecBuilder::getMinimizeInvalidatedScopeItemsCountGoal(
   co_return objective;
 }
 
-folly::coro::Task<ExprPtr>
+folly::coro::movable_task<ExprPtr>
 ExclusiveScopeItemsSpecBuilder::getAggressivePackingGoal(
     ExpressionBuilder& expressionBuilder) const {
   folly::F14FastMap<std::string, std::map<std::string, double>>
@@ -140,7 +140,7 @@ ExclusiveScopeItemsSpecBuilder::getAggressivePackingGoal(
   co_return objective;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 ExclusiveScopeItemsSpecBuilder::buildConstraintPerGroup(
     ExpressionBuilder& expressionBuilder,
     entities::PartitionId partitionId) const {
@@ -207,7 +207,7 @@ ExclusiveScopeItemsSpecBuilder::buildConstraintPerGroup(
   co_return result;
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 ExclusiveScopeItemsSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   if (auto partitionName = spec_.partitionName()) {

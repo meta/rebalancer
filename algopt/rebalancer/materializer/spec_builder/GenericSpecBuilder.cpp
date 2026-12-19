@@ -55,12 +55,12 @@ GenericSpecBuilder::GenericSpecBuilder(
   }
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>> GenericSpecBuilder::constraints(
-    ExpressionBuilder& expressionBuilder) const {
+folly::coro::movable_task<std::vector<ConstraintInfo>>
+GenericSpecBuilder::constraints(ExpressionBuilder& expressionBuilder) const {
   return builder_->constraints(expressionBuilder);
 }
 
-folly::coro::Task<ExprPtr> GenericSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> GenericSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   return builder_->goalCoro(expressionBuilder);
 }

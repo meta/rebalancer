@@ -63,7 +63,7 @@ Scopes buildScopes(
 }
 } // namespace
 
-folly::coro::Task<void> AsyncUniverseBuilder::buildTrivialScope() {
+folly::coro::movable_task<void> AsyncUniverseBuilder::buildTrivialScope() {
   const auto& containers = assignmentBuilder_.getContainers();
   const auto& containerNameToId = containers->containerNameToId;
   Map<std::string, std::vector<std::string>> trivialScopeItems;
@@ -77,7 +77,7 @@ folly::coro::Task<void> AsyncUniverseBuilder::buildTrivialScope() {
   co_return co_await addScope(trivialScopeId, std::move(trivialScopeItems));
 }
 
-folly::coro::Task<void> AsyncUniverseBuilder::buildObjectCountDimension(
+folly::coro::movable_task<void> AsyncUniverseBuilder::buildObjectCountDimension(
     std::size_t totalObjects) {
   const auto objectCountDimensionId = dimensionsBuilder_.makeObjectDimensionId(
       fmt::format("{}_count", objectTypeName_));
@@ -91,7 +91,7 @@ folly::coro::Task<void> AsyncUniverseBuilder::buildObjectCountDimension(
                   /*expectedNonDefaultSize=*/0))});
 }
 
-folly::coro::Task<std::shared_ptr<const entities::Universe>>
+folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
 AsyncUniverseBuilder::build() {
   auto
       [assignment,
@@ -181,8 +181,8 @@ std::string AsyncUniverseBuilder::getSummary() const {
   return folly::coro::blockingWait(buildSummaryString());
 }
 
-folly::coro::Task<std::string> AsyncUniverseBuilder::buildSummaryString()
-    const {
+folly::coro::movable_task<std::string>
+AsyncUniverseBuilder::buildSummaryString() const {
   auto
       [assignment,
        dimensions,

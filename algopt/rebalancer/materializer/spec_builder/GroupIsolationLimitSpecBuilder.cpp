@@ -26,7 +26,7 @@ GroupIsolationLimitSpecBuilder::GroupIsolationLimitSpecBuilder(
     interface::GroupIsolationLimitSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 GroupIsolationLimitSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   auto partitionId = universe_->getPartitionId(*spec_.partitionName());
@@ -60,7 +60,7 @@ GroupIsolationLimitSpecBuilder::constraints(
   co_return exprs;
 }
 
-folly::coro::Task<ExprPtr> GroupIsolationLimitSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> GroupIsolationLimitSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);

@@ -84,7 +84,7 @@ class CoroUtils {
    *generate the coroutine functions.
    */
   template <typename IndexType, class CoroGenerateFunc, class UpdateFunc>
-  static inline folly::coro::Task<void> runEachTaskAndUpdate(
+  static inline folly::coro::movable_task<void> runEachTaskAndUpdate(
       IndexType begin,
       IndexType end,
       const CoroGenerateFunc& coroGenerator,
@@ -113,7 +113,7 @@ class CoroUtils {
    *mutex.
    */
   template <typename IndexType, class GenerateFunc, class UpdateFunc>
-  static inline folly::coro::Task<void> runEachFuncAndUpdate(
+  static inline folly::coro::movable_task<void> runEachFuncAndUpdate(
       IndexType begin,
       IndexType end,
       const GenerateFunc& funcGenerator,
@@ -130,8 +130,8 @@ class CoroUtils {
 
     // We first need to convert each func (from the given funcGenerator) to a
     // coroTask and then  use runEachTaskAndUpdate(...)
-    auto funcToCoroGenerator =
-        [&](auto iter) -> folly::coro::Task<decltype(funcGenerator(iter))> {
+    auto funcToCoroGenerator = [&](auto iter)
+        -> folly::coro::movable_task<decltype(funcGenerator(iter))> {
       co_return funcGenerator(iter);
     };
     co_await runEachTaskAndUpdate(
@@ -144,7 +144,7 @@ class CoroUtils {
    *generate the coroutine functions.
    */
   template <typename IndexType, class CoroGenerateFunc>
-  static inline folly::coro::Task<void> runEachTask(
+  static inline folly::coro::movable_task<void> runEachTask(
       IndexType begin,
       IndexType end,
       const CoroGenerateFunc& coroGenerator,
@@ -153,7 +153,7 @@ class CoroUtils {
     static_assert(
         std::is_same_v<
             std::invoke_result_t<decltype(coroGenerator), IndexType>,
-            folly::coro::Task<void>>,
+            folly::coro::movable_task<void>>,
         "Expect coroFunc to take an 'IndexType' as argument and return folly::coro::Task<void>");
 
     co_await runEachCoroFuncOnExec(
@@ -169,7 +169,7 @@ class CoroUtils {
    *when no multi-thread executor is available.
    */
   template <typename IndexType, class CoroGenerateFunc>
-  static inline folly::coro::Task<void> runEachTaskBatched(
+  static inline folly::coro::movable_task<void> runEachTaskBatched(
       IndexType begin,
       IndexType end,
       const CoroGenerateFunc& coroGenerator,
@@ -177,7 +177,7 @@ class CoroUtils {
     static_assert(
         std::is_same_v<
             std::invoke_result_t<decltype(coroGenerator), IndexType>,
-            folly::coro::Task<void>>,
+            folly::coro::movable_task<void>>,
         "Expect coroFunc to take an 'IndexType' as argument and return folly::coro::Task<void>");
 
     const size_t totalItems = static_cast<size_t>(end - begin);
@@ -203,7 +203,7 @@ class CoroUtils {
     co_await runEachTask<size_t>(
         0,
         numBatches,
-        [&](size_t batchIdx) -> folly::coro::Task<void> {
+        [&](size_t batchIdx) -> folly::coro::movable_task<void> {
           const size_t itemsInThisBatch =
               minItemsPerBatch + (batchIdx < nBatchesWithExtra ? 1 : 0);
           const size_t startIdx = batchIdx * minItemsPerBatch +
@@ -228,7 +228,7 @@ class CoroUtils {
    *and executed on the executor.
    */
   template <typename IndexType, class GenerateFunc>
-  static inline folly::coro::Task<void> runEachFunc(
+  static inline folly::coro::movable_task<void> runEachFunc(
       IndexType begin,
       IndexType end,
       const GenerateFunc& funcGenerator,
@@ -247,7 +247,7 @@ class CoroUtils {
       co_return;
     }
 
-    auto coroGenerator = [&](auto iter) -> folly::coro::Task<void> {
+    auto coroGenerator = [&](auto iter) -> folly::coro::movable_task<void> {
       funcGenerator(iter);
       co_return;
     };
@@ -281,7 +281,7 @@ class CoroUtils {
       typename AccumulateFunc,
       typename InitResultFunc,
       typename ResultType = std::invoke_result_t<InitResultFunc>>
-  static inline folly::coro::Task<ResultType> parallelMapReduceAllPairs(
+  static inline folly::coro::movable_task<ResultType> parallelMapReduceAllPairs(
       const Container1Type& container1,
       const Container2Type& container2,
       const WorkFunc& workFunc,
@@ -372,7 +372,7 @@ class CoroUtils {
       typename AccumulateFunc,
       typename ResultType = std::
           invoke_result_t<WorkFunc, typename ContainerType::const_iterator>>
-  static inline folly::coro::Task<ResultType>
+  static inline folly::coro::movable_task<ResultType>
   runEachAndGetAccumulatedWithBatching(
       const ContainerType& container,
       const WorkFunc& workFunc,
@@ -448,7 +448,8 @@ class CoroUtils {
 
  private:
   template <class GenerateFunc, typename IndexType, class UpdateFunc>
-  static inline folly::coro::Task<void> waitOnTaskAndUpdateSynchronously(
+  static inline folly::coro::movable_task<void>
+  waitOnTaskAndUpdateSynchronously(
       const GenerateFunc& generate,
       IndexType iter,
       std::mutex& updateMutex,
@@ -464,7 +465,7 @@ class CoroUtils {
   }
 
   template <typename IndexType, class CoroGenerateFunc>
-  static inline folly::coro::Task<void> runEachCoroFuncOnExec(
+  static inline folly::coro::movable_task<void> runEachCoroFuncOnExec(
       IndexType begin,
       IndexType end,
       const CoroGenerateFunc& coroGenerator,
@@ -487,7 +488,8 @@ class CoroUtils {
     const auto keepAliveExec =
         getKeepAliveOfExistingExec(currentCoroExecutor, givenExecutor.get());
     co_await folly::coro::collectAllWindowed(
-        [&]() -> folly::coro::Generator<folly::coro::TaskWithExecutor<void>&&> {
+        [&]() -> folly::coro::Generator<
+                  folly::coro::movable_task_with_executor<void>&&> {
           for (auto iter = begin; iter != end; ++iter) {
             co_yield co_withExecutor(keepAliveExec, coroGenerator(iter));
           }

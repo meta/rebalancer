@@ -39,7 +39,7 @@ class ConstraintsBuilder {
  public:
   explicit ConstraintsBuilder(IdBuilder& idBuilder) : idBuilder_(idBuilder) {}
 
-  folly::coro::Task<void> add(
+  folly::coro::movable_task<void> add(
       ConstraintId constraintId,
       ConstraintData constraintData) {
     co_return constraintIdToData_.set(constraintId, std::move(constraintData));
@@ -47,9 +47,9 @@ class ConstraintsBuilder {
 
   ConstraintId makeConstraintId(const std::string& name);
 
-  folly::coro::Task<ConstraintsBuilderResult> build() const;
+  folly::coro::movable_task<ConstraintsBuilderResult> build() const;
 
-  folly::coro::Task<std::string> summarize() const;
+  folly::coro::movable_task<std::string> summarize() const;
 
  private:
   IdBuilder& idBuilder_;

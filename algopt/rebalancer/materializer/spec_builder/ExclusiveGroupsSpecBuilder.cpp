@@ -35,7 +35,7 @@ ExclusiveGroupsSpecBuilder::ExclusiveGroupsSpecBuilder(
       spec_(std::move(spec)),
       logger_(std::move(logger)) {}
 
-folly::coro::Task<PackerMap<std::string, std::string>>
+folly::coro::movable_task<PackerMap<std::string, std::string>>
 ExclusiveGroupsSpecBuilder::computeScopeItemToGroupAssignment(
     ExpressionBuilder& expressionBuilder) const {
   // We pre-assign scope items to groups based on 3 metrics (deficit, moves,
@@ -87,13 +87,13 @@ ExclusiveGroupsSpecBuilder::computeScopeItemToGroupAssignment(
       groupSize, scopeItemSize, groupScopeItemFootprint);
 }
 
-folly::coro::Task<ExprPtr> ExclusiveGroupsSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> ExclusiveGroupsSpecBuilder::goalCoro(
     ExpressionBuilder& expressionBuilder) const {
   co_return getAggregatedConstraintViolation(
       co_await constraints(expressionBuilder), *universe_);
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 ExclusiveGroupsSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   auto scopeItemGroupAssignment =

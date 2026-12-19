@@ -27,12 +27,12 @@ AvoidAssignmentsSpecBuilder::AvoidAssignmentsSpecBuilder(
     interface::AvoidAssignmentsSpec spec)
     : SpecBuilder(std::move(universe)), spec_(std::move(spec)) {}
 
-folly::coro::Task<ExprPtr> AvoidAssignmentsSpecBuilder::goalCoro(
+folly::coro::movable_task<ExprPtr> AvoidAssignmentsSpecBuilder::goalCoro(
     ExpressionBuilder& /* expressionBuilder */) const {
   throw std::runtime_error("AvoidAssignmentsSpec not supported as a goal");
 }
 
-folly::coro::Task<std::vector<ConstraintInfo>>
+folly::coro::movable_task<std::vector<ConstraintInfo>>
 AvoidAssignmentsSpecBuilder::constraints(
     ExpressionBuilder& expressionBuilder) const {
   auto scopeId = universe_->getScopeId(*spec_.scope());
