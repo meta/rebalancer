@@ -59,7 +59,15 @@ MovesInProgressSpecBuilder::getUpdatesInInitialAssignment() const {
   for (auto& move : *spec_.moves()) {
     auto objectId = universe_->getObjectId(*move.objName());
     auto containerId = universe_->getContainerId(*move.toContainer());
-    inProgress.emplace(objectId, containerId);
+    const auto [it, inserted] = inProgress.emplace(objectId, containerId);
+    if (!inserted && it->second != containerId) {
+      throw std::runtime_error(
+          fmt::format(
+              "object {} cannot be fixed to {} as it is already fixed to {}. Object can be fixed to only one container. Please fix required constraints",
+              *move.objName(),
+              *move.toContainer(),
+              universe_->getEntityName(it->second)));
+    }
   }
   return inProgress;
 }

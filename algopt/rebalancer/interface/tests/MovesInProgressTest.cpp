@@ -233,3 +233,22 @@ TEST_P(MovesInProgressTest, SameOriginAndDestination) {
   EXPECT_EQ("host0", assignment["task0"]);
   EXPECT_EQ("host0", assignment["task1"]);
 }
+
+TEST_P(MovesInProgressTest, ConflictingMovesWithinSpec) {
+  // One spec moves task0 to host1 and to host0.
+  facebook::rebalancer::interface::MoveInProgress toHost1;
+  toHost1.objName() = "task0";
+  toHost1.toContainer() = "host1";
+  facebook::rebalancer::interface::MoveInProgress toHost0;
+  toHost0.objName() = "task0";
+  toHost0.toContainer() = "host0";
+  facebook::rebalancer::interface::MovesInProgressSpec conflictingSpec;
+  conflictingSpec.name() = "conflicting";
+  conflictingSpec.moves() = {toHost1, toHost0};
+  solver->addConstraint(conflictingSpec);
+
+  EXPECT_THAT(
+      [&]() { solver->solve(); },
+      testing::ThrowsMessage<std::runtime_error>(testing::HasSubstr(
+          "object task0 cannot be fixed to host0 as it is already fixed to host1")));
+}
