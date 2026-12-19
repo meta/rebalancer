@@ -35,7 +35,7 @@ using SortedDestinationLatencyMap = facebook::algopt::ValueSortedMap<
 
 class ExpressionBuilderTest : public SpecBuilderTestBase<> {
  protected:
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse(
         {{"host0", {"task0", "task1"}},
          {"host1", {"task2"}},
@@ -120,7 +120,7 @@ class ExpressionBuilderTest : public SpecBuilderTestBase<> {
     folly::coro::blockingWait(setUpCoro());
   }
 
-  folly::coro::Task<void> addObjectPartitionRoutingDimension() {
+  folly::coro::movable_task<void> addObjectPartitionRoutingDimension() {
     const auto routingConfigId =
         universeBuilder_.makeRoutingConfigId("routingConfig");
     const auto groupToRoutingRings =
@@ -220,7 +220,7 @@ class ExpressionBuilderTest : public SpecBuilderTestBase<> {
     return scopeItemId("parity", fmt::format("parity{}", index));
   }
 
-  folly::coro::Task<ExprPtr> getStayedForStableOptimizationTest() {
+  folly::coro::movable_task<ExprPtr> getStayedForStableOptimizationTest() {
     auto& builder = expressionBuilder();
     auto util = co_await builder.getAbsoluteUtil(
         UtilMetric::NEW, cpu(), host(), host(0));
@@ -2156,7 +2156,7 @@ CO_TEST_F(ExpressionBuilderTest, DuringBoundsOverideWithNegativeValue) {
 
 class ExpressionBuilderNestedImagePartitionTest : public ExpressionBuilderTest {
  protected:
-  folly::coro::Task<void> setUpCoroDerived() {
+  folly::coro::movable_task<void> setUpCoroDerived() {
     co_await ExpressionBuilderTest::setUpCoro();
 
     co_await addPartition(

@@ -54,7 +54,7 @@ class SqlMoveTypeTest : public MoveTestBase {
   // objective adds up the values of the tasks on host1 and host2, and the value
   // of task i is i, or -i when `negateValues`. The invalid move filter rejects
   // `invalidMoves`, as (task, host) numbers.
-  folly::coro::Task<void> createProblem(
+  folly::coro::movable_task<void> createProblem(
       bool negateValues = false,
       const std::vector<std::pair<int, int>>& invalidMoves = {}) {
     setInitialAssignment(
@@ -85,7 +85,7 @@ class SqlMoveTypeTest : public MoveTestBase {
   // Like createProblem(), but with an empty host4, the only host whose tasks
   // the objective doesn't add up. With `host4Capacity`, a constraint keeps the
   // values of host4's tasks within it.
-  folly::coro::Task<void> createProblemWithAnEmptyHost(
+  folly::coro::movable_task<void> createProblemWithAnEmptyHost(
       std::optional<double> host4Capacity = std::nullopt) {
     setInitialAssignment(
         entities::Map<std::string, std::vector<std::string>>{

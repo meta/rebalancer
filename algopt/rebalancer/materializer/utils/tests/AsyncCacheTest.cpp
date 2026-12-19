@@ -70,15 +70,15 @@ CO_TEST_P(AsyncCacheTest, SameKeyConcurrentAndSequential) {
   constexpr int key = 42;
 
   // Phase 1: Concurrent access - only one should compute
-  std::vector<folly::coro::Task<Value>> tasks;
+  std::vector<folly::coro::movable_task<Value>> tasks;
   tasks.reserve(numCallers);
   for ([[maybe_unused]] const auto _ : folly::irange(numCallers)) {
     tasks.push_back(
         folly::coro::co_invoke(
-            [&cache, &computeCount, key]() -> folly::coro::Task<Value> {
+            [&cache, &computeCount, key]() -> folly::coro::movable_task<Value> {
               executeRandomDelay();
               co_return co_await cache.getSavedOrCompute(
-                  key, [&]() -> folly::coro::Task<Value> {
+                  key, [&]() -> folly::coro::movable_task<Value> {
                     ++computeCount;
                     executeRandomDelay();
                     co_return std::make_shared<std::string>("computed_value");
@@ -95,8 +95,8 @@ CO_TEST_P(AsyncCacheTest, SameKeyConcurrentAndSequential) {
   EXPECT_EQ(1, computeCount.load());
 
   // access after caching - should return cached
-  const auto& cachedValue =
-      co_await cache.getSavedOrCompute(key, [&]() -> folly::coro::Task<Value> {
+  const auto& cachedValue = co_await cache.getSavedOrCompute(
+      key, [&]() -> folly::coro::movable_task<Value> {
         ++computeCount;
         co_return std::make_shared<std::string>("should_not_be_returned");
       });
@@ -107,11 +107,12 @@ CO_TEST_P(AsyncCacheTest, SameKeyConcurrentAndSequential) {
   // insert several new values
   constexpr int kNewKeys = 1000;
   for (const auto i : folly::irange(kNewKeys)) {
-    co_await cache.getSavedOrCompute(i, [&]() -> folly::coro::Task<Value> {
-      ++computeCount;
-      co_return std::make_shared<std::string>(
-          fmt::format("computed_value_{}", i));
-    });
+    co_await cache.getSavedOrCompute(
+        i, [&]() -> folly::coro::movable_task<Value> {
+          ++computeCount;
+          co_return std::make_shared<std::string>(
+              fmt::format("computed_value_{}", i));
+        });
   }
 
   // old reference should remain valid
@@ -125,16 +126,17 @@ CO_TEST_P(AsyncCacheTest, ConcurrentDifferentKeys) {
   constexpr int numCalls = 50'000;
   constexpr int numUniqueKeys = 10'000;
 
-  std::vector<folly::coro::Task<int>> tasks;
+  std::vector<folly::coro::movable_task<int>> tasks;
   tasks.reserve(numCalls);
   for (const auto i : folly::irange(numCalls)) {
     tasks.push_back(
         folly::coro::co_invoke(
-            [&cache, &computeCount, i]() -> folly::coro::Task<int> {
+            [&cache, &computeCount, i]() -> folly::coro::movable_task<int> {
               executeRandomDelay();
               const auto key = i % numUniqueKeys;
               co_return co_await cache.getSavedOrCompute(
-                  key, [&computeCount, key]() -> folly::coro::Task<int> {
+                  key,
+                  [&computeCount, key]() -> folly::coro::movable_task<int> {
                     ++computeCount;
                     co_return key * 10;
                   });
@@ -160,18 +162,18 @@ CO_TEST_P(AsyncCacheTest, ExceptionPropagation) {
   std::atomic<int> exceptionCount{0};
   constexpr int numCallers = 20;
 
-  std::vector<folly::coro::Task<void>> tasks;
+  std::vector<folly::coro::movable_task<void>> tasks;
   tasks.reserve(numCallers);
   for ([[maybe_unused]] const auto _ : folly::irange(numCallers)) {
     tasks.push_back(
         folly::coro::co_invoke(
             [&cache,
              &computeCount,
-             &exceptionCount]() -> folly::coro::Task<void> {
+             &exceptionCount]() -> folly::coro::movable_task<void> {
               try {
                 executeRandomDelay();
                 co_await cache.getSavedOrCompute(
-                    42, [&]() -> folly::coro::Task<std::string> {
+                    42, [&]() -> folly::coro::movable_task<std::string> {
                       ++computeCount;
                       // Delay so other callers start waiting
                       executeRandomDelay();

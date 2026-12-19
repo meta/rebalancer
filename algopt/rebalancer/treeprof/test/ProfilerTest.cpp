@@ -175,7 +175,7 @@ TEST(ProfilerTest, Coroutines) {
 
   // Increment counter once and wait for it to be incremented a second time by
   // another thread.
-  auto f1 = [&](std::string name) -> folly::coro::Task<void> {
+  auto f1 = [&](std::string name) -> folly::coro::movable_task<void> {
     // Allocate memory to be accounted for in the parent event.
     void* p0 = malloc(2e6);
     folly::doNotOptimizeAway(p0);
@@ -199,8 +199,8 @@ TEST(ProfilerTest, Coroutines) {
   };
 
   // Call f1 twice in parallel.
-  auto f2 = [&]() -> folly::coro::Task<void> {
-    std::vector<folly::coro::TaskWithExecutor<void>> tasks;
+  auto f2 = [&]() -> folly::coro::movable_task<void> {
+    std::vector<folly::coro::movable_task_with_executor<void>> tasks;
     tasks.push_back(
         co_withExecutor(folly::getKeepAliveToken(executor), f1("A")));
     tasks.push_back(
@@ -358,7 +358,7 @@ TEST(ProfilerTest, Memory2) {
 
   // Allocates memory and then releases it, while making sure there is overlap
   // of execution with another instance of f1.
-  auto f1 = [&]() -> folly::coro::Task<void> {
+  auto f1 = [&]() -> folly::coro::movable_task<void> {
     void* p = malloc(4e6);
     folly::doNotOptimizeAway(p);
 
@@ -372,8 +372,8 @@ TEST(ProfilerTest, Memory2) {
   };
 
   // Call f1 twice in parallel.
-  auto f2 = [&]() -> folly::coro::Task<void> {
-    std::vector<folly::coro::TaskWithExecutor<void>> tasks;
+  auto f2 = [&]() -> folly::coro::movable_task<void> {
+    std::vector<folly::coro::movable_task_with_executor<void>> tasks;
     // At least one of the f1() calls will be executed on a thread other than
     // the current.
     tasks.push_back(co_withExecutor(folly::getKeepAliveToken(executor), f1()));
@@ -478,7 +478,8 @@ TEST(ProfilerTest, EventOnFreshThreadDoesNotInflateRootDuration) {
   folly::CPUThreadPoolExecutor executor(1);
   Profiler profiler("root");
   folly::coro::blockingWait(co_withExecutor(
-      folly::getKeepAliveToken(executor), []() -> folly::coro::Task<void> {
+      folly::getKeepAliveToken(executor),
+      []() -> folly::coro::movable_task<void> {
         const EventRecorder event("event");
         co_return;
       }()));

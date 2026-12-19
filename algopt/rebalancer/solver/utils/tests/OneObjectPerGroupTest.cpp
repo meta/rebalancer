@@ -72,7 +72,7 @@ class GpuTopologyTestFixture : public ExpressionTestsBase {
     initializeAssignment();
   }
 
-  folly::coro::Task<void> setUpUniverse() {
+  folly::coro::movable_task<void> setUpUniverse() {
     std::vector<std::string> allObjects;
     for (const auto serverId : folly::irange(NUM_SERVERS)) {
       for (const auto partId : folly::irange(PARTS_PER_SERVER)) {
@@ -180,7 +180,7 @@ class GpuTopologyTestFixture : public ExpressionTestsBase {
    * - GPU1 groups: Contain P0 and P2 from each server
    * - Key insight: P0 appears in multiple groups (overlapping)
    */
-  folly::coro::Task<void> createPhysicalGpuPartitions() {
+  folly::coro::movable_task<void> createPhysicalGpuPartitions() {
     entities::Map<std::string, std::vector<std::string>> overlapGroups;
 
     // Create groups for each server/GPU combination

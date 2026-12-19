@@ -137,7 +137,8 @@ class GroupMoveWithHintStrategiesTest : public MoveTestBase {
  protected:
   GroupMoveWithHintStrategiesTest() : MoveTestBase("shard", "rank") {}
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>> setUpUniverse(
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
+  setUpUniverse(
       int numObjects = 24,
       int numContainers = 8,
       int numTables = 3,

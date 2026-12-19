@@ -97,7 +97,8 @@ class SingleChainFastMoveTypeTest : public MoveTestBase {
 
   SingleChainFastMoveTypeTest() : MoveTestBase("replica", "region") {}
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>> setUpUniverse() {
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
+  setUpUniverse() {
     setInitialAssignment({
         {"region1", {"replica1", "replica2", "replica3", "replica4"}},
         {"region2", {}},

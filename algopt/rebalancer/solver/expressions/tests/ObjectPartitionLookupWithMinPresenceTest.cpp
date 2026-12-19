@@ -32,7 +32,8 @@ std::shared_ptr<const MinPresenceConfig> makeConfig(MinPresenceConfig config) {
 
 class ObjectPartitionLookupWithMinPresenceTest : public ExpressionTestsBase {
  protected:
-  folly::coro::Task<std::shared_ptr<const entities::Universe>> setUpUniverse(
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
+  setUpUniverse(
       const folly::F14FastMap<std::string, std::vector<std::string>>&
           initialAssignment = {
               {"container1", {"object8"}},

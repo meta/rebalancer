@@ -29,7 +29,7 @@ class ObjectsToExploreGeneratorTest : public MoveTestBase {
 
   ObjectsToExploreGeneratorTest() : MoveTestBase("object", "server") {}
 
-  folly::coro::Task<void> setUpProblem() {
+  folly::coro::movable_task<void> setUpProblem() {
     setInitialAssignment({
         {"server1", {"object1", "object2", "object3", "object4"}},
         {"server2", {"object5", "object6", "object7", "object8"}},
@@ -52,7 +52,7 @@ class ObjectsToExploreGeneratorTest : public MoveTestBase {
     createProblem({const_expr(0, *universe)}, const_expr(0, *universe));
   }
 
-  folly::coro::Task<void> setUpProblemForBundleGeneration() {
+  folly::coro::movable_task<void> setUpProblemForBundleGeneration() {
     numObjects_ = 30;
     numGroups_ = 5;
 

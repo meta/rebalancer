@@ -86,7 +86,8 @@ class SwapMoveTypeTest : public MoveTestBaseWithTwoBinaryParams {
 
   SwapMoveTypeTest() : MoveTestBaseT("replica", "region") {}
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>> setUpUniverse() {
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
+  setUpUniverse() {
     setInitialAssignment({
         {"region1", {"replica1", "replica2", "replica3", "replica4"}},
         {"region2", {}},
@@ -486,7 +487,7 @@ class SwapMoveTypeDirectionTest : public MoveTestBase {
   // Setup for 1:k: 1 big hot object, 3 small cold objects
   // container(1) has {replica1(3.0)}
   // container(2) has {replica2(1.0), replica3(1.0), replica4(1.0)}
-  folly::coro::Task<std::shared_ptr<const entities::Universe>>
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
   setUpUniverseOneToK() {
     setInitialAssignment({
         {"region1", {"replica1"}},
@@ -502,7 +503,7 @@ class SwapMoveTypeDirectionTest : public MoveTestBase {
     co_return buildUniverse();
   }
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>>
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
   setUpUniverseOneToKDynamic() {
     setInitialAssignment({
         {"region1", {"replica1"}},
@@ -528,7 +529,7 @@ class SwapMoveTypeDirectionTest : public MoveTestBase {
   // Setup for k:1: 3 small hot objects, 1 big cold object
   // container(1) has {replica1(1.0), replica2(1.0), replica3(1.0)}
   // container(2) has {replica4(3.0)}
-  folly::coro::Task<std::shared_ptr<const entities::Universe>>
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
   setUpUniverseKToOne() {
     setInitialAssignment({
         {"region1", {"replica1", "replica2", "replica3"}},
@@ -544,7 +545,7 @@ class SwapMoveTypeDirectionTest : public MoveTestBase {
     co_return buildUniverse();
   }
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>>
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
   setUpUniverseKToOneDynamic() {
     setInitialAssignment({
         {"region1", {"replica1", "replica2", "replica3"}},
@@ -567,7 +568,7 @@ class SwapMoveTypeDirectionTest : public MoveTestBase {
     co_return buildUniverse();
   }
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>>
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
   setUpUniverseEqualValues() {
     setInitialAssignment({
         {"region1", {"replica1"}},
@@ -729,7 +730,8 @@ class SwapMoveTypeFilterTest : public MoveTestBase {
  protected:
   SwapMoveTypeFilterTest() : MoveTestBase("object", "container") {}
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>> setUpUniverse() {
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
+  setUpUniverse() {
     setInitialAssignment({
         {"container1", {"object1", "object2"}},
         {"container2", {"object3"}},

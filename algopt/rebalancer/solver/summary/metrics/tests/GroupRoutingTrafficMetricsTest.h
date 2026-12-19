@@ -64,7 +64,7 @@ class GroupRoutingTrafficMetricsTest : public MetricsTestBase {
     folly::coro::blockingWait(setUpUniverse());
   }
 
-  folly::coro::Task<void> setUpUniverse() {
+  folly::coro::movable_task<void> setUpUniverse() {
     setInitialAssignment(
         entities::Map<std::string, std::vector<std::string>>{
             {"host0", {"task0", "task2"}},

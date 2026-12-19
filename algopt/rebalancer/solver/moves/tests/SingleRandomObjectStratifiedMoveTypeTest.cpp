@@ -27,7 +27,8 @@ class SingleRandomObjectStratifiedMoveTypeTest : public MoveTestBase {
   SingleRandomObjectStratifiedMoveTypeTest()
       : MoveTestBase("object", "container") {}
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>> setUpUniverse() {
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
+  setUpUniverse() {
     setInitialAssignment({
         {"container1", {"object1", "object2", "object3", "object4"}},
         {"container2", {"object5", "object6", "object7", "object8"}},

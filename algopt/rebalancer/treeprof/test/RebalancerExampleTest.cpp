@@ -184,7 +184,7 @@ struct MockEvent {
 
 // Returns its own allocations rather than appending to a shared vector: these
 // run concurrently, and std::vector::push_back is not thread-safe.
-folly::coro::Task<std::vector<void*>> addToProfilerWithCoro(
+folly::coro::movable_task<std::vector<void*>> addToProfilerWithCoro(
     const MockEvent& event) {
   std::vector<void*> ptrs;
   EventRecorder eventRecord(event.name);
@@ -207,11 +207,12 @@ folly::coro::Task<std::vector<void*>> addToProfilerWithCoro(
   co_return ptrs;
 }
 
-folly::coro::Task<void> addToProfileMaybeParallel(
+folly::coro::movable_task<void> addToProfileMaybeParallel(
     std::vector<MockEvent>& parallelizableEvents,
     std::vector<void*>& ptrs,
     int numThreads) {
-  std::vector<folly::coro::TaskWithExecutor<std::vector<void*>>> tasks;
+  std::vector<folly::coro::movable_task_with_executor<std::vector<void*>>>
+      tasks;
   ExecutorWrapper executor(
       std::make_shared<folly::CPUThreadPoolExecutor>(numThreads));
   tasks.reserve(parallelizableEvents.size());

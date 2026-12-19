@@ -26,7 +26,7 @@ class ObjectPartitionMoveLimitTest : public ExpressionTestsBase {
   const inline static std::string kPartitionName = "partition1";
   const inline static std::string kDimensionName = "dimension1";
 
-  folly::coro::Task<void> setUpTestUniverse(
+  folly::coro::movable_task<void> setUpTestUniverse(
       const entities::Map<std::string, std::vector<std::string>>& assignment,
       const entities::Map<std::string, std::vector<std::string>>& groupToObjs,
       const entities::Map<std::string, double>& objWeights,

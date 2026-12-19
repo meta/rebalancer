@@ -460,9 +460,8 @@ TEST_F(ChangeAffectionTest, Variable) {
 
 class GroupRoutingRingAffectedTest : public ExpressionTestsBase {
  protected:
-  folly::coro::Task<std::shared_ptr<GroupRoutingRing>> createGroupRoutingRing(
-      const int numObjects,
-      const int numContainers) {
+  folly::coro::movable_task<std::shared_ptr<GroupRoutingRing>>
+  createGroupRoutingRing(const int numObjects, const int numContainers) {
     std::vector<std::string> objects;
     std::vector<std::string> containers;
     objects.reserve(numObjects);

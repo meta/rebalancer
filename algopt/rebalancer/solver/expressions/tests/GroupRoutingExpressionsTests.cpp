@@ -36,7 +36,8 @@ using SortedDestinationLatencyMap = facebook::algopt::ValueSortedMap<
 
 class GroupRoutingExpressionsTest : public ExpressionTestsBase {
  protected:
-  folly::coro::Task<void> setup(const bool useDefaultOriginToScopeItemSets) {
+  folly::coro::movable_task<void> setup(
+      const bool useDefaultOriginToScopeItemSets) {
     // Sets up a problem with 3 tenants, all in the same group, and 4 regions.
     universeBuilder_.setObjectTypeName("tenant");
     universeBuilder_.setContainerTypeName("region");

@@ -106,7 +106,7 @@ class ExpressionBuilder {
 
   // Absolute util is defined as the sum of dimension values for objects in a
   // scope item which match the condition given by the choice of metric.
-  folly::coro::Task<ExprPtr> getAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtil(
       UtilMetric metric,
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,
@@ -116,7 +116,7 @@ class ExpressionBuilder {
   // upperbounded / lowerbounded by the provided groupLimits.
   // If a group is not present in the groupLimits, its util is not bounded.
   // will be an aggregation of possibly many AbsoluteUtil expressions.
-  folly::coro::Task<ExprPtr> getBoundedAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getBoundedAbsoluteUtil(
       UtilMetric metric,
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,
@@ -130,7 +130,7 @@ class ExpressionBuilder {
 
   // Complete-bundle contribution plus raw utilization from unconfigured items:
   //   sum_G floor(util(item, G) / size) * size.
-  folly::coro::Task<ExprPtr> getBundledAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getBundledAbsoluteUtil(
       UtilMetric metric,
       entities::DimensionId dimensionId,
       entities::ScopeId capacityScopeId,
@@ -141,14 +141,14 @@ class ExpressionBuilder {
 
   // Relative util is the absolute util divided by the scope item's size in the
   // same dimension.
-  folly::coro::Task<ExprPtr> getRelativeUtil(
+  folly::coro::movable_task<ExprPtr> getRelativeUtil(
       UtilMetric metric,
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,
       entities::ScopeItemId scopeItemId);
 
   // Absolute util considering objects of a specific group only.
-  folly::coro::Task<ExprPtr> getAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtil(
       UtilMetric metric,
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,
@@ -157,7 +157,7 @@ class ExpressionBuilder {
       entities::GroupId groupId) FOLLY_TS_REQUIRES(!applyfunc);
 
   // Relative util considering objects of a specific group only.
-  folly::coro::Task<ExprPtr> getRelativeUtil(
+  folly::coro::movable_task<ExprPtr> getRelativeUtil(
       UtilMetric metric,
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,
@@ -167,7 +167,7 @@ class ExpressionBuilder {
 
   // Absolute util at a single index of a vector object dimension, instead of
   // the max over all indices.
-  folly::coro::Task<ExprPtr> getAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtil(
       UtilMetric metric,
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,
@@ -175,7 +175,7 @@ class ExpressionBuilder {
       int dimensionIndex) FOLLY_TS_REQUIRES(!applyfunc);
 
   // Absolute util for a custom object dimension. Not cached.
-  folly::coro::Task<ExprPtr> getAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtil(
       UtilMetric metric,
       const entities::ObjectScalarDimension& objectDimension,
       entities::ScopeId scopeId,
@@ -183,7 +183,7 @@ class ExpressionBuilder {
 
   // Absolute util over a set of scopeItemIds in a scope. If groupId and
   // partitionId are given, the util is computed for the group. Not cached.
-  folly::coro::Task<ExprPtr> getAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtil(
       UtilMetric metric,
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,
@@ -203,7 +203,7 @@ class ExpressionBuilder {
   // getAbsoluteUtil(A_j, ...) Here A_j is the set of sub-scopeItems of S_i
   // induced by A In the DC hierarchy example, this corresponds to all msbs in a
   // datacenter.
-  folly::coro::Task<ExprPtr> getAggregatedAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getAggregatedAbsoluteUtil(
       UtilMetric metric,
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId,
@@ -213,7 +213,7 @@ class ExpressionBuilder {
       entities::GroupId groupId) FOLLY_TS_REQUIRES(!applyfunc);
 
   // Absolute util out of scope for a custom object dimension.
-  folly::coro::Task<ExprPtr> getAbsoluteUtilOutOfScope(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtilOutOfScope(
       UtilMetric metric,
       entities::DimensionId dimensionId,
       entities::ScopeId scopeId) FOLLY_TS_REQUIRES(!applyfunc);
@@ -417,13 +417,13 @@ class ExpressionBuilder {
 
   // Internal interface for absolute util where partition and group are
   // optional but expected together.
-  folly::coro::Task<ExprPtr> getAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtil(
       UtilMetric metric,
       Descriptor descriptor) FOLLY_TS_REQUIRES(!applyfunc);
 
   // Internal interface for relative util where partition and group are optional
   // but expected together.
-  folly::coro::Task<ExprPtr> getRelativeUtil(
+  folly::coro::movable_task<ExprPtr> getRelativeUtil(
       UtilMetric metric,
       Descriptor descriptor);
 
@@ -432,7 +432,7 @@ class ExpressionBuilder {
   // the descriptor and dimensionIdx
   template <typename DimensionOrIdx>
     requires IsDimensionOrIndexType<DimensionOrIdx>
-  folly::coro::Task<ExprPtr> getAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtil(
       UtilMetric metric,
       const Descriptor& descriptor,
       const DimensionOrIdx& dimensionOrIdx) FOLLY_TS_REQUIRES(!applyfunc);
@@ -440,45 +440,45 @@ class ExpressionBuilder {
   // Builds an expression representing the absolute util for a given
   // ObjectPartitionRoutingDimension, which is a special scalar dimension that
   // is defined on an ObjectPartition and a RoutingConfig
-  folly::coro::Task<ExprPtr> getAbsoluteUtil(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtil(
       UtilMetric metric,
       const Descriptor& descriptor,
       const entities::ObjectPartitionRoutingDimension&
           objectPartitionRoutingDimension);
 
   // Sum of dimension values for objects currently placed in the scope item.
-  folly::coro::Task<ExprPtr> getAbsoluteUtilAfter(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtilAfter(
       const Descriptor& descriptor,
       int dimensionIndex);
-  folly::coro::Task<ExprPtr> getAbsoluteUtilAfter(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtilAfter(
       const Descriptor& descriptor,
       const entities::ObjectScalarDimension& objectDimension);
 
   // Sum of dimension values for objects currently placed in the scope item.
   // This function is uncached and supports dynamic dimensions.
-  folly::coro::Task<ExprPtr> getAbsoluteUtilAfterDynamic(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtilAfterDynamic(
       const Descriptor& descriptor,
       int dimensionIndex);
 
   // Sum of dimension values for objects initially placed in the scope item.
-  folly::coro::Task<ExprPtr> getAbsoluteUtilInitial(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtilInitial(
       const Descriptor& descriptor,
       int dimensionIndex);
-  folly::coro::Task<ExprPtr> getAbsoluteUtilInitial(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtilInitial(
       const Descriptor& descriptor,
       const entities::ObjectScalarDimension& objectDimension);
 
   // Sum of dimension values for objects currently placed in the scope item
   // which where in the same scope item initially. In other words, objects which
   // have stayed in their initial scope item and haven't moved elsewhere.
-  folly::coro::Task<ExprPtr> getAbsoluteUtilStayed(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtilStayed(
       const Descriptor& descriptor,
       int dimensionIndex);
-  folly::coro::Task<ExprPtr> getAbsoluteUtilStayed(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtilStayed(
       const Descriptor& descriptor,
       std::shared_ptr<ObjectVector> initialObjectVector,
       std::shared_ptr<ObjectVector> fullObjectVector);
-  folly::coro::Task<ExprPtr> getAbsoluteUtilStayed(
+  folly::coro::movable_task<ExprPtr> getAbsoluteUtilStayed(
       const Descriptor& descriptor,
       const entities::ObjectScalarDimension& objectDimension);
 
@@ -807,7 +807,7 @@ class ExpressionBuilder {
 
 template <typename DimensionOrIdx>
   requires IsDimensionOrIndexType<DimensionOrIdx>
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
     UtilMetric metric,
     const Descriptor& descriptor,
     const DimensionOrIdx& objectDimensionOrIdx) FOLLY_TS_REQUIRES(!applyfunc) {

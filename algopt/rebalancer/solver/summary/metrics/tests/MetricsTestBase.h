@@ -42,7 +42,7 @@ class MetricsTestBase : public ExpressionTestsBase {
   }
 
   // to add empty routing config (for tests that just need the Id)
-  folly::coro::Task<void> addEmptyRoutingConfig(
+  folly::coro::movable_task<void> addEmptyRoutingConfig(
       const std::string& routingConfigName,
       const std::string& scopeName,
       const std::string& partitionName) {

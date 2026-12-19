@@ -148,7 +148,7 @@ class GroupRoutingMoveTypeTest : public MoveTestBase {
         << "Move set mismatch for " << testScenarioName;
   }
 
-  folly::coro::Task<void> setUpProblem(
+  folly::coro::movable_task<void> setUpProblem(
       int objectCountPerTenant,
       int tenantCount,
       const std::vector<std::string>& nonAcceptingContainerNames = {}) {
@@ -173,7 +173,7 @@ class GroupRoutingMoveTypeTest : public MoveTestBase {
   }
 
  protected:
-  folly::coro::Task<void> setUpUniverseAndRouting(
+  folly::coro::movable_task<void> setUpUniverseAndRouting(
       int objectCountPerTenant,
       int tenantCount) {
     entities::Map<std::string, std::vector<std::string>> assignment;

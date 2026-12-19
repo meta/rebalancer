@@ -70,7 +70,7 @@ ExpressionBuilder::ExpressionBuilder(
   updatedInitialAssignment_ = Assignment(updatedInitialAssignment);
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
     UtilMetric metric,
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId,
@@ -84,7 +84,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
        .groupId = std::nullopt});
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getRelativeUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getRelativeUtil(
     UtilMetric metric,
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId,
@@ -98,7 +98,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getRelativeUtil(
        .groupId = std::nullopt});
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
     UtilMetric metric,
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId,
@@ -114,7 +114,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
        .groupId = groupId});
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getRelativeUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getRelativeUtil(
     UtilMetric metric,
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId,
@@ -130,7 +130,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getRelativeUtil(
        .groupId = groupId});
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
     UtilMetric metric,
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId,
@@ -146,7 +146,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
       dimensionIndex);
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
     UtilMetric metric,
     const entities::ObjectScalarDimension& objectDimension,
     entities::ScopeId scopeId,
@@ -161,7 +161,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
       objectDimension);
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilOutOfScope(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtilOutOfScope(
     UtilMetric metric,
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId) FOLLY_TS_REQUIRES(!applyfunc) {
@@ -221,7 +221,7 @@ std::shared_ptr<Expression> ExpressionBuilder::getAbsoluteUtilOutOfScope(
   return getObjectLookupOutOfScope(scopeId, objectVector);
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
     UtilMetric metric,
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId,
@@ -288,13 +288,13 @@ double ExpressionBuilder::getLowerBound(const Expression& expression) {
   return expression.lowerAndUpperBounds(context_).lower_bound;
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
     UtilMetric metric,
     Descriptor descriptor) FOLLY_TS_REQUIRES(!applyfunc) {
   auto key = std::make_tuple(metric, descriptor);
 
   co_return co_await absoluteUtilCache_.getSavedOrCompute(
-      key, [&, this]() -> folly::coro::Task<ExprPtr> {
+      key, [&, this]() -> folly::coro::movable_task<ExprPtr> {
         auto& objectDimension = universe_->getObjects().getDimension(
             descriptor.dimensionId.value());
 
@@ -319,13 +319,13 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
       });
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getRelativeUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getRelativeUtil(
     UtilMetric metric,
     Descriptor descriptor) {
   auto key = std::make_tuple(metric, descriptor);
 
   co_return co_await relativeUtilCache_.getSavedOrCompute(
-      key, [&, this]() -> folly::coro::Task<ExprPtr> {
+      key, [&, this]() -> folly::coro::movable_task<ExprPtr> {
         const double scopeItemCapacity =
             universe_->getScope(descriptor.scopeId)
                 .getDimension(descriptor.dimensionId.value())
@@ -355,7 +355,7 @@ ExprPtr ExpressionBuilder::maybeApplyBoundsOverrideForDuringExpr(
   }
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
     UtilMetric metric,
     const Descriptor& descriptor,
     const entities::ObjectPartitionRoutingDimension&
@@ -441,13 +441,13 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtil(
   co_return totalUtil;
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilAfter(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtilAfter(
     const Descriptor& descriptor,
     int dimensionIndex) {
   auto key = std::make_tuple(descriptor, dimensionIndex);
 
   co_return co_await absoluteUtilAfterCache_.getSavedOrCompute(
-      key, [&, this]() -> folly::coro::Task<ExprPtr> {
+      key, [&, this]() -> folly::coro::movable_task<ExprPtr> {
         auto& objectDimension =
             universe_->getObjects()
                 .getDimension(descriptor.dimensionId.value())
@@ -476,7 +476,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilAfter(
       });
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilAfter(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtilAfter(
     const Descriptor& descriptor,
     const entities::ObjectScalarDimension& objectDimension) {
   auto objectVector = getObjectVector(objectDimension);
@@ -486,7 +486,8 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilAfter(
       std::move(objectVector));
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilAfterDynamic(
+folly::coro::movable_task<ExprPtr>
+ExpressionBuilder::getAbsoluteUtilAfterDynamic(
     const Descriptor& descriptor,
     int dimensionIndex) {
   const auto& objectDimension =
@@ -549,13 +550,13 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilAfterDynamic(
   co_return object_lookup_dynamic(result, objectDimension);
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilInitial(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtilInitial(
     const Descriptor& descriptor,
     int dimensionIndex) {
   auto key = std::make_tuple(descriptor, dimensionIndex);
 
   co_return co_await absoluteUtilInitialCache_.getSavedOrCompute(
-      key, [&, this]() -> folly::coro::Task<ExprPtr> {
+      key, [&, this]() -> folly::coro::movable_task<ExprPtr> {
         auto& objectDimension =
             universe_->getObjects()
                 .getDimension(descriptor.dimensionId.value())
@@ -564,7 +565,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilInitial(
       });
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilInitial(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtilInitial(
     const Descriptor& descriptor,
     const entities::ObjectScalarDimension& objectDimension) {
   auto& containerIds = descriptor.outOfScope
@@ -596,13 +597,13 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilInitial(
   co_return const_expr(util, *universe_);
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilStayed(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtilStayed(
     const Descriptor& descriptor,
     int dimensionIndex) {
   auto key = std::make_tuple(descriptor, dimensionIndex);
 
   co_return co_await absoluteUtilStayedCache_.getSavedOrCompute(
-      key, [&, this]() -> folly::coro::Task<ExprPtr> {
+      key, [&, this]() -> folly::coro::movable_task<ExprPtr> {
         auto initialObjectVector =
             getInitialObjectVector(descriptor, dimensionIndex);
         auto fullObjectVector =
@@ -614,7 +615,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilStayed(
       });
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilStayed(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtilStayed(
     const Descriptor& descriptor,
     std::shared_ptr<ObjectVector> initialObjectVector,
     std::shared_ptr<ObjectVector> fullObjectVector) {
@@ -640,7 +641,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilStayed(
             initialObjectVector);
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAbsoluteUtilStayed(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAbsoluteUtilStayed(
     const Descriptor& descriptor,
     const entities::ObjectScalarDimension& objectDimension) {
   auto initialObjectVector =
@@ -1398,7 +1399,7 @@ ExprPtr ExpressionBuilder::binaryMin(ExprPtr A, ExprPtr B) {
   });
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getBoundedAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getBoundedAbsoluteUtil(
     UtilMetric metric,
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId,
@@ -1417,7 +1418,8 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getBoundedAbsoluteUtil(
   }
 
   auto getGroupUtilExpr =
-      [&, this](entities::GroupId groupId) -> folly::coro::Task<ExprPtr> {
+      [&,
+       this](entities::GroupId groupId) -> folly::coro::movable_task<ExprPtr> {
     if (aggregationScopeId) {
       co_return co_await getAggregatedAbsoluteUtil(
           metric,
@@ -1468,7 +1470,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getBoundedAbsoluteUtil(
   co_return utilExpr;
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getBundledAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getBundledAbsoluteUtil(
     UtilMetric metric,
     entities::DimensionId dimensionId,
     entities::ScopeId capacityScopeId,
@@ -1484,7 +1486,8 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getBundledAbsoluteUtil(
   }
 
   auto getBundledItemUtil =
-      [&, this](const BundleItem& bundleItem) -> folly::coro::Task<ExprPtr> {
+      [&, this](
+          const BundleItem& bundleItem) -> folly::coro::movable_task<ExprPtr> {
     const auto key = std::make_tuple(
         metric,
         dimensionId,
@@ -1493,7 +1496,7 @@ folly::coro::Task<ExprPtr> ExpressionBuilder::getBundledAbsoluteUtil(
         bundleItem.scopeItemId,
         bundleItem.size);
     co_return co_await bundledItemAbsoluteUtilCache_.getSavedOrCompute(
-        key, [&, this]() -> folly::coro::Task<ExprPtr> {
+        key, [&, this]() -> folly::coro::movable_task<ExprPtr> {
           auto utilExpr = const_expr(0, *universe_);
           for (const auto groupId : *bundleItem.groupIds) {
             auto groupUtil = co_await getAbsoluteUtil(
@@ -1650,7 +1653,7 @@ ExpressionBuilder::getNestedImage(
   });
 }
 
-folly::coro::Task<ExprPtr> ExpressionBuilder::getAggregatedAbsoluteUtil(
+folly::coro::movable_task<ExprPtr> ExpressionBuilder::getAggregatedAbsoluteUtil(
     UtilMetric metric,
     entities::DimensionId dimensionId,
     entities::ScopeId scopeId,

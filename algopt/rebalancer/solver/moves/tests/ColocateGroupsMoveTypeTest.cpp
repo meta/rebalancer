@@ -28,7 +28,7 @@ class ColocateGroupsMoveTypeTest : public MoveTestBase {
  protected:
   ColocateGroupsMoveTypeTest() : MoveTestBase("object", "container") {}
 
-  folly::coro::Task<void> setUpUniverse(
+  folly::coro::movable_task<void> setUpUniverse(
       std::optional<entities::Map<std::string, std::vector<std::string>>>
           initialAssignment = std::nullopt) {
     auto assignment = initialAssignment

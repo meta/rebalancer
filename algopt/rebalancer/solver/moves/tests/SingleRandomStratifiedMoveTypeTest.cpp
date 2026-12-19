@@ -27,7 +27,8 @@ class SingleRandomStratifiedMoveTypeTest : public MoveTestBase {
  protected:
   SingleRandomStratifiedMoveTypeTest() : MoveTestBase("object", "container") {}
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>> setUpUniverse(
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
+  setUpUniverse(
       std::optional<PackerMap<std::string, std::vector<std::string>>>
           initialAssignment = std::nullopt) {
     auto assignment = initialAssignment

@@ -80,7 +80,7 @@ class EquivalenceSetsStoreTest : public ExpressionTestsBase {
     folly::coro::blockingWait(setUpUniverse());
   }
 
-  folly::coro::Task<void> setUpUniverse() {
+  folly::coro::movable_task<void> setUpUniverse() {
     // Setup initial assignment
     // only one container (id = 0) that contains n objects
     constexpr int n = 16;
@@ -107,7 +107,7 @@ class EquivalenceSetsStoreTest : public ExpressionTestsBase {
 
   // The capacity of each container in dimension `dimName` is at most
   // `globalLimit`.
-  folly::coro::Task<void> addCapacityConstraint(
+  folly::coro::movable_task<void> addCapacityConstraint(
       const std::string& dimName,
       const std::string& constraintName,
       int globalLimit,
@@ -134,7 +134,7 @@ class EquivalenceSetsStoreTest : public ExpressionTestsBase {
 
   // Add an objective to get utilization of dimension `dimName` in each
   // container as close as possible to `globalLimit`.
-  folly::coro::Task<void> addCapacityGoal(
+  folly::coro::movable_task<void> addCapacityGoal(
       const std::string& dimName,
       const std::string& goalName,
       int globalLimit,
@@ -158,7 +158,7 @@ class EquivalenceSetsStoreTest : public ExpressionTestsBase {
   }
 
   // creates a partition with n/k groups, each with k objects
-  folly::coro::Task<void>
+  folly::coro::movable_task<void>
   addPartitionModK(const std::string& partitionName, int n, int k) {
     entities::Map<std::string, std::vector<std::string>> groupToObjects;
     for (const auto i : folly::irange(n)) {

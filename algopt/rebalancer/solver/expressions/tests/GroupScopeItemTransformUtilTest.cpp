@@ -42,7 +42,8 @@ class GroupScopeItemTransformUtilTest
     double normalizationConstant = 1.0;
   };
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>> setUpUniverse();
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
+  setUpUniverse();
 
   std::shared_ptr<GroupScopeItemTransformUtil> makeGroupUtilExpr(
       const ExprParams& params,
@@ -143,7 +144,7 @@ GroupScopeItemTransformUtilTest::makeGroupUtilExpr(
       transformFunctionData_);
 }
 
-folly::coro::Task<std::shared_ptr<const entities::Universe>>
+folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
 GroupScopeItemTransformUtilTest::setUpUniverse() {
   // Sets up a problem with 7 objects, 6 containers, and 2 groups.
   // object7 has dimension value 0, so it does not exist for all

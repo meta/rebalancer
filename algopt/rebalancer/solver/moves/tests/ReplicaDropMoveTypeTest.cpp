@@ -31,7 +31,8 @@ class ReplicaDropMoveTypeTest : public MoveTestBase {
 
   ReplicaDropMoveTypeTest() : MoveTestBase("replica", "server") {}
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>> setUpUniverse(
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
+  setUpUniverse(
       const entities::Map<std::string, std::vector<std::string>>&
           initialAssignment) {
     setInitialAssignment(initialAssignment);

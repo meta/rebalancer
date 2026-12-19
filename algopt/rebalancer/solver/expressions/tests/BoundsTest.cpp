@@ -37,7 +37,7 @@ class BoundsTest : public ExpressionTestsBase,
     folly::coro::blockingWait(setUpUniverse());
   }
 
-  folly::coro::Task<void> setUpUniverse() {
+  folly::coro::movable_task<void> setUpUniverse() {
     constexpr int kObjectCount = 10;
     constexpr int kGroupCount = 10;
 
@@ -111,7 +111,7 @@ class BoundsTest : public ExpressionTestsBase,
     universe_ = buildUniverse();
   }
 
-  folly::coro::Task<ExprPtr> createObjectPartitionLookup(
+  folly::coro::movable_task<ExprPtr> createObjectPartitionLookup(
       ObjectPartitionLookupDefault::Bound boundType) {
     constexpr int kGroupCount = 10;
 

@@ -49,7 +49,7 @@ namespace facebook::rebalancer::packer::tests {
 // scopeItemId
 class AllowedScopeItemsPerGroupTest : public ExpressionTestsBase {
  protected:
-  folly::coro::Task<void> setUpUniverse() {
+  folly::coro::movable_task<void> setUpUniverse() {
     // Set up initial assignment
     const entities::Map<std::string, std::vector<std::string>>
         initialAssignment = {{

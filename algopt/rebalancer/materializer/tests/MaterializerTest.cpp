@@ -51,7 +51,7 @@ class MaterializerTest : public SpecBuilderTestBase<int> {
     return get_executor(kNumThreads);
   }
 
-  folly::coro::Task<void> setUpCoro() {
+  folly::coro::movable_task<void> setUpCoro() {
     setUpUniverse({
         {"host0", {"task0"}},
         {"host1", {"task1"}},
@@ -86,7 +86,7 @@ class MaterializerTest : public SpecBuilderTestBase<int> {
     return objectId(fmt::format("task{}", index));
   }
 
-  folly::coro::Task<void> addTestConstraint(
+  folly::coro::movable_task<void> addTestConstraint(
       interface::ConstraintPolicy policy,
       int tuplePosIfBroken = 0) {
     // constraint0 caps host1 and host2 at 4 cpu units

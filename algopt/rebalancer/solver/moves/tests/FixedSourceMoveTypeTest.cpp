@@ -35,7 +35,8 @@ class FixedSourceMoveTypeTest : public MoveTestBase {
     int numGroups;
   };
 
-  folly::coro::Task<std::shared_ptr<const entities::Universe>> setUpUniverse(
+  folly::coro::movable_task<std::shared_ptr<const entities::Universe>>
+  setUpUniverse(
       int numObjects,
       int initialObjectsInContainer1 = 0,
       const std::optional<PartitionSpec>& partitionSpec = std::nullopt) {
@@ -81,7 +82,7 @@ class FixedSourceMoveTypeTest : public MoveTestBase {
     co_return buildUniverse();
   }
 
-  folly::coro::Task<void> setUpSamplingScenario() {
+  folly::coro::movable_task<void> setUpSamplingScenario() {
     // Build assignment: object0 thru object99 are in container0
     entities::Map<std::string, std::vector<std::string>> assignment;
     assignment["container0"] = {};

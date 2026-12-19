@@ -60,7 +60,7 @@ class InvalidMoveFilterMoveTypesTest : public MoveTestBase {
  protected:
   InvalidMoveFilterMoveTypesTest() : MoveTestBase("object", "container") {}
 
-  folly::coro::Task<void> setUpUniverse() {
+  folly::coro::movable_task<void> setUpUniverse() {
     setInitialAssignment({
         {"container1", {"object1", "object2"}},
         {"container2", {"object3"}},

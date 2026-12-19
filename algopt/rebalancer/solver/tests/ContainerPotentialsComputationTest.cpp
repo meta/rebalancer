@@ -72,7 +72,7 @@ class ContainerPotentialsComputationTest : public ExpressionTestsBase {
     folly::coro::blockingWait(setUpUniverse());
   }
 
-  folly::coro::Task<void> setUpUniverse() {
+  folly::coro::movable_task<void> setUpUniverse() {
     // Create initial assignment with 12 objects and 4 containers
     // Container i has objects where (objectId mod nContainers) = i
     entities::Map<std::string, std::vector<std::string>> initialAssignment;

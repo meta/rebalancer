@@ -182,7 +182,7 @@ template <class Key, class Value>
 class AsyncCache {
  public:
   template <class CoroFunction>
-  folly::coro::Task<const Value&> getSavedOrCompute(
+  folly::coro::movable_task<const Value&> getSavedOrCompute(
       const Key& key,
       CoroFunction&& onMiss) {
     // first, check if the key is already in the cache using a read lock

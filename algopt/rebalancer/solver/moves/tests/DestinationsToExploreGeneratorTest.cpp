@@ -29,7 +29,7 @@ class DestinationsToExploreGeneratorTest : public MoveTestBase {
  protected:
   DestinationsToExploreGeneratorTest() : MoveTestBase("object", "server") {}
 
-  folly::coro::Task<void> setUpProblem(
+  folly::coro::movable_task<void> setUpProblem(
       const std::vector<int>& nonAcceptingContainerIndices = {}) {
     // the initial assignment does not matter for the tests below
     setInitialAssignment({

@@ -28,7 +28,7 @@ class FixedDestMoveTypeTest : public MoveTestBase {
  protected:
   FixedDestMoveTypeTest() : MoveTestBase("object", "container") {}
 
-  folly::coro::Task<void> setUpProblem() {
+  folly::coro::movable_task<void> setUpProblem() {
     // initial assignment, object0 thru object99 are in container0
     entities::Map<std::string, std::vector<std::string>> assignment;
     for (const auto i : folly::irange(100)) {
