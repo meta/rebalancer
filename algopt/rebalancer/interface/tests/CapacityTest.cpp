@@ -240,6 +240,40 @@ TEST_P(CapacityTest, DuringCapacityConstraint) {
   EXPECT_EQ(expected, toOrderedMap(*solution.assignment()));
 }
 
+TEST_P(CapacityTest, MinDuringCapacityConstraint) {
+  // host0 starts with three tasks and host1 is empty. Each host must hold at
+  // least one task, counting tasks during the moves. Moving any task to host1
+  // fixes host1, and host0 still counts the task during the move.
+  auto solver =
+      initializeTestProblemSolver({.executorThreadCount = GetParam()});
+  solver->setObjectName("task");
+  solver->setContainerName("host");
+  solver->setAssignment(
+      std::vector<std::pair<std::string, std::vector<std::string>>>{
+          {"host0", {"task0", "task1", "task2"}},
+          {"host1", {}},
+      });
+
+  CapacitySpec capacitySpec;
+  capacitySpec.scope() = "host";
+  capacitySpec.dimension() = "task_count";
+  capacitySpec.definition() = CapacitySpecDefinition::DURING;
+  capacitySpec.bound() = CapacitySpecBound::MIN;
+  capacitySpec.limit()->type() = LimitType::ABSOLUTE;
+  capacitySpec.limit()->globalLimit() = 1;
+  solver->addConstraint(capacitySpec);
+
+  solver->addSolver(makeDefaultLocalSearchSolver());
+
+  auto solution = solver->solve();
+  std::map<std::string, int> tasksInHost;
+  for (auto& [_task, host] : *solution.assignment()) {
+    ++tasksInHost[host];
+  }
+  // A task moves into host1 to fix its initially broken min.
+  EXPECT_LE(1, tasksInHost["host1"]);
+}
+
 TEST_P(CapacityTest, DefualtObjectDimensions) {
   auto solver =
       initializeTestProblemSolver({.executorThreadCount = GetParam()});

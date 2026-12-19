@@ -602,12 +602,15 @@ CapacitySpecBuilder::nonAcceptingContainers() const {
     return {};
   }
 
-  // Check if the dimension is NOT dynamic and has objects with zero value or is
-  // routingConfigBased; if yes, then we cannot use
+  // Check if the bound is not MAX, or the dimension has negative values, or is
+  // NOT dynamic and has objects with zero value, or is routingConfigBased; if
+  // yes, then an incoming object may not break the limit, so we cannot use
   // scopeItemsInitiallyAtOrAboveDuringLimit_ to figure out the non-accepting
   // containers. Dynamic dimensions are handled below
   auto& objectDimension = universe_->getObjects().getDimension(dimensionId_);
-  if (objectDimension.isRoutingConfigBased() ||
+  if (*spec_.bound() != CapacitySpecBound::MAX ||
+      objectDimension.hasNegativeValues() ||
+      objectDimension.isRoutingConfigBased() ||
       (!objectDimension.isDynamic() &&
        objectDimension.hasZeroValuedObjects())) {
     return {};
