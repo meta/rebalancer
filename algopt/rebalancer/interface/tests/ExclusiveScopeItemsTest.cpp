@@ -202,3 +202,29 @@ TEST_P(ExclusiveScopeItemsTest, ExclusiveScopeItemsConstraintPerGroup) {
         solution.assignment()->at(part0), solution.assignment()->at(part1));
   }
 }
+
+TEST_P(ExclusiveScopeItemsTest, DeprecatedConflictingScopeItems) {
+  auto solver =
+      initializeTestProblemSolver({.executorThreadCount = GetParam()});
+  solver->setObjectName("task");
+  solver->setContainerName("host");
+
+  const std::map<std::string, std::vector<std::string>> initialAssignment = {
+      {"host1", {"task1"}}, {"host2", {"task2"}}, {"host3", {}}};
+  solver->setAssignment(initialAssignment);
+
+  // host1 conflicts with host2, through the deprecated field
+  ScopeItemConflictInfo conflictInfo;
+  conflictInfo.scopeItem() = "host1";
+  conflictInfo.conflictingScopeItems() = {"host2"};
+
+  auto spec = ExclusiveScopeItemsSpec();
+  spec.name() = "test";
+  spec.scope() = "host";
+  spec.dimension() = "task_count";
+  spec.conflictInfoList() = {conflictInfo};
+  EXPECT_THAT(
+      [&]() { solver->addConstraint(spec); },
+      testing::ThrowsMessage<std::runtime_error>(testing::HasSubstr(
+          "'conflictingScopeItems' in ScopeItemConflictInfo is deprecated")));
+}

@@ -779,8 +779,9 @@ void ProblemChecker::addSpec(const ExclusiveScopeItemsSpec& spec) {
   }
   for (auto& conflictInfo : *spec.conflictInfoList()) {
     checkScopeItemExists(*spec.scope(), *conflictInfo.scopeItem());
-    for (auto& conflictingScopeItem : *conflictInfo.conflictingScopeItems()) {
-      checkScopeItemExists(*spec.scope(), conflictingScopeItem);
+    if (!conflictInfo.conflictingScopeItems()->empty()) {
+      throw std::runtime_error(
+          "The field 'conflictingScopeItems' in ScopeItemConflictInfo is deprecated; use `ScopeItemConflictInfo.conflictingScopeItemsWithOverlap` instead");
     }
     for (auto& conflictingScopeItemInfo :
          *conflictInfo.conflictingScopeItemsWithOverlap()) {
