@@ -547,8 +547,6 @@ ExprPtr floor(ExprPtr expr) {
 ExprPtr step_mod_k(ExprPtr expr, int k) {
   if (k == 0) {
     throw std::runtime_error("step_mod_k with k=0 is not supported");
-  } else if (k == 1) {
-    return expr;
   } else {
     auto quotient = std::move(expr) / k;
     auto nextInt = ceil(quotient);

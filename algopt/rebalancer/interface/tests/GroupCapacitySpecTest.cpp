@@ -201,6 +201,32 @@ TEST_P(GroupCapacitySpecTest, jobDiversity) {
   EXPECT_FALSE(numTasksPerHostPerGroup["host2"].contains("job1"));
 }
 
+// STEP_MOD_K with bundle size 1: every count is a multiple of 1, so the goal
+// is 0 for every assignment. All 6 tasks (2 per job) start on host0.
+TEST_P(GroupCapacitySpecTest, StepModKWithBundleSizeOneIsZero) {
+  GroupCapacitySpec groupCapacitySpec;
+  groupCapacitySpec.scope() = "host";
+  groupCapacitySpec.partitionName() = "job";
+  groupCapacitySpec.contributionPartition() = "job";
+  groupCapacitySpec.bound() = GroupCapacitySpecBound::MAX;
+  groupCapacitySpec.limit()->type() = LimitType::ABSOLUTE;
+  groupCapacitySpec.limit()->globalLimit() = 0;
+  groupCapacitySpec.contribution()->type() = LimitType::ABSOLUTE;
+  groupCapacitySpec.contribution()->globalLimit() = 1;
+  groupCapacitySpec.utilType() = GroupCapacitySpecUtilType::STEP_MOD_K;
+  Limit bundleConfig;
+  bundleConfig.type() = LimitType::ABSOLUTE;
+  bundleConfig.globalLimit() = 1;
+  groupCapacitySpec.bundleConfig() = std::move(bundleConfig);
+  solver_->addGoal(groupCapacitySpec, /*weight=*/1.0);
+
+  const auto solution = solver_->solve();
+  EXPECT_NEAR(
+      0.0, *solution.initialGlobalObjective()->goals()->at(0).value(), 1e-8);
+  EXPECT_NEAR(
+      0.0, *solution.finalGlobalObjective()->goals()->at(0).value(), 1e-8);
+}
+
 TEST_P(GroupCapacitySpecTest, PlaceExactlyOneFromInnerPartition) {
   if (getSolverAlgoType() == SolverAlgoType::LOCALSEARCH) {
     GTEST_SKIP() << "MIP-only test";
