@@ -100,7 +100,7 @@ makeAvailableOptimalSolverSpec() {
   } while (0)
 
 // Coroutine-compatible variants: use co_return instead of return so they
-// work inside CO_TEST_F (folly::coro::Task) test bodies.
+// work inside CO_TEST_F (folly::coro::movable_task) test bodies.
 #define REBALANCER_CO_SKIP_IF_NO_MIP_SOLVER()                                \
   do {                                                            \
     if constexpr (!facebook::algopt::isMipSolverAvailable()) {              \
