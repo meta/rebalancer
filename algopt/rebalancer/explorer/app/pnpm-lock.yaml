@@ -33,37 +33,37 @@ importers:
         version: 7.29.10(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@mui/material@6.5.0(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@mui/system@6.5.0(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react@19.2.6))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@nest/bugs':
         specifier: file:../../libs/bugs
-        version: file:../../libs/bugs(0b2df25002b5aa56dbfb1c32db444b21)
+        version: file:../../libs/bugs(6157a30b75691f2b36dcd0e2e22885a6)
       '@nest/eps':
         specifier: file:../../libs/eps
-        version: file:../../libs/eps(af078361f8e0c01a170be256f7660e96)
+        version: file:../../libs/eps(b5a383aecff2c37a33b610cdf2b465b2)
       '@nest/falco-logger':
         specifier: file:../../libs/falco-logger
-        version: file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2)
+        version: file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0)
       '@nest/intern-auth':
         specifier: file:../../libs/intern-auth
-        version: file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+        version: file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       '@nest/interngraph':
         specifier: file:../../libs/interngraph
-        version: file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+        version: file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/meta-brand-icons':
         specifier: file:../../libs/meta-brand-icons
         version: '@meta/meta-brand-icons@file:../../libs/meta-brand-icons(react@19.2.6)'
       '@nest/nds':
         specifier: file:../../libs/nds
-        version: file:../../libs/nds(c198ea50969cb28f037a73019007fc59)
+        version: file:../../libs/nds(206557edaab97a007a34262f75386b74)
       '@nest/next-core':
         specifier: file:../../libs/next-core
         version: file:../../libs/next-core(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(lightningcss@1.31.1)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@nest/otel':
         specifier: file:../../libs/otel
-        version: file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@1.17.2)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+        version: file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@1.18.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/pre':
         specifier: ^0.1.5
-        version: 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+        version: 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       '@nest/relay':
         specifier: 1.0.0-next.11
-        version: 1.0.0-next.11(eb50d0773a1dc65ecc66299e46b20651)
+        version: 1.0.0-next.11(084411a49a727f9df88b5ff6210d9be9)
       '@nest/thrift-proxy':
         specifier: file:../../libs/thrift-proxy
         version: file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
@@ -1281,8 +1281,8 @@ packages:
       zod:
         optional: true
 
-  '@nest/falco-logger@0.1.20-dev.1':
-    resolution: {integrity: sha512-B6buZkfacDtN9Fl+GEX+ew+W4Ua0ihxi1Pk4hBp2nYdRuXFZcVIvL8UVsFyELu6xxSugaDKVJM/focdmLWiJow==}
+  '@nest/falco-logger@0.1.21-dev.1':
+    resolution: {integrity: sha512-GcLtYfuciowNKR8O7W+ELaY7jXnwQWEE46vxQBKpvd9THb0iL+eRdC9JBYUESGhgAbczl9Q8pTISugpVAa3lLA==}
     peerDependencies:
       '@nest/thrift-proxy': '*'
     peerDependenciesMeta:
@@ -1424,8 +1424,8 @@ packages:
       next:
         optional: true
 
-  '@nest/nest-comments@0.8.1-dev.2':
-    resolution: {integrity: sha512-5X4pfDYdw4+w1SrAy3q+YYLdLvJ3Zpldvb8HOaZuKxeF5Juxv3h7CUweaDssUBrIkWFcGDePLXx4GRKAvtkAvw==}
+  '@nest/nest-comments@0.8.1':
+    resolution: {integrity: sha512-Dhj5PMXlb+l7IDuB5VDzaduBzk5+BbJRmH0T6jZuebrswQfoN7ki59VXhyEBV519ElYj+WyybGbRJzP9Qw0Bqg==}
     peerDependencies:
       '@nest/intern-auth': '*'
       lucide-react: '>=0.400.0'
@@ -1523,6 +1523,26 @@ packages:
       '@opentelemetry/api': ^1.9.0
       '@opentelemetry/api-logs': '>=0.208.0 <0.224.0'
 
+  '@nest/thrift-proxy@1.18.0':
+    resolution: {integrity: sha512-z0BqkEXzciaMpZlORNVU3o2WtiUlhX3Zbo1S3mYqZhjT8aNTRAtyC3jkBvUcqgJLDeMbn3K/f4Ttk05WCgH1sw==}
+    peerDependencies:
+      '@meta/glue-agent-executor': '*'
+      '@meta/glue-cache-staging': '*'
+      '@meta/glue-cat': '*'
+      '@meta/glue-configerator': '>=0.3.0'
+      '@meta/glue-cws': '*'
+      '@meta/glue-dispatch': '>=0.3.1'
+      '@meta/glue-falco': '*'
+      '@meta/glue-genai-privacy-metadata': '*'
+      '@meta/glue-integration-loop': '*'
+      '@meta/glue-obc': '*'
+      '@meta/glue-rim': '*'
+      '@meta/glue-scuba': '*'
+      '@meta/glue-serverless': '*'
+      '@nest/glue': '>=0.3.6'
+      '@opentelemetry/api': ^1.9.0
+      '@opentelemetry/api-logs': '>=0.208.0 <0.224.0'
+
   '@nest/thrift-proxy@1.4.1':
     resolution: {integrity: sha512-BG4VOVupkDIJdZU7/J0RHFSkCRnckVWM97AKxZw6d3HwTbbgtmhEe/AzZ0dZVlA/0YpmwPBGyz0nuBrLUoamSA==}
     peerDependencies:
@@ -1557,6 +1577,9 @@ packages:
 
   '@nest/thrift@0.1.3-dev.3':
     resolution: {integrity: sha512-ZL4Eh6Zdxobqe0Vmwpw1wbFesHfJcANEteu7SKbr5mCm2ZEDl6vvPFOzq983LFtWqrF/+JbHiWu2mt/rY+fWAw==}
+
+  '@nest/web-session@0.1.2':
+    resolution: {integrity: sha512-GrhRTQV+k07IVgKknTdkw9pFZhPhCry/usCCwmft9Rcx0Ae9Vc2aIJ4C7sqTxsiKu28+y2cPBBq6AuVTxRANXA==}
 
   '@nest/web-session@0.1.2-dev.3':
     resolution: {integrity: sha512-8/FR01D1IAwCrG2pALmj5Iv9b9vS4WjtlVouYKE8bhZmm0oPEJbxY9G4Sx8GPzXIbU6ksGrAMbbq6W/RPDIigg==}
@@ -7669,12 +7692,12 @@ snapshots:
       lexical: 0.22.0
       yjs: 13.6.33
 
-  '@meta-internal/relay-env@1.0.0-next.11(c739135352c2a0f835ce3b56439d023c)':
+  '@meta-internal/relay-env@1.0.0-next.11(c473351f28a096b2e50117b706fe46d3)':
     dependencies:
       '@meta/headers': 0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
-      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
-      '@nest/pre': 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/pre': 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       '@opentelemetry/api': 1.9.1
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       react: 19.2.6
@@ -7690,52 +7713,52 @@ snapshots:
       undici: 7.24.0
       zod: 4.4.3
 
-  '@meta/glue-agent-executor@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-agent-executor@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-cache-staging@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-cache-staging@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-cat@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-cat@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-configerator@0.3.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-configerator@0.3.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-cws@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-cws@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-dispatch@0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))':
+  '@meta/glue-dispatch@0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
@@ -7746,64 +7769,64 @@ snapshots:
       '@grpc/grpc-js': 1.14.4
       vitest: 3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3)
 
-  '@meta/glue-falco@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-falco@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-genai-privacy-metadata@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-genai-privacy-metadata@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-integration-loop@0.1.1(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-integration-loop@0.1.1(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-obc@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-obc@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-rim@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-rim@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-scuba@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-scuba@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.1
 
-  '@meta/glue-serverless@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)':
+  '@meta/glue-serverless@0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.3.0-dev.1(@opentelemetry/api@1.9.1)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
@@ -7954,23 +7977,23 @@ snapshots:
       '@tybys/wasm-util': 0.10.1
     optional: true
 
-  '@nest/bladerunner@0.0.4(@nest/thrift-proxy@1.17.2)':
+  '@nest/bladerunner@0.0.4(@nest/thrift-proxy@1.18.0)':
     dependencies:
-      '@nest/distribgw': 0.0.7(@nest/thrift-proxy@1.17.2)
+      '@nest/distribgw': 0.0.7(@nest/thrift-proxy@1.18.0)
     transitivePeerDependencies:
       - '@nest/thrift-proxy'
 
-  '@nest/bugs@file:../../libs/bugs(0b2df25002b5aa56dbfb1c32db444b21)':
+  '@nest/bugs@file:../../libs/bugs(6157a30b75691f2b36dcd0e2e22885a6)':
     dependencies:
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/meta-brand-icons': 0.0.6(react@19.2.6)
-      '@nest/nest-comments': 0.8.1-dev.2(3d2efec9c4ba7c95eeb5dff6a7953d6f)
-      '@nest/web-session': 0.1.2-dev.3
+      '@nest/nest-comments': 0.8.1(537e4733c44a6a597bf4815cb645ffe3)
+      '@nest/web-session': 0.1.2
       react: 19.2.6
       react-dom: 19.2.6(react@19.2.6)
     optionalDependencies:
-      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
-      '@nest/otel': file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@1.17.2)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/otel': file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@1.18.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       lucide-react: 0.525.0(react@19.2.6)
       zod: 4.5.4
@@ -8020,9 +8043,9 @@ snapshots:
 
   '@nest/dgw-client@0.1.4': {}
 
-  '@nest/distribgw@0.0.7(@nest/thrift-proxy@1.17.2)':
+  '@nest/distribgw@0.0.7(@nest/thrift-proxy@1.18.0)':
     dependencies:
-      '@nest/falco-logger': 0.1.20-dev.1(@nest/thrift-proxy@1.17.2)
+      '@nest/falco-logger': 0.1.21-dev.1(@nest/thrift-proxy@1.18.0)
       flow-enums-runtime: 0.0.6
     transitivePeerDependencies:
       - '@nest/thrift-proxy'
@@ -8043,7 +8066,7 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  '@nest/eps@file:../../libs/eps(af078361f8e0c01a170be256f7660e96)':
+  '@nest/eps@file:../../libs/eps(b5a383aecff2c37a33b610cdf2b465b2)':
     dependencies:
       '@atlaskit/pragmatic-drag-and-drop': 1.8.1
       '@atlaskit/pragmatic-drag-and-drop-flourish': 2.0.15(react@19.2.6)
@@ -8052,19 +8075,19 @@ snapshots:
       '@lexical/link': 0.22.0
       '@lexical/markdown': 0.22.0
       '@lexical/react': 0.22.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(yjs@13.6.33)
-      '@nest/bugs': file:../../libs/bugs(0b2df25002b5aa56dbfb1c32db444b21)
+      '@nest/bugs': file:../../libs/bugs(6157a30b75691f2b36dcd0e2e22885a6)
       '@nest/cfm': 0.2.4-dev.4(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@nest/draftjs-converter': 1.2.0-dev.3(@lexical/code@0.22.0)(@lexical/link@0.22.0)(@lexical/list@0.22.0)(@lexical/rich-text@0.22.0)(@lexical/table@0.22.0)(@lexical/utils@0.22.0)(lexical@0.22.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
-      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2)
-      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
-      '@nest/intern-preferences': 0.1.6-dev.1(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0)
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/intern-preferences': 0.1.6-dev.1(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/logger': 0.1.2
       '@nest/meta-brand-icons': '@meta/meta-brand-icons@file:../../libs/meta-brand-icons(react@19.2.6)'
-      '@nest/nds': file:../../libs/nds(c198ea50969cb28f037a73019007fc59)
-      '@nest/pre': 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
-      '@nest/relay': 1.0.0-next.11(eb50d0773a1dc65ecc66299e46b20651)
-      '@nest/shaman': 0.4.13(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/nds': file:../../libs/nds(206557edaab97a007a34262f75386b74)
+      '@nest/pre': 0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/relay': 1.0.0-next.11(084411a49a727f9df88b5ff6210d9be9)
+      '@nest/shaman': 0.4.13(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       '@radix-ui/react-accordion': 1.2.12(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@radix-ui/react-avatar': 1.1.11(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@radix-ui/react-checkbox': 1.3.3(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -8129,15 +8152,15 @@ snapshots:
       - supports-color
       - tailwindcss
 
-  '@nest/falco-logger@0.1.20-dev.1(@nest/thrift-proxy@1.17.2)':
+  '@nest/falco-logger@0.1.21-dev.1(@nest/thrift-proxy@1.18.0)':
     dependencies:
-      '@nest/web-session': 0.1.2-dev.3
+      '@nest/web-session': 0.1.2
     optionalDependencies:
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
 
-  '@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2)':
+  '@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0)':
     dependencies:
-      '@nest/web-session': 0.1.2-dev.3
+      '@nest/web-session': 0.1.2
     optionalDependencies:
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
 
@@ -8148,9 +8171,9 @@ snapshots:
       '@nest/proto': 0.1.0(@bufbuild/protobuf@2.17.0)
       '@opentelemetry/api': 1.9.1
 
-  '@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+  '@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
     dependencies:
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/middleware-chain': 0.1.1(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       lucide-react: 1.56.0(@types/react@19.2.7)(react@19.2.6)
       react: 19.2.6
@@ -8160,19 +8183,19 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@nest/intern-preferences@0.1.6-dev.1(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+  '@nest/intern-preferences@0.1.6-dev.1(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
     dependencies:
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       react: 19.2.6
       react-dom: 19.2.6(react@19.2.6)
       server-only: 0.0.1
 
-  '@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))':
+  '@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))':
     dependencies:
-      '@nest/bladerunner': 0.0.4(@nest/thrift-proxy@1.17.2)
+      '@nest/bladerunner': 0.0.4(@nest/thrift-proxy@1.18.0)
       '@nest/dgw-client': 0.1.4
-      '@nest/distribgw': 0.0.7(@nest/thrift-proxy@1.17.2)
-      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2)
+      '@nest/distribgw': 0.0.7(@nest/thrift-proxy@1.18.0)
+      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0)
       '@nest/justknobs': 0.3.2(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.0)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       '@opentelemetry/api': 1.9.0
@@ -8234,7 +8257,7 @@ snapshots:
       '@types/ua-parser-js': 0.7.39
       ua-parser-js: 1.0.41
 
-  '@nest/memory-profiler@0.3.0(@nest/thrift-proxy@1.17.2)':
+  '@nest/memory-profiler@0.3.0(@nest/thrift-proxy@1.18.0)':
     dependencies:
       '@nest/justknobs': 0.2.3(@opentelemetry/api-logs@0.208.0)(@opentelemetry/api@1.9.0)
       '@nest/thrift-proxy': file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
@@ -8253,10 +8276,10 @@ snapshots:
     dependencies:
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
 
-  '@nest/nds@file:../../libs/nds(c198ea50969cb28f037a73019007fc59)':
+  '@nest/nds@file:../../libs/nds(206557edaab97a007a34262f75386b74)':
     dependencies:
       '@hookform/resolvers': 5.2.2(react-hook-form@7.71.2(react@19.2.6))
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@paper-design/shaders-react': 0.0.68(@types/react@19.2.7)(react@19.2.6)
       '@radix-ui/colors': 3.0.0
       '@radix-ui/react-accordion': 1.2.12(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -8340,16 +8363,16 @@ snapshots:
       '@lexical/rich-text': 0.22.0
       '@lexical/selection': 0.22.0
       '@lexical/utils': 0.22.0
-      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2)
+      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0)
       lexical: 0.22.0
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
     transitivePeerDependencies:
       - '@emotion/is-prop-valid'
       - redux
 
-  '@nest/nest-comments@0.8.1-dev.2(3d2efec9c4ba7c95eeb5dff6a7953d6f)':
+  '@nest/nest-comments@0.8.1(537e4733c44a6a597bf4815cb645ffe3)':
     dependencies:
-      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       '@nest/obc': 0.2.4(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
       lucide-react: 0.525.0(react@19.2.6)
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -8420,7 +8443,7 @@ snapshots:
 
   '@nest/obc@0.2.4(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
     dependencies:
-      '@nest/thrift-proxy': 1.17.2(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
+      '@nest/thrift-proxy': 1.18.0(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)
     transitivePeerDependencies:
       - '@meta/glue-agent-executor'
       - '@meta/glue-cache-staging'
@@ -8439,13 +8462,13 @@ snapshots:
       - '@opentelemetry/api'
       - '@opentelemetry/api-logs'
 
-  '@nest/otel@file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@1.17.2)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))':
+  '@nest/otel@file:../../libs/otel(@meta/headers@0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@nest/thrift-proxy@1.18.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@meta/headers': 0.1.6(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/cpu-profiler': 0.2.1
       '@nest/justknobs': 0.2.3(@opentelemetry/api-logs@0.213.0)(@opentelemetry/api@1.9.0)
-      '@nest/memory-profiler': 0.3.0(@nest/thrift-proxy@1.17.2)
+      '@nest/memory-profiler': 0.3.0(@nest/thrift-proxy@1.18.0)
       '@nest/middleware-chain': 0.1.1(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.0)
       '@nest/web-session': 0.1.2-dev.3
@@ -8475,26 +8498,26 @@ snapshots:
       - next
       - supports-color
 
-  '@nest/pre@0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+  '@nest/pre@0.1.24(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/intern-auth@file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
-      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2)
+      '@nest/falco-logger': file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0)
       '@nest/web-session': 0.1.2-dev.3
       react: 19.2.6
       web-vitals: 5.3.0
     optionalDependencies:
-      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
 
   '@nest/proto@0.1.0(@bufbuild/protobuf@2.17.0)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
 
-  '@nest/relay@1.0.0-next.11(eb50d0773a1dc65ecc66299e46b20651)':
+  '@nest/relay@1.0.0-next.11(084411a49a727f9df88b5ff6210d9be9)':
     dependencies:
-      '@meta-internal/relay-env': 1.0.0-next.11(c739135352c2a0f835ce3b56439d023c)
-      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@meta-internal/relay-env': 1.0.0-next.11(c473351f28a096b2e50117b706fe46d3)
+      '@nest/intern-auth': file:../../libs/intern-auth(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@stylexjs/stylex@0.17.5)(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       react: 19.2.6
       react-dom: 19.2.6(react@19.2.6)
@@ -8524,9 +8547,9 @@ snapshots:
     dependencies:
       '@opentelemetry/api': 1.9.1
 
-  '@nest/shaman@0.4.13(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
+  '@nest/shaman@0.4.13(@nest/interngraph@file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)))(@types/react@19.2.7)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)':
     dependencies:
-      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.17.2))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
+      '@nest/interngraph': file:../../libs/interngraph(@nest/falco-logger@file:../../libs/falco-logger(@nest/thrift-proxy@1.18.0))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api-logs@0.218.0)(next@16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       lucide-react: 1.56.0(@types/react@19.2.7)(react@19.2.6)
       next: 16.3.3(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@25.3.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       react: 19.2.6
@@ -8538,19 +8561,42 @@ snapshots:
   '@nest/thrift-proxy@1.17.2(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-agent-executor': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-cache-staging': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-cat': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-configerator': 0.3.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-cws': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
-      '@meta/glue-falco': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-genai-privacy-metadata': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-integration-loop': 0.1.1(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-obc': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-rim': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-scuba': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-serverless': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
+      '@meta/glue-agent-executor': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cache-staging': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cat': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-configerator': 0.3.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cws': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-falco': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-genai-privacy-metadata': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-integration-loop': 0.1.1(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-obc': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-rim': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-scuba': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-serverless': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
+      '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
+      '@nest/thrift': 0.1.3-dev.3
+      '@opentelemetry/api': 1.9.1
+      '@opentelemetry/api-logs': 0.218.0
+      server-only: 0.0.1
+
+  '@nest/thrift-proxy@1.18.0(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@meta/glue-agent-executor': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cache-staging': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cat': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-configerator': 0.3.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cws': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-falco': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-genai-privacy-metadata': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-integration-loop': 0.1.1(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-obc': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-rim': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-scuba': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-serverless': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
       '@nest/thrift': 0.1.3-dev.3
@@ -8585,19 +8631,19 @@ snapshots:
   '@nest/thrift-proxy@file:../../libs/thrift-proxy(@meta/glue-agent-executor@0.1.0)(@meta/glue-cache-staging@0.1.0)(@meta/glue-cat@0.1.0)(@meta/glue-configerator@0.3.0)(@meta/glue-cws@0.1.0)(@meta/glue-dispatch@0.3.1)(@meta/glue-falco@0.1.0)(@meta/glue-genai-privacy-metadata@0.1.0)(@meta/glue-integration-loop@0.1.1)(@meta/glue-obc@0.1.0)(@meta/glue-rim@0.1.0)(@meta/glue-scuba@0.1.0)(@meta/glue-serverless@0.1.0)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@opentelemetry/api-logs@0.218.0)(@opentelemetry/api@1.9.1)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@meta/glue-agent-executor': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-cache-staging': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-cat': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-configerator': 0.3.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-cws': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
-      '@meta/glue-falco': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-genai-privacy-metadata': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-integration-loop': 0.1.1(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-obc': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-rim': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-scuba': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
-      '@meta/glue-serverless': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.17.2)(@opentelemetry/api@1.9.1)
+      '@meta/glue-agent-executor': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cache-staging': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cat': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-configerator': 0.3.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-cws': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-dispatch': 0.3.1(@bufbuild/protobuf@2.17.0)(@grpc/grpc-js@1.14.4)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@25.3.2)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.3))
+      '@meta/glue-falco': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-genai-privacy-metadata': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-integration-loop': 0.1.1(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-obc': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-rim': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-scuba': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
+      '@meta/glue-serverless': 0.1.0(@bufbuild/protobuf@2.17.0)(@meta/glue-dispatch@0.3.1)(@nest/glue@0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1))(@nest/request-context@0.3.0-dev.1(@opentelemetry/api@1.9.1))(@nest/thrift-proxy@1.18.0)(@opentelemetry/api@1.9.1)
       '@nest/glue': 0.3.7(@bufbuild/protobuf@2.17.0)(@opentelemetry/api@1.9.1)
       '@nest/request-context': 0.2.3(@opentelemetry/api@1.9.1)
       '@nest/thrift': 0.1.3-dev.3
@@ -8606,6 +8652,8 @@ snapshots:
       server-only: 0.0.1
 
   '@nest/thrift@0.1.3-dev.3': {}
+
+  '@nest/web-session@0.1.2': {}
 
   '@nest/web-session@0.1.2-dev.3': {}
 
