@@ -93,6 +93,7 @@ const nextConfig: NextConfig = {
     },
   },
   // add config overrides here
+  agentRules: false,
 };
 
 export default nextConfig;
