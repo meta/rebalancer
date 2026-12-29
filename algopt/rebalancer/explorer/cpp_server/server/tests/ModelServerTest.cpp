@@ -14,6 +14,9 @@
 #include "rebalancer/explorer/cpp_server/lib/fb/PrestoUtils.h"
 
 #include "datainfra/presto/client_next/ligen/cpp_bindings/presto_next.h"
+#include "manifold/client/external_test_lib/ClientTestBase.h"
+
+#include <folly/ScopeGuard.h>
 #endif
 
 #include <fmt/core.h>
@@ -492,10 +495,13 @@ TEST_F(ModelServerTest, getProblemMetadataFingerprints) {
 
 #ifndef REBALANCER_OSS_BUILD
 TEST_F(ModelServerTest, editProblem) {
-  if (folly::kIsDebug) {
-    GTEST_SKIP()
-        << "Skipped in dev mode: reads from and writes to Manifold and can be slow.";
-  }
+  auto fakeManifold = facebook::manifold::client::makeFakeManifoldClient(
+      std::string{bucketName});
+  Manifold::setClientForTesting(fakeManifold.client);
+  SCOPE_EXIT {
+    Manifold::setClientForTesting(nullptr);
+  };
+
   DeleteEditProblemRequest toDelete;
   toDelete.constraints() = {"constraint1"};
   toDelete.goals() = {"goal1", "soft_constraint1"};
@@ -523,6 +529,7 @@ TEST_F(ModelServerTest, editProblem) {
 
   // clean up updated problem from manifold
   Manifold::deleteObj(updatedManifoldId);
+  EXPECT_THROW(Manifold::download(updatedManifoldId), std::exception);
 }
 
 CO_TEST_F(ModelServerTest, ExportTableBasic) {
